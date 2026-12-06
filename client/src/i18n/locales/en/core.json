@@ -81,8 +81,13 @@
     "INVALID_TRANSITION": "This action is not possible right now.",
     "INTEREST_NOT_ACCEPTED": "The owner must accept your interest first.",
     "NOT_VERIFIED": "Verify your identity first.",
+    "PLAN_LIMIT": "Your plan does not cover this yet. Upgrade to go further.",
+    "INVEST_LIMIT": "This amount goes over your plan's total investment cap.",
+    "PAYMENT_REQUIRED": "This action needs a payment.",
     "INVALID_SIGNATURE": "Invalid signature.",
-    "CONVERSATION_CLOSED": "This conversation is closed."
+    "CONVERSATION_CLOSED": "This conversation is closed.",
+    "SHARE_ALREADY_DECLARED": "This month's revenue has already been declared.",
+    "NO_FUNDED_TICKETS": "No confirmed investment yet, so there is nothing to share this month."
   },
   "pages": {
     "landing": {

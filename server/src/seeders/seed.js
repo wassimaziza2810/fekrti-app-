@@ -31,6 +31,8 @@ const users = {} // email -> User
 
 async function upsertUser(u) {
   const values = { isVerified: true, verificationStatus: 'verified', ...u, passwordHash: u.role === 'admin' ? adminHash : demoHash }
+  // Paid demo plans need an expiry: effectivePlan() treats a missing planExpiresAt as an expired (Basic) plan.
+  if (values.subscriptionPlan && values.subscriptionPlan !== 'basic' && !values.planExpiresAt) values.planExpiresAt = new Date(Date.now() + 30 * 86400000)
   const [user, created] = await User.findOrCreate({ where: { email: u.email }, defaults: values })
   if (!created) await user.update(values)
   users[u.email] = user

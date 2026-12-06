@@ -190,6 +190,23 @@
     "emptyText": "Notez des projets sur le Radar : vos 5 préférés apparaîtront ici.",
     "emptyCta": "Noter des projets"
   },
+  "plan": {
+    "title": "Votre abonnement",
+    "text": "Votre offre fixe le nombre de projets que vous pouvez rejoindre, le total que vous pouvez investir et vos remises.",
+    "projects": "Projets rejoints",
+    "projectsValue": "{{used}} / {{max}}",
+    "invested": "Investi à ce jour",
+    "investedValue": "{{used}} sur {{max}}",
+    "offers": "Réduction sur les offres",
+    "offersNone": "Non incluse",
+    "verification": "Vérification",
+    "verificationStandard": "Examen standard",
+    "verificationPaid": "Immédiate pour {{amount}}",
+    "verificationFree": "Immédiate et gratuite",
+    "expires": "Actif jusqu'au {{date}}",
+    "choose": "Choisir un abonnement",
+    "seePlans": "Voir les abonnements"
+  },
   "invest": {
     "title": "Enregistrer un investissement",
     "projects": "Projets financés",

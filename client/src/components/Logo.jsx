@@ -17,7 +17,7 @@ export function LogoMark({ className = 'h-9 w-9', light = false }) {
         <path d="M20 19c-2.9 0-4.6-1.7-4.6-4.6 2.9 0 4.6 1.7 4.6 4.6z" />
         <path d="M20 16.6c0-2.9 1.7-4.6 4.6-4.6 0 2.9-1.7 4.6-4.6 4.6z" />
       </g>
-      <g className="fill-gold-400" transform="translate(32.5 7.5)">
+      <g className="fill-ice-500" transform="translate(32.5 7.5)">
         <rect x="-3" y="-3" width="6" height="6" />
         <rect x="-3" y="-3" width="6" height="6" transform="rotate(45)" />
       </g>

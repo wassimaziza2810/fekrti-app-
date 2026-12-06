@@ -78,3 +78,21 @@ Errors say what happened and how to fix it; they don't apologize.
 ## Anti-patterns (rejected)
 Cream + clay serif template look · identical card grids with one radius and grey shadows · gradient washes ·
 `→` appended to button text · monospace data labels · scattered fade-ups on every card · emoji as icons.
+
+## Mirror studio layer (2026 redesign)
+The public identity is now a polished chrome studio on top of the seed story (the orb keeps the khatam).
+- **Tokens added:** `chrome-50…950` (brushed steel surfaces, dark stages), `iris-300…700` (iridescent violet/ice accents).
+- **Surfaces:** every white rounded surface in `<main>` is a mirror plate — brushed sheen, white rim, cursor spotlight; dark panels get an iridescent wash and a deep reflection shadow.
+- **Type:** headlines on dark stages use `.display-chrome` (animated silver gradient). Body copy keeps the ink scale.
+- **3D:** `components/ChromeScene.jsx` — CSS-3D chrome orb with three orbiting rings and a floor light pool (no WebGL). Decorative only, aria-hidden, flat under reduced motion.
+- **Motion:** page transitions (fade + 12px rise) in both layouts, iridescent ambient drift, motion-graphics ticker under the hero, tilt + sheen on interactive cards.
+- **Buttons:** digital lavender primary (`btn-primary`), persimmon owner, quiet lavender glass investor (ink label) — 48px tall, fully rounded, gloss + shine sweep, all labels ≥ 4.5:1.
+- The khatam stays the only geometric signature; no gradient washes behind body text, no emoji icons, contrast ≥ 4.5:1.
+
+## 2026 palette (current)
+The gold / navy / royal-green and the lavender / fuchsia layer are both retired. The brand now uses one cool system: glacial white paper, cobalt azure as the primary, ice cyan as the accent, deep ocean teal-blue for the warm counterpoint.
+- **Tokens:** `mist-50…400` (cool white and blue-grey), `azure-50…950` (cobalt azure → deep blue), `ice-100…700` (glacial cyan), `ocean-50…900` (deep teal-blue). Shadows: `glow-azure`, `glow-ice`, `glow-ocean`, `glow-mist`.
+- **Type:** `.display-brand` (ink → azure → ocean) for hero headlines, `.display-accent` (azure gradient) for decorative numerals only. Never gradient body copy.
+- **Accents:** `.accent-hairline` rules, `.accent-edge` inset gradient borders (hero project card, Pro+ plan), `.accent-chip` ranking pills, `.accent-glow` for the khatam star. One accent per cluster.
+- **Retired:** `gold-*` (still used only as an in-app "pending / attention" status tint), `navy`, `emerald` and `aurora` remain for legacy app interiors — new public surfaces must not use them.
+- **Buttons contrast:** azure white 5.3:1 min, ocean white 4.5:1 min, ice glass with ink label 13.9:1.

@@ -12,6 +12,7 @@ import * as verification from '../controllers/verificationController.js'
 import { identityUpload } from '../middlewares/upload.js'
 import * as room from '../controllers/roomController.js'
 import * as payments from '../controllers/paymentController.js'
+import * as share from '../controllers/shareController.js'
 import * as account from '../controllers/accountController.js'
 import { insights } from '../controllers/insightsController.js'
 
@@ -52,6 +53,7 @@ const rneLimiter = rateLimit({ windowMs: 60 * 1000, limit: 40, standardHeaders: 
 router.get('/me/identity', requireAuth, requireRole('owner', 'investor'), asyncH(verification.myIdentity))
 router.post('/me/identity', requireAuth, requireRole('owner', 'investor'), identityUpload, asyncH(verification.uploadIdentity))
 router.get('/me/verification', requireAuth, requireRole('owner', 'investor'), asyncH(verification.myVerification))
+router.post('/me/verification/instant', requireAuth, requireRole('investor'), asyncH(verification.instantVerify))
 router.patch('/me/investor-profile', requireAuth, requireRole('investor'), body('kind').isIn(['individual', 'company']).withMessage('required'), body('company').optional().isObject(), validate, asyncH(verification.updateInvestorProfile))
 router.get('/companies/rne-available', requireAuth, requireRole('owner', 'investor'), rneLimiter, asyncH(verification.rneAvailable))
 router.get('/admin/files/:id', asyncH(verification.adminFile)) // admin-only check inside: 403 for anyone else, token or not
@@ -74,6 +76,7 @@ router.post(
   body('sector').isString().isLength({ min: 2, max: 30 }), body('governorate').isIn(GOVERNORATES).withMessage('governorate'), body('stage').isString().isLength({ min: 2, max: 30 }),
   body('amountNeeded').isInt({ min: 1000, max: 100000000 }).withMessage('amount').toInt(),
   body('rne').optional({ values: 'falsy' }).isString().isLength({ max: 12 }),
+  body('revenueSharePct').optional().isInt({ min: 6, max: 12 }).withMessage('sharePct').toInt(),
   body('company').isObject().withMessage('required'),
   body('team').optional().isArray({ max: 10 }),
   body('logoDataUrl').optional({ values: 'null' }).isString().isLength({ max: 700000 }).matches(/^data:image\/(png|jpeg|webp);base64,/).withMessage('logo'),
@@ -89,6 +92,7 @@ router.get('/ratings/received', requireAuth, requireRole('owner', 'admin'), asyn
 router.get('/investors', asyncH(social.investors))
 router.get('/investors/me/portfolio', ...investor, asyncH(projects.portfolio))
 router.get('/investors/me/top5', ...investor, asyncH(projects.top5))
+router.get('/investors/me/payouts', ...investor, asyncH(share.mine))
 router.get('/investors/:id', param('id').isInt(), validate, asyncH(social.investor))
 
 router.get('/interests', requireAuth, asyncH(social.listInterests))
@@ -109,15 +113,19 @@ router.patch('/admin/reports/:id', ...adminOnly, param('id').isInt(), body('stat
 // ---- payments (demo card) and investments ----
 const payLimiter = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { code: 'TOO_MANY_REQUESTS' } })
 router.get('/pricing', payments.pricing)
-router.post('/payments', requireAuth, requireRole('owner'), payLimiter, body('purpose').isIn(['plan', 'projectFee']).withMessage('purpose'), body('plan').optional().isIn(['pro', 'proplus']), body('projectId').optional().isString().isLength({ max: 24 }), validate, asyncH(payments.create))
+router.post('/payments', requireAuth, requireRole('owner', 'investor'), payLimiter, body('purpose').isIn(['plan', 'projectFee', 'verification']).withMessage('purpose'), body('plan').optional().isIn(PLANS), body('projectId').optional().isString().isLength({ max: 24 }), validate, asyncH(payments.create))
 router.get('/payments/mine', requireAuth, asyncH(payments.mine))
 router.get('/payments/:id/verify', requireAuth, payLimiter, param('id').isInt(), validate, asyncH(payments.verifyOne))
-router.post('/payments/:id/pay', requireAuth, requireRole('owner'), payLimiter, param('id').isInt(), body('number').isString().isLength({ max: 30 }), body('expiry').isString().isLength({ max: 7 }), body('cvc').isString().isLength({ max: 4 }), body('name').isString().isLength({ max: 120 }), validate, asyncH(payments.payWithCard))
+router.post('/payments/:id/pay', requireAuth, requireRole('owner', 'investor'), payLimiter, param('id').isInt(), body('number').isString().isLength({ max: 30 }), body('expiry').isString().isLength({ max: 7 }), body('cvc').isString().isLength({ max: 4 }), body('name').isString().isLength({ max: 120 }), validate, asyncH(payments.payWithCard))
 router.get('/admin/payments', requireAuth, requireRole('admin'), query('status').optional().isIn(['pending', 'success', 'failed', 'refunded', 'partially_refunded', 'refund_due']), validate, asyncH(payments.adminList))
 router.patch('/admin/payments/:id/refunded', requireAuth, requireRole('admin'), param('id').isInt(), body('note').optional().isString().isLength({ max: 500 }), validate, asyncH(payments.markRefunded))
 router.get('/investments', requireAuth, requireRole('owner', 'investor'), asyncH(payments.myInvestments))
 router.post('/investments', requireAuth, requireRole('investor'), requireVerified, body('projectId').isString().isLength({ min: 1, max: 24 }), body('amount').isInt({ min: 100, max: 100000000 }).toInt(), body('date').isISO8601().withMessage('date'), validate, asyncH(payments.recordInvestment))
 router.patch('/investments/:id/confirm', requireAuth, requireRole('owner'), requireVerified, param('id').isInt(), validate, asyncH(payments.confirmInvestment))
+
+// ---- revenue sharing (§11): one declaration per month, split server-side ----
+router.post('/projects/:id/revenue', ...owner, pid, body('month').matches(/^\d{4}-(0[1-9]|1[0-2])$/).withMessage('month'), body('revenue').isInt({ min: 0, max: 100000000 }).withMessage('revenue').toInt(), validate, asyncH(share.declare))
+router.get('/projects/:id/share', requireAuth, requireRole('owner', 'admin'), pid, validate, asyncH(share.show))
 
 // ---- my data, account deletion, insights ----
 router.get('/me/export', requireAuth, asyncH(account.exportMine))

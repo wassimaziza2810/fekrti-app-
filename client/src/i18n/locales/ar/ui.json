@@ -32,7 +32,17 @@
       "newsletter": "نشرية بالإيمايل",
       "noAds": "بلا إشهار",
       "offers": "عروض خاصة",
-      "priorityReview": "ملفاتك تتراجع بالأولوية"
+      "priorityReview": "ملفاتك تتراجع بالأولوية",
+      "projects": "دخول لـ {{value}} مشاريع وقت تعبّر على اهتمامك",
+      "maxInvest": "حتى {{amount}} استثمار في المجموع",
+      "offersDiscount": "تخفيض {{value}}% على العروض الخاصة",
+      "instantPaid": "تثبيت فوري لملفّك بـ {{amount}}",
+      "instantFree": "تثبيت فوري بلاش"
+    },
+    "investor": {
+      "basic": { "pitch": "باش تستثمر في 5 مشاريع على راحتك." },
+      "pro": { "pitch": "لـ 10 مشاريع وتثبيت أسرع." },
+      "proplus": { "pitch": "لـ 20 مشروع، أحسن العروض وتثبيت بلاش." }
     },
     "free": "بلاش",
     "month": "/ شهر",
@@ -83,6 +93,7 @@
     "successTitle": "تمّ تأكيد الدفع",
     "planActive": "صيغتك الآن {{plan}} لمدة 30 يومًا.",
     "feePaid": "تمّ دفع المعلوم: مشروعك ماشي للمراجعة.",
+    "verifiedNow": "تمّ تثبيت هويتك.",
     "continue": "كمّل",
     "failedTitle": "لم يكتمل الدفع",
     "failedText": "رُفض الدفع. لم يُقتطع أي مبلغ.",
@@ -93,6 +104,7 @@
     "purpose": {
       "plan": "صيغة {{plan}}",
       "projectFee": "معلوم المشروع {{project}}",
+      "verification": "تثبيت فوري",
       "refund": "استرجاع 50% {{project}}"
     },
     "status": {

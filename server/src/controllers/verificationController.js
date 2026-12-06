@@ -7,6 +7,8 @@ import { sniff, stripMetadata } from '../services/files.js'
 import { isValidRne, matriculeMatches, normalizeRne } from '../services/rneService.js'
 import { audit } from '../services/record.js'
 import { moveUser, latestDecision } from '../services/workflow.js'
+import { investorLimits } from '../services/pricing.js'
+import { verifyNow } from '../services/instantVerification.js'
 
 const SLOTS = { cin: ['cinFront', 'cinBack'], passport: ['passport'] }
 const today = () => new Date().toISOString().slice(0, 10)
@@ -107,6 +109,23 @@ export async function updateInvestorProfile(req, res) {
     await profile.update({ kind, companyId }, { transaction })
   })
   res.json({ ok: true })
+}
+
+/**
+ * Investor: skip the review queue once the ID is on file. Pro+ is free; Pro pays 10 TND through POST /payments
+ * (purpose 'verification'), so only the free path lands here.
+ */
+export async function instantVerify(req, res) {
+  const user = req.user
+  if (user.role !== 'investor') throw new ApiError(403, 'FORBIDDEN')
+  if (user.isVerified) throw new ApiError(409, 'ALREADY_VERIFIED')
+  const plan = investorLimits(user)
+  if (!plan.instantVerification) throw new ApiError(403, 'PLAN_LIMIT', { plan: plan.id })
+  if (plan.verificationFee) throw new ApiError(402, 'PAYMENT_REQUIRED', { amount: plan.verificationFee })
+  const doc = await latestIdentity(user.id)
+  if (!doc || doc.status === 'verified') throw new ApiError(409, 'INVALID_TRANSITION')
+  await verifyNow(user)
+  res.json({ user: await User.findByPk(user.id), identity: publicIdentity(doc) })
 }
 
 /**

@@ -1,15 +1,17 @@
 // Payments (plans, project fee) with demo cards, refunds, and investments (funding = confirmed by both sides).
 import { ApiError } from '../middlewares/index.js'
-import { sequelize, Payment, Project, User, Interest, Investment } from '../models/index.js'
+import { sequelize, Payment, Project, User, Interest, Investment, IdentityDocument } from '../models/index.js'
 import crypto from 'node:crypto'
 import { charge } from '../services/cardService.js'
-import { PLAN_PRICES, PLAN_DAYS, projectFee, PLAN_DISCOUNT, FEE_RATE, feeMinMillimes } from '../services/pricing.js'
+import { PLANS, PAID_PLANS, PLAN_PRICES, PLAN_DAYS, projectFee, PLAN_DISCOUNT, FEE_RATE, feeMinMillimes, effectivePlan, INVESTOR_PLANS, INVESTOR_PLAN_IDS, investorPlanById, investorLimits } from '../services/pricing.js'
+import { verifyNow } from '../services/instantVerification.js'
 import { moveProject } from '../services/workflow.js'
 import { audit, notify, track } from '../services/record.js'
 
 const view = (p) => ({ id: p.id, purpose: p.purpose, amount: p.amount, currency: p.currency, status: p.status, plan: p.plan, projectId: p.projectId, refundOf: p.refundOf, createdAt: p.createdAt, updatedAt: p.updatedAt })
 
-export const pricing = (_req, res) => res.json({ plans: PLAN_PRICES, discounts: PLAN_DISCOUNT, feeRate: FEE_RATE, feeMin: feeMinMillimes(), fundingWindowDays: Number(process.env.FUNDING_WINDOW_DAYS) || 90, provider: 'demo-card' })
+// The plan catalog and fee rules the client renders: the server is the single source of truth (prices in millimes).
+export const pricing = (_req, res) => res.json({ amountUnit: 'millimes', plans: PLANS, paidPlans: PAID_PLANS, discounts: PLAN_DISCOUNT, investorPlans: INVESTOR_PLANS, feeRate: FEE_RATE, feeMin: feeMinMillimes(), fundingWindowDays: Number(process.env.FUNDING_WINDOW_DAYS) || 90, planDays: PLAN_DAYS, provider: 'demo-card' })
 
 /** Start a checkout. The amount is always computed here, never taken from the client. */
 export async function create(req, res) {
@@ -18,15 +20,26 @@ export async function create(req, res) {
   let amount
   let project = null
   if (purpose === 'plan') {
-    if (me.role !== 'owner') throw new ApiError(403, 'FORBIDDEN')
-    if (!PLAN_PRICES[plan]) throw new ApiError(422, 'VALIDATION_ERROR', { plan: 'plan' })
-    amount = PLAN_PRICES[plan]
+    // Owners and investors both buy a monthly plan, from their own catalog.
+    const ids = me.role === 'investor' ? INVESTOR_PLAN_IDS : me.role === 'owner' ? PAID_PLANS : []
+    if (!ids.includes(plan)) throw new ApiError(422, 'VALIDATION_ERROR', { plan: 'plan' })
+    amount = me.role === 'investor' ? investorPlanById(plan).price : PLAN_PRICES[plan]
+  } else if (purpose === 'verification') {
+    // Paid instant verification (Pro): the investor must already have an identity waiting for review.
+    if (me.role !== 'investor') throw new ApiError(403, 'FORBIDDEN')
+    const plan = investorLimits(me)
+    if (!plan.instantVerification) throw new ApiError(403, 'PLAN_LIMIT', { plan: plan.id })
+    if (!plan.verificationFee) throw new ApiError(409, 'INVALID_TRANSITION')
+    if (me.isVerified) throw new ApiError(409, 'ALREADY_VERIFIED')
+    const doc = await IdentityDocument.findOne({ where: { userId: me.id }, order: [['id', 'DESC']] })
+    if (!doc || doc.status === 'verified') throw new ApiError(409, 'INVALID_TRANSITION')
+    amount = plan.verificationFee
   } else {
     project = await Project.findByPk(projectId)
     if (!project || project.ownerId !== me.id) throw new ApiError(404, 'NOT_FOUND')
     if (project.status !== 'draft') throw new ApiError(409, 'ALREADY_PAID')
     if (await Payment.findOne({ where: { projectId: project.id, purpose: 'projectFee', status: 'success' } })) throw new ApiError(409, 'ALREADY_PAID')
-    amount = projectFee(project.amountNeeded, me.subscriptionPlan).total
+    amount = projectFee(project.amountNeeded, effectivePlan(me)).total
   }
   const payment = await Payment.create({ userId: me.id, purpose, amount, status: 'pending', plan: purpose === 'plan' ? plan : null, projectId: project?.id || null })
   await payment.update({ provider: 'demo-card', providerPaymentId: `demo_${crypto.randomBytes(8).toString('hex')}` })
@@ -51,6 +64,8 @@ async function finalize(paymentId, result) {
       const from = user.planExpiresAt && new Date(user.planExpiresAt) > new Date() && user.subscriptionPlan === p.plan ? new Date(user.planExpiresAt) : new Date()
       await user.update({ subscriptionPlan: p.plan, planExpiresAt: new Date(from.getTime() + PLAN_DAYS * 86400000) }, { transaction })
       await notify(user.id, 'planChanged', { meta: { plan: p.plan } }, { transaction })
+    } else if (p.purpose === 'verification') {
+      await verifyNow(user, { transaction })
     } else if (p.purpose === 'projectFee') {
       const project = await Project.findByPk(p.projectId, { transaction })
       if (project?.status === 'draft') await moveProject(project, 'submitted', { actor: user, transaction })
@@ -127,6 +142,10 @@ export async function recordInvestment(req, res) {
   if (!project || project.status !== 'approved') throw new ApiError(404, 'NOT_FOUND')
   const accepted = await Interest.findOne({ where: { projectId, investorId: req.user.id, status: 'accepted' } })
   if (!accepted) throw new ApiError(403, 'INTEREST_NOT_ACCEPTED')
+  // The plan caps the total an investor may put in across every project.
+  const plan = investorLimits(req.user)
+  const invested = Number(await Investment.sum('amount', { where: { investorId: req.user.id } })) || 0
+  if (invested + Number(amount) > plan.maxInvest) throw new ApiError(403, 'INVEST_LIMIT', { limit: plan.maxInvest, invested, plan: plan.id })
   const inv = await Investment.create({ projectId, investorId: req.user.id, amount, date, confirmedByInvestor: true, confirmedByOwner: false })
   await audit(req.user.id, 'investment.recorded', 'project', projectId, { investmentId: inv.id, amount })
   await notify(project.ownerId, 'investmentRecorded', { projectId, actor: req.user.fullName, meta: { amount } })

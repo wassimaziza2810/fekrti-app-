@@ -6,6 +6,7 @@ import { moveProject, moveUser } from '../services/workflow.js'
 import { audit, notify, track } from '../services/record.js'
 import { loadProjects } from '../services/views.js'
 import { lookup } from '../services/rneService.js'
+import { effectivePlan } from '../services/pricing.js'
 
 const DAY = 86400000
 const PRIORITY = { proplus: 0, pro: 1, basic: 2 }
@@ -32,14 +33,14 @@ async function queue(tab, q) {
     const companies = await rneStatusOf(users.map((u) => u.id))
     return users.map((u) => {
       const doc = docs.find((d) => d.userId === u.id)
-      return { kind: tab === 'owners' ? 'owner' : 'investor', id: String(u.id), name: u.fullName, email: u.email, plan: u.role === 'owner' ? u.subscriptionPlan : null, rne: companies[u.id]?.rne || null, rneStatus: companies[u.id]?.rneStatus || null, waitingSince: doc?.updatedAt || u.updatedAt }
+      return { kind: tab === 'owners' ? 'owner' : 'investor', id: String(u.id), name: u.fullName, email: u.email, plan: u.role === 'owner' ? effectivePlan(u) : null, rne: companies[u.id]?.rne || null, rneStatus: companies[u.id]?.rneStatus || null, waitingSince: doc?.updatedAt || u.updatedAt }
     })
   }
   if (tab === 'projects') {
     const where = { status: ['submitted', 'in_review'] }
     if (q) where[Op.or] = [{ name: { [Op.like]: like(q) } }, { rne: { [Op.like]: like(q) } }, { '$owner.fullName$': { [Op.like]: like(q) } }, { '$owner.email$': { [Op.like]: like(q) } }]
     const rows = await Project.findAll({ where, include: [{ model: User, as: 'owner', attributes: ['id', 'fullName', 'email', 'subscriptionPlan', 'verificationStatus'] }, { model: Company, as: 'company', attributes: ['rne', 'rneStatus'] }] })
-    return rows.map((p) => ({ kind: 'project', id: p.id, name: p.name, email: p.owner?.email, owner: p.owner?.fullName, ownerStatus: p.owner?.verificationStatus, plan: p.owner?.subscriptionPlan, rne: p.company?.rne || p.rne, rneStatus: p.company?.rneStatus || 'not_checked', status: p.status, waitingSince: p.updatedAt }))
+    return rows.map((p) => ({ kind: 'project', id: p.id, name: p.name, email: p.owner?.email, owner: p.owner?.fullName, ownerStatus: p.owner?.verificationStatus, plan: effectivePlan(p.owner), rne: p.company?.rne || p.rne, rneStatus: p.company?.rneStatus || 'not_checked', status: p.status, waitingSince: p.updatedAt }))
   }
   if (tab === 'ratings') {
     const rows = await Rating.findAll({ where: { status: 'pending' }, include: [{ model: User, as: 'investor', attributes: ['id', 'fullName', 'email'] }] })

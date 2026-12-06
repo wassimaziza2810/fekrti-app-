@@ -16,6 +16,7 @@ import { pick, formatTND, formatDate, timeAgo } from '../../services/format'
 import i18n, { LANGS } from '../../i18n'
 import Donut, { foldParts } from '../../components/investor/Donut'
 import { Khatam, ProjectTags, sectorLabel, useTitle } from '../../components/investor/shared'
+import InvestorPlan from '../../components/investor/InvestorPlan'
 
 const PHONE = /^\+?[0-9 ]{8,16}$/
 
@@ -376,6 +377,7 @@ export default function Portfolio() {
           <h2 id="invest-title" className="mb-4 text-2xl md:text-3xl">{t('investor.invest.title')}</h2>
           <Investments />
         </Reveal>
+        <InvestorPlan user={user} showCards={false} />
         <MessageRoom />
       </div>
     </>

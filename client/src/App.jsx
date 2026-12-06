@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { AuthProvider } from './context/AuthContext'
@@ -6,6 +6,7 @@ import { GuestRoute, ProtectedRoute } from './components/RouteGuards'
 import PublicLayout from './layouts/PublicLayout'
 import AppLayout from './layouts/AppLayout'
 import StatusPage from './pages/public/StatusPage'
+import { loadPricing } from './services/planService'
 
 // One lazy chunk per page keeps the first load small.
 const Landing = lazy(() => import('./pages/public/Landing'))
@@ -52,6 +53,15 @@ const Loading = () => (
 )
 
 export default function App() {
+  // Plans and fees come from the server (/pricing): re-render once they arrive; the fallback covers the first paint.
+  const [, setPricing] = useState(0)
+  useEffect(() => {
+    let live = true
+    loadPricing().then(() => live && setPricing(1))
+    return () => {
+      live = false
+    }
+  }, [])
   return (
     <BrowserRouter>
       <ToastProvider>

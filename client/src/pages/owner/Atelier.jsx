@@ -22,7 +22,7 @@ import { projectService, statusGroup } from '../../services/projectService'
 import { ratingService } from '../../services/ratingService'
 import { interestService } from '../../services/interestService'
 import { userService } from '../../services/userService'
-import { planById, PLAN_PRICES_TND, FEE_MIN_TND } from '../../services/planService'
+import { effectivePlan, planById, PLAN_PRICES_TND, FEE_MIN_TND } from '../../services/planService'
 import { paymentService } from '../../services/paymentService'
 import { formatTND, formatCompactTND, formatDate, timeAgo, pick } from '../../services/format'
 
@@ -397,7 +397,7 @@ function MyPlan() {
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const { select, busy } = usePlanSelect(() => setOpen(false))
-  const planId = user.subscriptionPlan || 'basic'
+  const planId = effectivePlan(user)
   const plan = planById(planId)
   const benefits = [
     t('ui.plans.features.discount', { value: plan.discount }),

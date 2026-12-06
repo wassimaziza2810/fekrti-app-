@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, Building2, Clock, IdCard, BookUser, Lock, Send, UserRound, Users } from 'lucide-react'
+import { BadgeCheck, Building2, Clock, IdCard, BookUser, Lock, Send, UserRound, Users, Zap } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { PageHead, useTitle } from '../../components/shared/SharedUI'
@@ -9,6 +9,9 @@ import { useAsync, Skeleton } from '../../components/ui'
 import FileDrop from '../../components/FileDrop'
 import VerificationTimeline from '../../components/VerificationTimeline'
 import { verificationService } from '../../services/verificationService'
+import { paymentService } from '../../services/paymentService'
+import { investorLimits } from '../../services/planService'
+import { formatTND } from '../../services/format'
 
 const LEGAL_FORMS = ['sarl', 'suarl', 'sa', 'snc', 'sole', 'other']
 const isValidRne = (v) => /^\d{7}[A-HJ-NP-TV-Z]$/.test(v)
@@ -39,6 +42,8 @@ export default function Verification() {
   const [errors, setErrors] = useState({})
   const [fileErrors, setFileErrors] = useState({})
   const [busy, setBusy] = useState(false)
+  const [instantBusy, setInstantBusy] = useState(false)
+  const plan = user.role === 'investor' ? investorLimits(user) : null
   const investorKind = kind || data?.investor?.kind || 'individual'
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const setC = (k, v) => setCompany((c) => ({ ...c, [k]: v }))
@@ -86,6 +91,21 @@ export default function Verification() {
     }
   }
 
+  // Pro+ verifies on the spot, Pro pays the 10 TND fee on the card checkout, Basic waits for the admin.
+  async function verifyNow() {
+    setInstantBusy(true)
+    try {
+      const fresh = await verificationService.instantVerify()
+      updateUser(fresh.user)
+      toast(t('shared.verify.instant.done'), 'success')
+      reload()
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setInstantBusy(false)
+    }
+  }
+
   const ring = (k) => (flagged.has(k) ? 'rounded-2xl ring-2 ring-gold-400 ring-offset-4 ring-offset-white' : '')
   const err = (k) => errors[k] && <p id={`vf-${k}-err`} className="field-error">{errors[k]}</p>
   const input = (k, label, props = {}, value = form[k], onChange = (v) => set(k, v)) => (
@@ -128,6 +148,25 @@ export default function Verification() {
           <p className="text-lg font-semibold text-navy-900">{t('shared.verification.pendingTitle')}</p>
           <p className="text-ink-600">{t('shared.verification.pendingText')}</p>
           <Link to="/settings" className="btn-outline mt-1">{t('shared.verification.backToSettings')}</Link>
+        </div>
+      )}
+
+      {status === 'pending' && plan?.instantVerification && (
+        <div className="card mt-4 flex flex-col items-start gap-3 p-6" aria-labelledby="instant-title">
+          <Zap className="h-8 w-8 text-emerald-600" aria-hidden />
+          <p id="instant-title" className="text-lg font-semibold text-navy-900">{t('shared.verify.instant.title')}</p>
+          <p className="text-ink-600">{t(plan.verificationFee ? 'shared.verify.instant.paidText' : 'shared.verify.instant.freeText', { plan: t(`ui.plans.${plan.id}.name`) })}</p>
+          {plan.verificationFee ? (
+            <button type="button" onClick={() => paymentService.checkout({ purpose: 'verification' })} className="btn-primary">
+              <Zap className="h-4 w-4" aria-hidden />
+              {t('shared.verify.instant.pay', { amount: formatTND(plan.verificationFee) })}
+            </button>
+          ) : (
+            <button type="button" onClick={verifyNow} disabled={instantBusy} className="btn-primary">
+              <Zap className="h-4 w-4" aria-hidden />
+              {instantBusy ? t('shared.verify.sending') : t('shared.verify.instant.cta')}
+            </button>
+          )}
         </div>
       )}
 

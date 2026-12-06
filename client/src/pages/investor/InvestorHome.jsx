@@ -13,6 +13,7 @@ import Podium from '../../components/investor/Podium'
 import ProjectRankCard from '../../components/investor/ProjectRankCard'
 import FiltersBar from '../../components/investor/FiltersBar'
 import { ProjectTags, useTitle } from '../../components/investor/shared'
+import InvestorPlan from '../../components/investor/InvestorPlan'
 
 const STEP = 10
 const MAX = 50
@@ -304,6 +305,8 @@ export default function InvestorHome() {
         </div>
 
         <Favorites version={version} />
+
+        <InvestorPlan user={user} />
 
         <section aria-labelledby="contact-title" className="on-dark rounded-2xl bg-navy-950 p-6 text-white md:flex md:items-center md:justify-between md:gap-8 md:p-8">
           <div className="mb-5 md:mb-0">

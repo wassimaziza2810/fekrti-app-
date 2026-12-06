@@ -190,6 +190,23 @@
     "emptyText": "Rate projects on the Radar: your 5 favorites will show up here.",
     "emptyCta": "Rate projects"
   },
+  "plan": {
+    "title": "Your subscription",
+    "text": "Your plan sets how many projects you can reach, how much you can invest in total, and your offers discount.",
+    "projects": "Projects reached",
+    "projectsValue": "{{used}} / {{max}}",
+    "invested": "Invested so far",
+    "investedValue": "{{used}} of {{max}}",
+    "offers": "Offers discount",
+    "offersNone": "Not included",
+    "verification": "Verification",
+    "verificationStandard": "Standard review",
+    "verificationPaid": "Instant for {{amount}}",
+    "verificationFree": "Instant and free",
+    "expires": "Active until {{date}}",
+    "choose": "Choose a subscription",
+    "seePlans": "See the subscriptions"
+  },
   "invest": {
     "title": "Record an investment",
     "projects": "Projects funded",

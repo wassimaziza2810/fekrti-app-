@@ -81,8 +81,13 @@
     "INVALID_TRANSITION": "Cette action n'est pas possible dans l'état actuel.",
     "INTEREST_NOT_ACCEPTED": "Le porteur doit d’abord accepter votre intérêt.",
     "NOT_VERIFIED": "Vérifiez d'abord votre identité.",
+    "PLAN_LIMIT": "Votre offre ne couvre pas encore ce nombre de projets. Passez à une offre supérieure.",
+    "INVEST_LIMIT": "Ce montant dépasse le plafond d'investissement de votre offre.",
+    "PAYMENT_REQUIRED": "Cette action demande un paiement.",
     "INVALID_SIGNATURE": "Signature invalide.",
-    "CONVERSATION_CLOSED": "Cette conversation est fermée."
+    "CONVERSATION_CLOSED": "Cette conversation est fermée.",
+    "SHARE_ALREADY_DECLARED": "Le chiffre d'affaires de ce mois est déjà déclaré.",
+    "NO_FUNDED_TICKETS": "Aucun investissement confirmé : il n'y a rien à répartir ce mois-ci."
   },
   "pages": {
     "landing": {

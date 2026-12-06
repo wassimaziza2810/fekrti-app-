@@ -218,6 +218,23 @@
     "emptyText": "قيّم مشاريع في الرادار: الخمسة اللي تحبهم أكثر باش يظهرو هنا.",
     "emptyCta": "قيّم مشاريع"
   },
+  "plan": {
+    "title": "الاشتراك متاعك",
+    "text": "عرضك يحدّد قدّاش مشروع توصل، قدّاش تنجم تستثمر في المجموع، والتخفيضات متاعك.",
+    "projects": "مشاريع وصلتلها",
+    "projectsValue": "{{used}} / {{max}}",
+    "invested": "استثمرت للتوّا",
+    "investedValue": "{{used}} من {{max}}",
+    "offers": "تخفيض على العروض",
+    "offersNone": "موش موجود",
+    "verification": "التثبيت",
+    "verificationStandard": "مراجعة عادية",
+    "verificationPaid": "فوري بـ {{amount}}",
+    "verificationFree": "فوري وبلاش",
+    "expires": "ساري حتى {{date}}",
+    "choose": "اختار اشتراك",
+    "seePlans": "شوف الاشتراكات"
+  },
   "invest": {
     "title": "سجّل استثمار",
     "projects": "المشاريع اللي موّلتهم",

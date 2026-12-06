@@ -10,6 +10,7 @@ import { StarRating, VerifiedBadge } from '../ui'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { userService } from '../../services/userService'
+import { effectivePlan } from '../../services/planService'
 import { referenceData } from '../../services/projectService'
 import { formatDate, pick } from '../../services/format'
 import { Khatam, governorateLabel } from './kit'
@@ -34,7 +35,7 @@ function Front({ user, rating, onEdit, editRef }) {
           <div className="rounded-2xl bg-white p-1.5 ring-1 ring-sand-200">
             <Avatar name={user.fullName} src={user.avatarUrl} size="xl" className="!rounded-xl" />
           </div>
-          <PlanBadge plan={user.subscriptionPlan || 'basic'} />
+          <PlanBadge plan={effectivePlan(user)} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-sand-800">{t('owner.passport.role')}</p>

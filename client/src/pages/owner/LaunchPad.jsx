@@ -16,6 +16,7 @@ import { verificationService } from '../../services/verificationService'
 import FileDrop, { readImage } from '../../components/FileDrop'
 import FeeReceipt from '../../components/FeeReceipt'
 import { paymentService } from '../../services/paymentService'
+import { effectivePlan } from '../../services/planService'
 import { formatTND, pick } from '../../services/format'
 
 const STEPS = [1, 2, 3, 4, 5]
@@ -304,7 +305,7 @@ export default function LaunchPad() {
     </div>
   )
 
-  const plan = user.subscriptionPlan || 'basic'
+  const plan = effectivePlan(user)
   const previewProject = { name: draft.name || t('owner.launch.company.previewName'), logoDataUrl: draft.logoDataUrl, logo: { shape: 'spark', tone: 'terracotta' } }
 
   const body = {

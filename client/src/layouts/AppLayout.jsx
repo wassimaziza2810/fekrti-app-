@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bell, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import { motion } from 'framer-motion'
 import Logo from '../components/Logo'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import Avatar from '../components/Avatar'
 import Ambient from '../components/Ambient'
+import ScrollProgress from '../components/ScrollProgress'
 import { BOTTOM_NAV, TOP_NAV } from '../components/navConfig'
 import { useAdminPending } from '../hooks/useAdminPending'
 import { FloatingHelp } from '../components/Contact'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../services/authService'
 
-const WORLD_BG = { owner: 'bg-sand-50', investor: 'bg-navy-50', admin: 'bg-ink-50' }
+const WORLD_BG = { owner: 'bg-sand-50', investor: 'bg-white', admin: 'bg-chrome-50' }
 
 // NavLink ignores ?query and #hash, so the investor tabs (Radar / Search / Favorites) need their own match.
 function isItemActive(item, loc) {
@@ -71,14 +73,15 @@ export default function AppLayout() {
   return (
     <div className={`relative isolate min-h-dvh pb-24 md:pb-0 ${WORLD_BG[role]}`} data-world={role}>
       <Ambient world={role} />
+      <ScrollProgress />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">{t('common.skipToContent')}</a>
       <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
-        <div className="mx-auto max-w-6xl rounded-2xl border border-white/60 bg-white/55 shadow-glass backdrop-blur-2xl backdrop-saturate-150">
+        <div className="mx-auto max-w-6xl rounded-2xl border border-white/80 bg-white/60 shadow-mirror backdrop-blur-2xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-4">
           <Logo to={homeFor(role)} />
           <nav aria-label={t('common.mainNav')} className="hidden items-center gap-1 md:flex">
             {TOP_NAV[role].map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-navy-50 text-navy-900' : 'text-ink-600 hover:text-navy-900'}`}>
+              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 ${isActive ? 'bg-gradient-to-r from-azure-600 to-azure-800 text-white shadow-glow-azure' : 'text-ink-700 hover:bg-azure-50 hover:text-azure-700'}`}>
                 {t(`nav.${l.key}`)}
                 {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-terracotta-600 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
               </NavLink>
@@ -86,14 +89,19 @@ export default function AppLayout() {
           </nav>
           <div className="flex items-center gap-1.5">
             <div className="hidden lg:block"><LanguageSwitcher /></div>
-            <Link to="/notifications" className="icon-btn text-navy-900 hover:bg-navy-50" aria-label={t('nav.notifications')}><Bell className="h-5 w-5" aria-hidden /></Link>
+            <Link to="/notifications" className="icon-btn text-ink-900 hover:bg-azure-50" aria-label={t('nav.notifications')}><Bell className="h-5 w-5" aria-hidden /></Link>
             <UserMenu />
           </div>
         </div>
+        <div aria-hidden="true" className="accent-hairline mx-3 mb-1.5 rounded-full opacity-50" />
         </div>
       </header>
 
-      <main id="main"><Outlet /></main>
+      <main id="main">
+        <motion.div key={loc.pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: 'easeOut' }}>
+          <Outlet />
+        </motion.div>
+      </main>
       <FloatingHelp />
 
       <nav aria-label={t('common.mobileNav')} className="fixed inset-x-2 bottom-2 z-40 rounded-3xl border border-white/60 bg-white/70 pb-[env(safe-area-inset-bottom)] shadow-lift backdrop-blur-2xl backdrop-saturate-150 md:hidden">
@@ -105,7 +113,7 @@ export default function AppLayout() {
               <li key={item.key} className="flex flex-1 justify-center">
                 <Link to={item.to} aria-current={active ? 'page' : undefined} className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-navy-900' : 'text-ink-500'}`}>
                   {item.primary ? (
-                    <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-terracotta-600 text-white shadow-lg shadow-terracotta-600/30 ring-4 ring-white/80"><Icon className="h-6 w-6" aria-hidden /></span>
+                    <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-azure-500 to-azure-700 text-white shadow-glow-azure ring-4 ring-white/80"><Icon className="h-6 w-6" aria-hidden /></span>
                   ) : (
                     <span className="relative"><Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : ''}`} aria-hidden />{item.badge && pending > 0 && <span className="absolute -end-2.5 -top-1.5 rounded-full bg-terracotta-600 px-1 text-[10px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}</span>
                   )}

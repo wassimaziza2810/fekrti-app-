@@ -69,6 +69,7 @@
       "planExpired": "Your plan ended: you are back on Basic.",
       "investmentRecorded": "{{actor}} recorded an investment in {{project}}. Confirm it.",
       "investmentConfirmed": "{{actor}} confirmed your investment in {{project}}.",
+      "payoutDue": "{{project}} paid you {{amount}} TND as a revenue share.",
       "conversationClosed": "The conversation about {{project}} is closed: {{actor}}’s account was deleted.",
       "projectInReview": "{{project}} is being reviewed by the Fekrti team."
     }
@@ -104,6 +105,7 @@
       "saved": "You're now on the {{plan}} plan.",
       "paymentSoon": "Online payment is coming soon. For now, switching plans is free.",
       "investorNote": "Investor accounts have no subscription: Radar access is included.",
+      "investorText": "Your subscription sets the projects you can reach, the total you may invest, your offers discount and how fast you are verified.",
       "adminNote": "Admin accounts have no plan.",
       "until": "Plan active until {{date}}.",
       "howPaid": "Pro and Pro+ are paid monthly by card. The plan changes as soon as the payment is accepted."
@@ -181,6 +183,14 @@
     },
     "decisionNote": "Message from the Fekrti team: {{note}}",
     "toFix": "To fix",
+    "instant": {
+      "title": "Instant verification",
+      "freeText": "Your {{plan}} plan verifies your documents right away, without waiting in the queue.",
+      "paidText": "Your {{plan}} plan lets you verify your documents right away, without waiting in the queue.",
+      "pay": "Get verified for {{amount}}",
+      "cta": "Verify now",
+      "done": "Your identity is verified."
+    },
     "fields": {
       "type": "Document type",
       "documentNumber": "Document number",

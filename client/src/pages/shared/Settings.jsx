@@ -12,6 +12,7 @@ import PlanCards from '../../components/Plans'
 import { VerifiedBadge, useAsync } from '../../components/ui'
 import { usePlanSelect } from '../../components/owner/usePlanSelect'
 import { paymentService, tnd } from '../../services/paymentService'
+import { effectivePlan } from '../../services/planService'
 import { formatDate, formatTND } from '../../services/format'
 import { PageHead, useTitle } from '../../components/shared/SharedUI'
 
@@ -176,21 +177,21 @@ function PasswordSection() {
 
 function PlanSection({ user }) {
   const { t } = useTranslation()
-  const { select, busy } = usePlanSelect()
+  const { select, busy } = usePlanSelect(user.role)
   const payments = useAsync(() => (user.role === 'admin' ? Promise.resolve([]) : paymentService.mine()), [user.id])
   const STATUS_TONE = { success: 'bg-emerald-100 text-emerald-800', pending: 'bg-ink-100 text-ink-700', failed: 'bg-terracotta-100 text-terracotta-800', refund_due: 'bg-gold-100 text-sand-900', refunded: 'bg-navy-50 text-navy-800', partially_refunded: 'bg-navy-50 text-navy-800' }
 
   return (
-    <Section id="plan" icon={CreditCard} title={t('shared.settings.plan.title')} text={user.role === 'owner' ? t('shared.settings.plan.text') : undefined}>
-      {user.role === 'owner' ? (
+    <Section id="plan" icon={CreditCard} title={t('shared.settings.plan.title')} text={t(user.role === 'owner' ? 'shared.settings.plan.text' : user.role === 'investor' ? 'shared.settings.plan.investorText' : 'shared.settings.plan.adminNote')}>
+      {user.role === 'admin' ? (
+        <p className="text-ink-700">{t('shared.settings.plan.adminNote')}</p>
+      ) : (
         <>
-          <PlanCards currentPlan={user.subscriptionPlan || 'basic'} onSelect={select} busy={busy} />
+          <PlanCards role={user.role} currentPlan={effectivePlan(user)} onSelect={select} busy={busy} />
           <p className="mt-2 rounded-xl bg-sand-100 px-4 py-3 text-sm text-sand-900">
             {user.planExpiresAt && user.subscriptionPlan !== 'basic' ? t('shared.settings.plan.until', { date: formatDate(user.planExpiresAt) }) : t('shared.settings.plan.howPaid')}
           </p>
         </>
-      ) : (
-        <p className="text-ink-700">{t(user.role === 'admin' ? 'shared.settings.plan.adminNote' : 'shared.settings.plan.investorNote')}</p>
       )}
       {payments.data?.length > 0 && (
         <div className="mt-6">

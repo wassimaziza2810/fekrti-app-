@@ -39,7 +39,7 @@ export default function PaymentReturn() {
   }, [pid, updateUser])
 
   const p = state.payment
-  const back = p?.purpose === 'plan' ? '/settings#plan' : '/owner/profile#projets'
+  const back = p?.purpose === 'plan' ? '/settings#plan' : p?.purpose === 'verification' ? '/settings/verification' : '/owner/profile#projets'
   return (
     <div className="container-page max-w-xl py-12 md:py-20">
       <section className="card p-6 text-start md:p-8" aria-live="polite">
@@ -55,7 +55,7 @@ export default function PaymentReturn() {
               <CircleCheck className="h-8 w-8" aria-hidden />
             </motion.span>
             <h1 className="mt-4 text-2xl md:text-3xl">{t('ui.payment.successTitle')}</h1>
-            <p className="mt-2 text-ink-700">{p.purpose === 'plan' ? t('ui.payment.planActive', { plan: t(`ui.plans.${p.plan}.name`) }) : t('ui.payment.feePaid')}</p>
+            <p className="mt-2 text-ink-700">{p.purpose === 'plan' ? t('ui.payment.planActive', { plan: t(`ui.plans.${p.plan}.name`) }) : p.purpose === 'verification' ? t('ui.payment.verifiedNow') : t('ui.payment.feePaid')}</p>
             <Link to={back} className="btn-primary mt-6">{t('ui.payment.continue')}</Link>
           </>
         )}

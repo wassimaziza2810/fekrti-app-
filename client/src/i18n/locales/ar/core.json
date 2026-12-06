@@ -81,8 +81,13 @@
     "INVALID_TRANSITION": "العملية هذي موش ممكنة توّا.",
     "INTEREST_NOT_ACCEPTED": "صاحب المشروع لازم يقبل اهتمامك قبل.",
     "NOT_VERIFIED": "ثبّت هويتك قبل.",
+    "PLAN_LIMIT": "عرضك ما يسمحش بهذا العدد من المشاريع. ارتقِ لعرض أعلى.",
+    "INVEST_LIMIT": "المبلغ هذا يفوت سقف الاستثمار متاع عرضك.",
+    "PAYMENT_REQUIRED": "العملية هذي تحتاج خلاص.",
     "INVALID_SIGNATURE": "توقيع غير صالح.",
-    "CONVERSATION_CLOSED": "المحادثة هذي تسكّرت."
+    "CONVERSATION_CLOSED": "المحادثة هذي تسكّرت.",
+    "SHARE_ALREADY_DECLARED": "مدخول الشهر هذا تعلن قبل.",
+    "NO_FUNDED_TICKETS": "ما فماش استثمار مأكّد: ما فماش شنوّة يتقسّم الشهر هذا."
   },
   "pages": {
     "landing": {

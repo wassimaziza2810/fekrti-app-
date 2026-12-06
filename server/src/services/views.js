@@ -1,11 +1,12 @@
 // Builds the JSON shapes the client services already used in v2 (same field names), from DB rows.
 import { Op, fn, col } from 'sequelize'
 import { Project, User, InvestorProfile, Like, Rating, Investment, Company, Verification } from '../models/index.js'
+import { effectivePlan } from './pricing.js'
 
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}/api`).replace(/\/$/, '')
 export const logoUrl = (key) => `${API_PUBLIC_URL}/logos/${key}`
 
-const OWNER_ATTRS = ['id', 'fullName', 'email', 'subscriptionPlan', 'isVerified']
+const OWNER_ATTRS = ['id', 'fullName', 'email', 'subscriptionPlan', 'planExpiresAt', 'isVerified']
 
 /** A project is public only when it is active AND its owner is verified (brief v3 §3.1). */
 export const PUBLIC_PROJECT = { status: 'approved', '$owner.isVerified$': true }
@@ -70,7 +71,7 @@ export async function serializeProjects(rows, viewer) {
       sector: p.sector, governorate: p.governorate, stage: p.stage, amountNeeded: p.amountNeeded, amountRaised: inv.reduce((s, i) => s + i.amount, 0),
       rne: p.rne, status: p.status, rejectionReason: p.rejectionReason, team: p.team || [], logo: p.logo, logoDataUrl: p.logoKey ? logoUrl(p.logoKey) : p.logoDataUrl, companyId: p.companyId, documents: p.documents || [],
       createdAt: p.createdAt, publishedAt: p.publishedAt, fundingDeadline: p.fundingDeadline,
-      ownerId: p.ownerId, ownerName: p.owner?.fullName, ownerPlan: p.owner?.subscriptionPlan || 'basic', ownerVerified: Boolean(p.owner?.isVerified),
+      ownerId: p.ownerId, ownerName: p.owner?.fullName, ownerPlan: effectivePlan(p.owner), ownerVerified: Boolean(p.owner?.isVerified),
       ownerEmail: own ? p.owner?.email : null, // emails stay private: only the owner and the admin see it
       // The viewer's own like is not in `likes`: the client adds it back optimistically.
       likes: (p.likesBase || 0) + (likes[p.id] || 0) - (liked.has(p.id) ? 1 : 0), liked: liked.has(p.id), ratings: histogram, ratingAvg: stats.average, ratingCount: stats.count, myRating, myRatingStatus, myComment,

@@ -4,6 +4,7 @@ import { ApiError } from '../middlewares/index.js'
 import { Verification, IdentityDocument } from '../models/index.js'
 import { audit, notify, track } from './record.js'
 import { createRefundDue } from './refunds.js'
+import { SHARE_DEFAULT_PCT } from './share.js'
 
 const DAY = 86400000
 const days = (name, fallback) => Number(process.env[name]) || fallback
@@ -33,6 +34,8 @@ export async function moveProject(project, to, { actor = null, note = '', reques
   const now = new Date()
   const patch = { status: to }
   if (to === 'approved') {
+    // The revenue-share percentage is chosen by the owner and frozen here (§11): it can never be lowered later.
+    patch.revenueSharePct = project.revenueSharePct || SHARE_DEFAULT_PCT
     patch.publishedAt = project.publishedAt || now
     patch.fundingDeadline = project.fundingDeadline || new Date(now.getTime() + days('FUNDING_WINDOW_DAYS', 90) * DAY)
     patch.rejectionReason = null

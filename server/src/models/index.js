@@ -25,6 +25,8 @@ export const Project = define('Project', 'projects', {
   fundingDeadline: T.DATE,
   companyId: T.INTEGER.UNSIGNED,
   logoKey: T.STRING(48), // public logo file (GET /api/logos/:key)
+  revenueSharePct: T.TINYINT.UNSIGNED, // 6–12 %, frozen once the admin approves the project
+  shareCompletedAt: T.DATE, // every ticket reached its 1,4× cap
 })
 
 export const Company = define('Company', 'companies', {
@@ -90,6 +92,13 @@ export const Notification = define('Notification', 'notifications', {
 export const Investment = define('Investment', 'investments', {
   projectId: T.STRING(24), investorId: T.INTEGER.UNSIGNED, amount: T.INTEGER.UNSIGNED, date: T.DATEONLY,
   confirmedByOwner: { type: T.BOOLEAN, defaultValue: false }, confirmedByInvestor: { type: T.BOOLEAN, defaultValue: false },
+  totalReturned: { type: T.INTEGER.UNSIGNED, defaultValue: 0 }, lastPayoutAt: T.DATE,
+})
+
+export const Payout = define('Payout', 'payouts', {
+  projectId: T.STRING(24), investmentId: T.INTEGER.UNSIGNED, investorId: T.INTEGER.UNSIGNED,
+  month: T.STRING(7), revenue: T.INTEGER.UNSIGNED, amount: T.INTEGER.UNSIGNED,
+  status: { type: T.STRING(12), defaultValue: 'due' }, paidAt: T.DATE,
 })
 
 export const Payment = define('Payment', 'payments', {
@@ -129,6 +138,11 @@ Conversation.belongsTo(Project, { as: 'project', foreignKey: 'projectId' })
 Conversation.hasMany(Message, { as: 'messages', foreignKey: 'conversationId' })
 Rating.belongsTo(User, { as: 'investor', foreignKey: 'investorId' })
 Investment.belongsTo(User, { as: 'investor', foreignKey: 'investorId' })
+Payout.belongsTo(Project, { as: 'project', foreignKey: 'projectId' })
+Payout.belongsTo(Investment, { as: 'investment', foreignKey: 'investmentId' })
+Payout.belongsTo(User, { as: 'investor', foreignKey: 'investorId' })
+Project.hasMany(Payout, { as: 'payouts', foreignKey: 'projectId' })
+Investment.hasMany(Payout, { as: 'payouts', foreignKey: 'investmentId' })
 Report.belongsTo(Project, { as: 'project', foreignKey: 'projectId' })
 Investment.belongsTo(Project, { as: 'project', foreignKey: 'projectId' })
 Payment.belongsTo(User, { as: 'user', foreignKey: 'userId' })

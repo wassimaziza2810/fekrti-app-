@@ -15,7 +15,7 @@ import { usePlanSelect } from '../../components/owner/usePlanSelect'
 import { projectService } from '../../services/projectService'
 import { investorService } from '../../services/investorService'
 import { adService } from '../../services/adService'
-import { showsAds } from '../../services/planService'
+import { effectivePlan, showsAds } from '../../services/planService'
 import { formatNumber, formatCompactTND, pick } from '../../services/format'
 
 /** Counts up from 0 once on load (the page's one orchestrated moment). */
@@ -196,7 +196,7 @@ export default function OwnerHome() {
       <section id="offres" className="container-page py-12 md:py-16">
         <Reveal>
           <SectionHead title={t('owner.home.plans.title')} text={t('owner.home.plans.text')} />
-          <PlanCards currentPlan={user.subscriptionPlan || 'basic'} onSelect={select} busy={busy} />
+          <PlanCards currentPlan={effectivePlan(user)} onSelect={select} busy={busy} />
         </Reveal>
       </section>
 

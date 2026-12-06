@@ -28,7 +28,8 @@ Arabic for legal, RNE and payment content), fully right-to-left in Arabic.
 - **Admin Verification Room** (`/admin/verifications`): queues for owners, investors, projects, ratings and RNE conflicts (oldest first, Pro/Pro+
   first within the same age), document viewer, checklist, decision bar, history from the append-only audit log.
 - **Ratings** need a comment (20+ characters) and are moderated; only approved ratings count.
-- **Payments: demo card checkout** (no real money). Pro **29 TND** and Pro+ **59 TND** per 30 days; project fee = **max(25 TND, 0.01 % of the
+- **Payments: demo card checkout** (no real money). Basic is free; Pro **120 TND** and Pro+ **160 TND** per 30 days, then back to Basic.
+  Prices and fee rules live only in `server/src/services/pricing.js` (`GET /api/pricing`). Project fee = **max(25 TND, 0.01 % of the
   amount asked) − plan discount** (10 / 20 / 30 %), paid at submission. Rejected or unfunded after 90 days → **50 % refund** recorded as
   `refund_due` and settled by the admin. Test cards: `4242 4242 4242 4242` and `5555 5555 5555 4444` succeed, `4000 0000 0000 0002` is declined.
 - **Investments** are recorded by the investor and confirmed by the owner; funding counts only when both confirm.
@@ -82,6 +83,8 @@ Requirements: Node 20+, MySQL 8.
    - `npm --prefix server run test:api` runs the Thunder Client collection (45 requests) against the local API — run the seed first.
    - `npm --prefix server run selfcheck` checks the fee maths, the demo cards and the unfunded/refund job (re-run the seed afterwards).
    - `npm --prefix client run check:i18n` checks that every translation key exists in fr, en and ar.
+   - `npm --prefix server test` runs the unit tests (pricing, RNE rules, demo card) with the Node test runner — no database needed.
+   - GitHub Actions runs the same checks on every push and pull request (`.github/workflows/ci.yml`).
    - In VS Code: Thunder Client → *Collections* → *Import* `server/thunder-tests/collections/tc_col_fekrti.json` and the environment
      `server/thunder-tests/environments/tc_env_local.json`.
 

@@ -32,7 +32,17 @@
       "newsletter": "Email newsletter",
       "noAds": "No ads",
       "offers": "Special offers",
-      "priorityReview": "Priority review of your files"
+      "priorityReview": "Priority review of your files",
+      "projects": "Access to {{value}} projects when you express interest",
+      "maxInvest": "Up to {{amount}} invested in total",
+      "offersDiscount": "{{value}}% off special offers",
+      "instantPaid": "Instant verification of your documents for {{amount}}",
+      "instantFree": "Free instant verification"
+    },
+    "investor": {
+      "basic": { "pitch": "To invest in 5 projects at your own pace." },
+      "pro": { "pitch": "For 10 projects and faster verification." },
+      "proplus": { "pitch": "For 20 projects, the best offers and free verification." }
     },
     "free": "Free",
     "month": "/ month",
@@ -83,6 +93,7 @@
     "successTitle": "Payment confirmed",
     "planActive": "You are now on {{plan}} for 30 days.",
     "feePaid": "The fee is paid: your project goes to review.",
+    "verifiedNow": "Your identity is now verified.",
     "continue": "Continue",
     "failedTitle": "Payment not completed",
     "failedText": "The payment was declined. Nothing was charged.",
@@ -93,6 +104,7 @@
     "purpose": {
       "plan": "{{plan}} plan",
       "projectFee": "Project fee {{project}}",
+      "verification": "Instant verification",
       "refund": "50% refund {{project}}"
     },
     "status": {

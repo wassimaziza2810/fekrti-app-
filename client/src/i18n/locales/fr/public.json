@@ -199,23 +199,38 @@
     ]
   },
   "pricing": {
-    "lead": "L'inscription est gratuite pour tout le monde. Les offres concernent les porteurs de projets : elles règlent votre visibilité et la réduction sur les frais de lancement.",
-    "compareTitle": "Comparer les offres",
+    "lead": "L'inscription est gratuite pour tout le monde. Les porteurs choisissent une offre de visibilité ; les investisseurs un abonnement pour accéder aux projets.",
+    "forOwners": "Pour les porteurs de projets",
+    "forInvestors": "Pour les investisseurs",
+    "compareTitle": "Comparer les offres porteurs",
     "feature": "Fonctionnalité",
     "rows": {
       "discount": "Réduction sur les frais de lancement",
       "ranking": "Meilleur rang au classement",
       "newsletter": "Newsletter par e-mail",
-      "verified": "Badge vérifié",
       "noAds": "Sans publicité",
       "offers": "Offres spéciales"
     },
     "topN": "Top {{value}}",
     "yes": "Inclus",
     "no": "Non inclus",
+    "investor": {
+      "lead": "L'abonnement investisseur fixe le nombre de projets accessibles, le total que vous pouvez investir et la vitesse de vérification de votre identité.",
+      "compareTitle": "Comparer les abonnements investisseur",
+      "rows": {
+        "projects": "Projets accessibles (prises d'intérêt)",
+        "maxInvest": "Investissement total maximum",
+        "offersDiscount": "Réduction sur les offres spéciales",
+        "verification": "Vérification de l'identité",
+        "newsletter": "Newsletter par e-mail"
+      },
+      "verificationPaid": "Immédiate pour {{amount}}",
+      "verificationFree": "Immédiate et gratuite",
+      "note": "La réduction s'applique aux offres spéciales réservées aux investisseurs. Le plafond d'investissement compte tous vos investissements, projet par projet."
+    },
     "fee": {
       "title": "Les frais de lancement",
-      "text": "Publier un projet sur Fekrti coûte à partir de {{amount}}, une seule fois : 150 DT en Basic, 200 DT en Pro, 250 DT en Pro+. La remise de votre offre s'applique ensuite.",
+      "text": "Publier un projet coûte des frais de lancement uniques : 0,01 % du montant demandé, avec un minimum de {{min}}, moins la remise de votre offre. Basic est gratuit.",
       "full": "Prix de base",
       "youPay": "Vous payez",
       "soonTitle": "Paiement en ligne bientôt disponible",

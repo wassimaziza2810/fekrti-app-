@@ -7,6 +7,7 @@ import { imageFromDataUrl } from '../services/files.js'
 import { companyFor } from './verificationController.js'
 import { sequelize, Company, Verification } from '../models/index.js'
 import { moveProject, PROJECT_FIELDS } from '../services/workflow.js'
+import { SHARE_DEFAULT_PCT, isValidSharePct } from '../services/share.js'
 
 /** Logo data URL from the Launch pad -> public file key (null when absent). */
 async function saveLogo(dataUrl) {
@@ -48,6 +49,7 @@ export async function stats(_req, res) {
 export async function launch(req, res) {
   const d = req.body
   const me = req.user
+  if (d.revenueSharePct !== undefined && !isValidSharePct(d.revenueSharePct)) throw new ApiError(422, 'VALIDATION_ERROR', { revenueSharePct: 'sharePct' })
   const company = await companyFor(me, { ...d.company, rne: d.rne ?? d.company?.rne, governorate: d.company?.governorate || d.governorate })
   const logoKey = await saveLogo(d.logoDataUrl)
   const project = await Project.create({
@@ -61,6 +63,7 @@ export async function launch(req, res) {
     team: [{ name: me.fullName, role: text('Fondateur·rice') }, ...(d.team || []).filter((m) => m?.name).map((m) => ({ name: String(m.name).slice(0, 120), role: text(String(m.role || '').slice(0, 80)) }))],
     logo: { shape: 'spark', tone: 'terracotta' },
     logoKey,
+    revenueSharePct: d.revenueSharePct === undefined ? SHARE_DEFAULT_PCT : Number(d.revenueSharePct), // frozen at approval (§11)
     documents: [{ name: 'Business plan.pdf', size: '—' }],
   })
   // Stays a draft until the project fee is paid (POST /api/payments, purpose projectFee, demo card checkout).

@@ -126,11 +126,18 @@ export function useProjectActions(project, onChange) {
   const ratingModal = <RatingModal open={!!draft} draft={draft} name={project.name} onClose={() => setDraft(null)} onSubmit={submitRating} />
 
   const express = (message) =>
-    interestService.express(project.id, message).then(() => {
-      setStatus('pending')
-      toast(t('investor.interest.sent', { name: project.name }), 'success')
-      onChange?.()
-    })
+    interestService
+      .express(project.id, message)
+      .then(() => {
+        setStatus('pending')
+        toast(t('investor.interest.sent', { name: project.name }), 'success')
+        onChange?.()
+      })
+      .catch((err) => {
+        // The plan caps how many projects an investor can reach: say so and keep the modal open.
+        toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+        throw err
+      })
 
   return { liked, likeCount: project.likes + (liked ? 1 : 0), toggleLike, myRating, myStatus, rate, ratingModal, average, count, ratings, status, express }
 }
@@ -225,6 +232,7 @@ export function InterestModal({ open, onClose, project, onSubmit }) {
     setBusy(true)
     onSubmit(message.trim())
       .then(() => (setMessage(''), onClose()))
+      .catch(() => {}) // the caller already showed the error toast
       .finally(() => setBusy(false))
   }
   return (

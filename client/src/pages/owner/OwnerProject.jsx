@@ -13,6 +13,7 @@ import { interestService } from '../../services/interestService'
 import FeeReceipt from '../../components/FeeReceipt'
 import { ConfirmInvestments } from '../../components/Investments'
 import { paymentService } from '../../services/paymentService'
+import { effectivePlan } from '../../services/planService'
 import { formatTND, formatDate, timeAgo, pick } from '../../services/format'
 
 function Block({ title, icon: Icon, children, className = '' }) {
@@ -123,7 +124,7 @@ export default function OwnerProject() {
           <section className="rounded-3xl border border-sand-300 bg-sand-50 p-5 sm:p-6 lg:col-span-3">
             <h2 className="text-lg">{t('owner.project.draftTitle')}</h2>
             <p className="mt-1 text-ink-700">{t('owner.board.draftNote')}</p>
-            <div className="mt-3 max-w-md"><FeeReceipt amount={p.amountNeeded} plan={user.subscriptionPlan || 'basic'} /></div>
+            <div className="mt-3 max-w-md"><FeeReceipt amount={p.amountNeeded} plan={effectivePlan(user)} /></div>
             <button type="button" onClick={() => paymentService.payProjectFee(p.id).catch(() => {})} className="btn-owner mt-4">{t('owner.board.payFee')}</button>
           </section>
         )}

@@ -32,7 +32,17 @@
       "newsletter": "Newsletter par e-mail",
       "noAds": "Sans publicité",
       "offers": "Offres spéciales",
-      "priorityReview": "Examen prioritaire de vos dossiers"
+      "priorityReview": "Examen prioritaire de vos dossiers",
+      "projects": "Accès à {{value}} projets pour vos prises d'intérêt",
+      "maxInvest": "Jusqu'à {{amount}} investis au total",
+      "offersDiscount": "−{{value}} % sur les offres spéciales",
+      "instantPaid": "Vérification immédiate de votre dossier pour {{amount}}",
+      "instantFree": "Vérification immédiate gratuite"
+    },
+    "investor": {
+      "basic": { "pitch": "Pour investir dans 5 projets, à votre rythme." },
+      "pro": { "pitch": "Pour 10 projets et une vérification accélérée." },
+      "proplus": { "pitch": "Pour 20 projets, les meilleures offres et la vérification offerte." }
     },
     "free": "Gratuit",
     "month": "/ mois",
@@ -83,6 +93,7 @@
     "successTitle": "Paiement confirmé",
     "planActive": "Vous êtes maintenant en formule {{plan}} pour 30 jours.",
     "feePaid": "Les frais sont payés : votre projet passe en examen.",
+    "verifiedNow": "Votre identité est vérifiée.",
     "continue": "Continuer",
     "failedTitle": "Paiement non abouti",
     "failedText": "Le paiement a été refusé. Rien n'a été débité.",
@@ -93,6 +104,7 @@
     "purpose": {
       "plan": "Formule {{plan}}",
       "projectFee": "Frais du projet {{project}}",
+      "verification": "Vérification instantanée",
       "refund": "Remboursement 50 % {{project}}"
     },
     "status": {

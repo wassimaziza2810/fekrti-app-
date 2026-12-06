@@ -69,6 +69,7 @@
       "planExpired": "Votre formule est terminée : vous êtes repassé en Basic.",
       "investmentRecorded": "{{actor}} a enregistré un investissement dans {{project}}. Confirmez-le.",
       "investmentConfirmed": "{{actor}} a confirmé votre investissement dans {{project}}.",
+      "payoutDue": "{{project}} vous a versé {{amount}} DT au titre du partage de revenus.",
       "conversationClosed": "La conversation sur {{project}} est fermée : le compte de {{actor}} a été supprimé.",
       "projectInReview": "{{project}} est en cours d’examen par l’équipe Fekrti."
     }
@@ -104,6 +105,7 @@
       "saved": "Vous êtes passé à l'offre {{plan}}.",
       "paymentSoon": "Le paiement en ligne arrive bientôt. Pour l'instant, le changement d'offre est gratuit.",
       "investorNote": "Les comptes investisseurs n'ont pas d'abonnement : l'accès au Radar est inclus.",
+      "investorText": "Votre abonnement fixe les projets accessibles, le total investi, les remises et la vérification.",
       "adminNote": "Les comptes administrateurs n'ont pas d'offre.",
       "until": "Formule active jusqu’au {{date}}.",
       "howPaid": "Pro et Pro+ se paient par mois par carte. La formule change dès que le paiement est accepté."
@@ -181,6 +183,14 @@
     },
     "decisionNote": "Message de l'équipe Fekrti : {{note}}",
     "toFix": "À corriger",
+    "instant": {
+      "title": "Vérification immédiate",
+      "freeText": "Votre offre {{plan}} vérifie votre dossier tout de suite, sans attendre la file d'attente.",
+      "paidText": "Votre offre {{plan}} vous permet de vérifier votre dossier tout de suite, sans attendre la file d'attente.",
+      "pay": "Me faire vérifier pour {{amount}}",
+      "cta": "Vérifier maintenant",
+      "done": "Votre identité est vérifiée."
+    },
     "fields": {
       "type": "Type de pièce",
       "documentNumber": "Numéro de la pièce",

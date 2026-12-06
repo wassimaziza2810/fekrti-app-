@@ -199,23 +199,38 @@
     ]
   },
   "pricing": {
-    "lead": "Signing up is free for everyone. Plans are for project owners: they set your visibility and the discount on launch fees.",
-    "compareTitle": "Compare plans",
+    "lead": "Signing up is free for everyone. Owners pick a visibility plan; investors take a subscription to reach projects.",
+    "forOwners": "For project owners",
+    "forInvestors": "For investors",
+    "compareTitle": "Compare owner plans",
     "feature": "Feature",
     "rows": {
       "discount": "Discount on launch fees",
       "ranking": "Best rank in the ranking",
       "newsletter": "Email newsletter",
-      "verified": "Verified badge",
       "noAds": "No ads",
       "offers": "Special offers"
     },
     "topN": "Top {{value}}",
     "yes": "Included",
     "no": "Not included",
+    "investor": {
+      "lead": "An investor subscription sets how many projects you can reach, the total you may invest, and how fast your identity is verified.",
+      "compareTitle": "Compare investor subscriptions",
+      "rows": {
+        "projects": "Projects you can reach (interests)",
+        "maxInvest": "Maximum total investment",
+        "offersDiscount": "Discount on special offers",
+        "verification": "Identity verification",
+        "newsletter": "Email newsletter"
+      },
+      "verificationPaid": "Instant for {{amount}}",
+      "verificationFree": "Instant and free",
+      "note": "The discount applies to the special offers reserved for investors. The investment cap counts every investment, project after project."
+    },
     "fee": {
       "title": "Launch fees",
-      "text": "Publishing a project on Fekrti costs from {{amount}}, once: 150 DT on Basic, 200 DT on Pro, 250 DT on Pro+. Your plan's discount then applies.",
+      "text": "Publishing a project costs a one-off launch fee: 0.01% of the amount asked, with a minimum of {{min}}, minus your plan's discount. Basic is free.",
       "full": "Base price",
       "youPay": "You pay",
       "soonTitle": "Online payment coming soon",

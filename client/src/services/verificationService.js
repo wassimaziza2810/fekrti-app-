@@ -30,6 +30,9 @@ export const verificationService = {
     return api.post('/me/identity', form).then((r) => r.data)
   },
 
+  /** Pro+ investors: verify the ID on file right away, for free (Pro pays for it through the card checkout). */
+  instantVerify: () => api.post('/me/verification/instant').then((r) => r.data),
+
   /** Live RNE check: true when the identifier is free (or already mine). Never says who owns it. */
   rneAvailable: (rne) => api.get('/companies/rne-available', { params: { rne } }).then((r) => r.data.available),
 }
