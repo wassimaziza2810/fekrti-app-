@@ -6,6 +6,7 @@ import { sequelize } from './models/index.js'
 import routes from './routes/index.js'
 import { errorHandler, notFound } from './middlewares/index.js'
 import { startJobs } from './jobs.js'
+import { loadSettings } from './services/settings.js'
 
 if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing in server/.env')
 
@@ -21,6 +22,8 @@ app.use(errorHandler)
 
 const port = Number(process.env.PORT) || 5000
 await sequelize.authenticate()
+// §9: the admin's prices, caps, commissions and delays replace the compiled defaults for everything decided next.
+await loadSettings().catch((err) => console.error('settings: could not load app_settings, using defaults', err.message))
 // Schema = src/migrations (npm run migrate). Never sync().
 app.listen(port, () => console.log(`Fekrti API on http://localhost:${port}/api`))
 startJobs()

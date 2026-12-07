@@ -222,8 +222,22 @@
     "on": "Investi le {{date}}",
     "status": {
       "funded": "Financé",
-      "raising": "En levée"
+      "raising": "En levée",
+      "reserved": "Réservé",
+      "released_1": "Première moitié libérée",
+      "released_2": "Libéré",
+      "disputed": "Contesté",
+      "cancelled": "Rétracté",
+      "refunded": "Remboursé"
     },
+    "retract": "Rétracter",
+    "retractHint": "Rétractation possible pendant 48 h, tant que l'argent est réservé.",
+    "retracted": "Investissement rétracté et remboursé.",
+    "dispute": "Contester",
+    "disputeHint": "Contestation possible pendant 72 h après la première libération.",
+    "disputeReason": "Motif de la contestation",
+    "disputeSubmit": "Envoyer la contestation",
+    "disputed": "Contestation envoyée.",
     "emptyTitle": "Aucun investissement pour l'instant",
     "emptyText": "Vos tickets apparaîtront ici avec leur montant, leur date et leur secteur.",
     "emptyCta": "Trouver un projet",
@@ -234,7 +248,13 @@
     "sent": "Investissement enregistré. Le porteur doit le confirmer.",
     "amountError": "Entrez un montant d’au moins 100 TND.",
     "confirmed": "Confirmé",
-    "waiting": "En attente du porteur"
+    "waiting": "En attente du porteur",
+    "fund": "Financer ce projet",
+    "fundTitle": "Financer {{name}}",
+    "fundHint": "Le montant est prélevé par carte puis gardé en réserve. Vous pouvez vous rétracter pendant 48 h.",
+    "pay": "Payer par carte",
+    "paying": "Redirection…",
+    "mine": "Vos financements sur ce projet"
   },
   "room": {
     "title": "Salon des messages",

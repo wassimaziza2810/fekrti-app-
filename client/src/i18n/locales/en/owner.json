@@ -180,7 +180,11 @@
     "needed": "{{amount}} sought",
     "changes": "Changes requested",
     "fix": "Fix and resubmit",
-    "draftNote": "Draft: pay the fee to send the project to review.",
+    "draftNote": "Draft: send it for review, it is free. The fixed fee is only due once approved.",
+    "submit": "Send for review",
+    "feeDue": "Project approved: pay the fixed fee to publish it for 90 days.",
+    "identityPending": "Project approved: the project identity must be confirmed before it goes online.",
+    "payFeeAmount": "Pay {{amount}} and publish",
     "payFee": "Pay the fee"
   },
   "resubmit": {

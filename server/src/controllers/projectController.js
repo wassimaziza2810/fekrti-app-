@@ -1,5 +1,5 @@
 import { ApiError } from '../middlewares/index.js'
-import { Project, Like, Report, Rating, Investment, InvestorProfile, User } from '../models/index.js'
+import { Project, Like, Report, Rating, Investment, InvestorProfile, User, IdentityDocument, ProjectIdentity } from '../models/index.js'
 import { loadProjects, PUBLIC_PROJECT, ratingStats, projectsById } from '../services/views.js'
 import { notify, audit, track } from '../services/record.js'
 import { storage } from '../services/storage.js'
@@ -7,6 +7,7 @@ import { imageFromDataUrl } from '../services/files.js'
 import { companyFor } from './verificationController.js'
 import { sequelize, Company, Verification } from '../models/index.js'
 import { moveProject, PROJECT_FIELDS } from '../services/workflow.js'
+import { ownerPlan } from '../services/pricing.js'
 import { SHARE_DEFAULT_PCT, isValidSharePct } from '../services/share.js'
 
 /** Logo data URL from the Launch pad -> public file key (null when absent). */
@@ -70,6 +71,29 @@ export async function launch(req, res) {
   await audit(me.id, 'project.draft', 'project', project.id)
   const [view] = await loadProjects(me, { id: project.id })
   res.status(201).json({ project: view })
+}
+
+/**
+ * Owner sends a draft for review. Free: the fixed launch fee is only due once the admin approves (§5),
+ * and the plan caps how many dossiers may wait for review at the same time (§7: 1 / 3 / unlimited).
+ */
+export async function submit(req, res) {
+  const p = await ownedProject(req)
+  if (p.status !== 'draft') throw new ApiError(409, 'INVALID_TRANSITION')
+  const plan = ownerPlan(req.user)
+  if (plan.reviewSlots) {
+    const waiting = await Project.count({ where: { ownerId: req.user.id, status: ['submitted', 'in_review'] } })
+    if (waiting >= plan.reviewSlots) throw new ApiError(403, 'REVIEW_SLOTS', { limit: plan.reviewSlots, used: waiting, plan: plan.id })
+  }
+  // §5: the project identity is checked on its own. An ID must be on file, and the admin confirms it
+  // with the project file (same review, two recorded decisions).
+  const doc = await IdentityDocument.findOne({ where: { userId: req.user.id }, order: [['id', 'DESC']] })
+  if (!doc) throw new ApiError(422, 'IDENTITY_REQUIRED', { identity: 'required' })
+  const [identity] = await ProjectIdentity.findOrCreate({ where: { projectId: p.id }, defaults: { identityDocumentId: doc.id } })
+  if (identity.status === 'pending' && identity.identityDocumentId !== doc.id) await identity.update({ identityDocumentId: doc.id })
+  await moveProject(p, 'submitted', { actor: req.user })
+  const [view] = await loadProjects(req.user, { id: p.id })
+  res.json({ project: view })
 }
 
 const COMPANY_KEYS = ['legalName', 'legalForm', 'matriculeFiscal', 'address', 'creationDate', 'managerName', 'activity']
@@ -174,12 +198,18 @@ export async function received(req, res) {
 
 /** Investor portfolio: confirmed investments. */
 export async function portfolio(req, res) {
-  const rows = await Investment.findAll({ where: { investorId: req.user.id, confirmedByOwner: true, confirmedByInvestor: true }, order: [['date', 'DESC']], raw: true })
+  // Every ticket, with its state (§8): reserved, released in two steps, disputed, cancelled or refunded.
+  const rows = await Investment.findAll({ where: { investorId: req.user.id }, order: [['date', 'DESC']], raw: true })
   const map = await projectsById(rows.map((r) => r.projectId), req.user)
-  const items = rows.filter((r) => map[r.projectId]).map((r) => ({ investorId: r.investorId, amount: r.amount, date: r.date, project: map[r.projectId] }))
+  const items = rows.filter((r) => map[r.projectId]).map((r) => ({
+    id: r.id, investorId: r.investorId, amount: r.amount, date: r.date, status: r.status || 'released_2',
+    retractedAt: r.retractedAt, refundedAt: r.refundedAt, disputeOpenedAt: r.disputeOpenedAt, firstReleaseAt: r.firstReleaseAt, secondReleaseAt: r.secondReleaseAt,
+    project: map[r.projectId],
+  }))
+  const kept = items.filter((i) => ['reserved', 'released_1', 'released_2', 'disputed'].includes(i.status))
   const bySector = {}
-  items.forEach((i) => (bySector[i.project.sector] = (bySector[i.project.sector] || 0) + i.amount))
-  res.json({ items, total: items.reduce((s, i) => s + i.amount, 0), count: new Set(items.map((i) => i.project.id)).size, bySector })
+  kept.forEach((i) => (bySector[i.project.sector] = (bySector[i.project.sector] || 0) + i.amount))
+  res.json({ items, total: kept.reduce((s, i) => s + i.amount, 0), count: new Set(kept.map((i) => i.project.id)).size, bySector })
 }
 
 export async function top5(req, res) {

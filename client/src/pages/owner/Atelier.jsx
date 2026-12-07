@@ -22,7 +22,7 @@ import { projectService, statusGroup } from '../../services/projectService'
 import { ratingService } from '../../services/ratingService'
 import { interestService } from '../../services/interestService'
 import { userService } from '../../services/userService'
-import { effectivePlan, planById, PLAN_PRICES_TND, FEE_MIN_TND } from '../../services/planService'
+import { effectivePlan, planById, feeFor, PLAN_PRICES_TND } from '../../services/planService'
 import { paymentService } from '../../services/paymentService'
 import { formatTND, formatCompactTND, formatDate, timeAgo, pick } from '../../services/format'
 
@@ -111,7 +111,7 @@ function Charte() {
   )
 }
 
-function Board({ projects, loading, onResubmit }) {
+function Board({ projects, loading, onResubmit, onReload }) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const cols = ['in_review', 'approved', 'rejected']
@@ -145,9 +145,23 @@ function Board({ projects, loading, onResubmit }) {
                         {p.status === 'draft' && (
                           <div className="mt-3 rounded-lg bg-sand-50 p-2.5 text-sm ring-1 ring-sand-200">
                             <p className="text-ink-700">{t('owner.board.draftNote')}</p>
+                            <button type="button" onClick={() => projectService.submit(p.id).then(onReload, () => {})} className="btn-owner mt-2 min-h-[40px] w-full px-3">
+                              <Rocket className="h-4 w-4" aria-hidden />
+                              {t('owner.board.submit')}
+                            </button>
+                          </div>
+                        )}
+                        {p.status === 'approved' && !p.identityConfirmedAt && (
+                          <div className="mt-3 rounded-lg bg-gold-50 p-2.5 text-sm ring-1 ring-gold-200">
+                            <p className="text-sand-900">{t('owner.board.identityPending')}</p>
+                          </div>
+                        )}
+                        {p.status === 'approved' && p.identityConfirmedAt && !p.feePaidAt && (
+                          <div className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm ring-1 ring-emerald-200">
+                            <p className="text-ink-700">{t('owner.board.feeDue')}</p>
                             <button type="button" onClick={() => paymentService.payProjectFee(p.id).catch(() => {})} className="btn-owner mt-2 min-h-[40px] w-full px-3">
                               <CreditCard className="h-4 w-4" aria-hidden />
-                              {t('owner.board.payFee')}
+                              {t('owner.board.payFeeAmount', { amount: formatTND(feeFor(p.amountNeeded).fee, { decimals: 0 }) })}
                             </button>
                           </div>
                         )}
@@ -400,9 +414,10 @@ function MyPlan() {
   const planId = effectivePlan(user)
   const plan = planById(planId)
   const benefits = [
-    t('ui.plans.features.discount', { value: plan.discount }),
-    t('ui.plans.features.ranking', { value: plan.topRank }),
-    ...['newsletter', 'priorityReview', 'noAds', 'offers'].filter((k) => plan[k]).map((k) => t(`ui.plans.features.${k}`)),
+    t('ui.plans.features.commission', { value: plan.commissionPct }),
+    t('ui.plans.features.reviewSlots', { value: plan.reviewSlots || t('ui.plans.unlimited') }),
+    t(`ui.plans.features.stats.${plan.stats}`),
+    t('ui.plans.features.newsletter'),
   ]
   return (
     <Card id="offre" icon={Gem} title={t('owner.myPlan.title')} className="lg:col-span-12">
@@ -421,8 +436,8 @@ function MyPlan() {
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
             <span className="text-3xl font-bold tabular-nums text-navy-900">{PLAN_PRICES_TND[planId] ? t('ui.plans.perMonth', { amount: formatTND(PLAN_PRICES_TND[planId]) }) : t('ui.plans.free')}</span>
           </p>
-          <p className="mt-1 text-sm font-medium text-emerald-700">{t('owner.myPlan.feeDiscount', { value: plan.discount })}</p>
-          <p className="mt-1 text-xs text-ink-600">{t('ui.fee.rule', { min: formatTND(FEE_MIN_TND) })}</p>
+          <p className="mt-1 text-sm font-medium text-emerald-700">{t('ui.plans.features.commission', { value: plan.commissionPct })}</p>
+          <p className="mt-1 text-xs text-ink-600">{t('ui.fee.rule')}</p>
           {user.planExpiresAt && planId !== 'basic' && <p className="mt-1 text-xs text-ink-600">{t('shared.settings.plan.until', { date: new Date(user.planExpiresAt).toLocaleDateString() })}</p>}
         </div>
         {planId === 'proplus' ? (
@@ -494,7 +509,7 @@ export default function Atelier() {
           <Passport rating={ratings.data} />
         </section>
         <Charte />
-        <Board projects={projects.data} loading={projects.loading} onResubmit={setResubmit} />
+        <Board projects={projects.data} loading={projects.loading} onResubmit={setResubmit} onReload={projects.reload} />
         <Trophies projects={projects.data} loading={projects.loading} />
         <Ratings data={ratings.data} loading={ratings.loading} projects={projects.data} />
         <Interests interests={interests} onAccepted={() => setUnlocked(true)} />

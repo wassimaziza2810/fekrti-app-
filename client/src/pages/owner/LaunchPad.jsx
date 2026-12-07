@@ -15,7 +15,6 @@ import { projectService, referenceData } from '../../services/projectService'
 import { verificationService } from '../../services/verificationService'
 import FileDrop, { readImage } from '../../components/FileDrop'
 import FeeReceipt from '../../components/FeeReceipt'
-import { paymentService } from '../../services/paymentService'
 import { effectivePlan } from '../../services/planService'
 import { formatTND, pick } from '../../services/format'
 
@@ -242,7 +241,8 @@ export default function LaunchPad() {
       setLaunched(project)
       if (!reduce) confetti({ particleCount: 160, spread: 80, origin: { y: 0.55 }, colors: CONFETTI, disableForReducedMotion: true })
       // 3. The project waits as a draft until the fee is paid: straight to the card checkout.
-      await paymentService.payProjectFee(project.id)
+      // Free submission (§5): the fixed launch fee is only due once the admin approves the project.
+      await projectService.submit(project.id)
     } catch (err) {
       if (err.code === 'RNE_TAKEN') {
         setRneState('taken')

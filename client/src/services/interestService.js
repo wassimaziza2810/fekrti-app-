@@ -8,6 +8,9 @@ const myInterests = cached(() => api.get('/interests').then((r) => r.data.intere
 export const interestService = {
   forOwner: () => myInterests(),
 
+  /** Every interest of the logged-in user in one call, for lists that show many cards. */
+  all: () => myInterests(),
+
   /** Investor: status of their interest in a project ('none' | 'pending' | 'accepted' | 'declined'). */
   statusFor: (projectId) => myInterests().then((list) => list.find((i) => i.projectId === projectId)?.status || 'none'),
 

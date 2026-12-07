@@ -7,6 +7,76 @@
     "investorPlural": "Investisseurs",
     "adminPlural": "Admins"
   },
+  "money": {
+    "title": "Argent",
+    "intro": "Les fonds, les libérations, les remboursements et les revenus. Les cartes ne montrent que les 2 premiers et les 4 derniers chiffres.",
+    "reserved": {
+      "title": "Fonds réservés",
+      "empty": "Aucun fonds réservé pour l'instant.",
+      "bar": "{{pct}} % de l'objectif de {{objective}}",
+      "pct": "{{pct}} % de {{objective}}",
+      "investors": "{{count}} investisseur(s)",
+      "days": "{{count}} jour(s) restant(s)"
+    },
+    "releases": {
+      "title": "Libérations en attente",
+      "text": "Chaque ticket est libéré en deux moitiés : contestation possible 72 h après la première, seconde moitié 30 jours plus tard.",
+      "empty": "Aucune libération en attente.",
+      "commission": "commission {{pct}} %",
+      "hours": "{{count}} h",
+      "days": "{{count}} j",
+      "stage": {
+        "waiting": "Argent réservé",
+        "contest": "Contestation ouverte",
+        "second_half": "Seconde moitié à venir",
+        "done": "Libéré",
+        "disputed": "Contesté",
+        "closed": "Clôturé"
+      }
+    },
+    "refunds": {
+      "title": "Remboursements à vérifier",
+      "text": "{{count}} remboursement(s) en attente, {{total}} au total.",
+      "emptyTitle": "Aucun remboursement en attente",
+      "emptyText": "Les remboursements automatiques apparaissent ici dès qu'un projet se termine sous 30 % de son objectif."
+    },
+    "revenue": {
+      "title": "Revenus par mois",
+      "text": "Abonnements, frais fixes et commissions, sur les 12 derniers mois.",
+      "month": "Mois",
+      "plans": "Plans",
+      "fees": "Frais fixes",
+      "commissions": "Commissions",
+      "total": "Total"
+    },
+    "cards": {
+      "title": "Cartes",
+      "text": "Deux premiers chiffres et statut seulement : le numéro complet n'est jamais conservé.",
+      "empty": "Aucune carte enregistrée.",
+      "expiry": "expire {{date}}",
+      "brand": {
+        "visa": "Visa",
+        "mastercard": "Mastercard"
+      },
+      "status": {
+        "valid": "Valide",
+        "expired": "Expirée",
+        "unknown": "Sans date"
+      }
+    }
+  },
+  "dashboard": {
+    "todo": "À traiter aujourd'hui",
+    "todoSub": "{{identities}} identités · {{projects}} dossiers · {{ratings}} notes",
+    "todoOverdue": "{{count}} en retard de plus de 5 jours",
+    "reserved": "Fonds réservés",
+    "reservedSub": "sur {{count}} projet(s)",
+    "revenue": "Revenus du mois",
+    "revenueSub": "{{plans}} plans · {{fees}} frais · {{commissions}} commissions",
+    "reports": "Signalements",
+    "reportsSub": "{{count}} conflit(s) RNE ouvert(s)",
+    "apiOffline": "API indisponible"
+  },
   "overview": {
     "intro": "Ce qui attend une décision aujourd'hui, et l'état de la plateforme.",
     "apiOffline": "API injoignable",
@@ -284,6 +354,27 @@
     "autoOk": "Contrôle automatique : conforme",
     "autoProblem": "Contrôle automatique : à vérifier",
     "lineNote": "Note (facultatif)",
+    "dossier": {
+      "title": "Grille du dossier",
+      "hint": "Quatre critères notés sur 25. Le total (sur 100) pèse 25 % du classement.",
+      "clarity": "Clarté",
+      "market": "Marché",
+      "figures": "Chiffres",
+      "team": "Équipe",
+      "total": "{{total}} / 100",
+      "save": "Enregistrer la note",
+      "saved": "Note du dossier enregistrée."
+    },
+    "identity": {
+      "title": "Identité du projet",
+      "received": "Document reçu",
+      "missing": "Document manquant",
+      "missingText": "Aucune pièce d'identité au dossier : l'approbation est refusée tant que la pièce n'est pas envoyée.",
+      "nameOnId": "Nom sur la pièce",
+      "ownerName": "Nom du compte",
+      "managerName": "Gérant (RNE)",
+      "meta": "{{type}} {{number}} · reçu le {{date}}"
+    },
     "marks": {
       "ok": "Conforme",
       "problem": "Problème",
@@ -300,6 +391,7 @@
       "docType": "Type de pièce",
       "docNumber": "Numéro (CIN : 8 chiffres, ou passeport)",
       "nameMatch": "Le nom sur la pièce correspond au nom du compte",
+      "identityName": "Le nom sur la pièce correspond au compte et au gérant RNE",
       "adult": "Date de naissance : majeur (18 ans et plus)",
       "expiry": "Passeport non expiré",
       "photo": "Photo lisible et non retouchée",
@@ -409,5 +501,62 @@
     "reviewSub": "Sur {{count}} décisions",
     "submitted": "Projets envoyés",
     "funded": "Projets financés"
+  },
+  "settings": {
+    "title": "Réglages",
+    "intro": "Les prix, les plafonds, les commissions et les délais au même endroit. Chaque changement est confirmé, daté et gardé dans l'historique.",
+    "edit": "Modifier",
+    "saved": "Réglage enregistré.",
+    "confirm": "Confirmer",
+    "effectiveDate": "Date d'effet",
+    "note": "Note (facultatif)",
+    "effectNote": "Le changement ne touche que les décisions à venir : un projet garde les frais et la commission figés à son approbation.",
+    "history": "Historique",
+    "noHistory": "Aucun changement pour l'instant.",
+    "effective": "En vigueur le {{date}}",
+    "applied": "Appliqué",
+    "pending": "À venir",
+    "system": "Système",
+    "ownerNote": "La commission est figée à l'approbation du projet : la modifier ne change pas les projets déjà approuvés.",
+    "tier": "Jusqu'à {{upTo}} TND : {{fee}} TND",
+    "blocks": {
+      "investorPlans": "Offres investisseur",
+      "ownerPlans": "Offres porteur",
+      "feeTiers": "Frais de dossier",
+      "cercle": "Cercle",
+      "rules": "Délais et règles"
+    },
+    "columns": {
+      "plan": "Offre",
+      "price": "Prix (TND)",
+      "priceTnd": "Prix",
+      "maxPerInvest": "Maximum par investissement (TND)",
+      "maxTotal": "Maximum au total (TND)",
+      "maxProjects": "Projets maximum",
+      "commission": "Commission",
+      "upToTnd": "Jusqu'à (TND)",
+      "feeTnd": "Frais (TND)"
+    },
+    "plans": {
+      "basic": "Basic",
+      "pro": "Pro",
+      "proplus": "Pro+"
+    },
+    "cercle": {
+      "contributionTnd": "Cotisation (TND)",
+      "newPerQuarter": "Nouveaux membres par trimestre",
+      "envergureMinTnd": "Seuil Envergure (TND)",
+      "minTicketEnvergure": "Ticket minimum Envergure (TND)"
+    },
+    "rules": {
+      "collectionDays": "Délai de collecte (jours)",
+      "retractionHours": "Rétractation (heures)",
+      "contestHours": "Contestation (heures)",
+      "secondHalfDays": "Seconde moitié (jours)",
+      "reservePct": "Réserve (% de l'objectif)",
+      "smallTicketMax": "Petit ticket maximum (TND)",
+      "maxPerProjectPct": "Plafond par projet (%)",
+      "minInvestTnd": "Ticket minimum (TND)"
+    }
   }
 }

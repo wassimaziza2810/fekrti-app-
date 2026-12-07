@@ -18,9 +18,19 @@ export const paymentService = {
   // admin
   list: (status) => api.get('/admin/payments', { params: { status: status || undefined } }).then((r) => r.data.payments),
   markRefunded: (id, note) => api.patch(`/admin/payments/${id}/refunded`, { note }).then(() => true),
-  // investments (funding counts once owner and investor both confirm)
+  /** §9 Argent: reserved funds, releases waiting, refunds to settle, revenue by month, cards (2 first digits only). */
+  money: () => api.get('/admin/money').then((r) => r.data),
+  // investments (§8): the card is charged first, the money is held as "reserved"
   investments: () => api.get('/investments').then((r) => r.data.investments),
-  recordInvestment: (projectId, amount, date) => api.post('/investments', { projectId, amount, date }).then((r) => r.data.investment),
+  /** Create the investment payment, then open the card checkout. Limits are checked server-side. */
+  invest: async (projectId, amount) => {
+    const { data } = await api.post('/investments', { projectId, amount })
+    window.location.assign(data.link)
+    return data
+  },
+  retractInvestment: (id) => api.delete(`/investments/${id}`).then((r) => r.data.investment),
+  disputeInvestment: (id, reason) => api.post(`/investments/${id}/dispute`, { reason }).then((r) => r.data.investment),
+  cards: () => api.get('/me/cards').then((r) => r.data.cards),
   confirmInvestment: (id) => api.patch(`/investments/${id}/confirm`).then(() => true),
 }
 

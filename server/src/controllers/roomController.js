@@ -1,7 +1,7 @@
 // Admin Verification Room (brief v3 §4): queue, cases, decisions with a checklist, RNE status, rating moderation, RNE conflicts.
 import { Op } from 'sequelize'
 import { ApiError } from '../middlewares/index.js'
-import { sequelize, User, Project, Company, IdentityDocument, InvestorProfile, Rating, RneConflict, AuditLog, Payment } from '../models/index.js'
+import { sequelize, User, Project, Company, IdentityDocument, InvestorProfile, Rating, RneConflict, AuditLog, Payment, ProjectIdentity } from '../models/index.js'
 import { moveProject, moveUser } from '../services/workflow.js'
 import { audit, notify, track } from '../services/record.js'
 import { loadProjects } from '../services/views.js'
@@ -120,14 +120,21 @@ export async function projectCase(req, res) {
   if (p.status === 'submitted') await moveProject(p, 'in_review', { actor: req.user })
   const [project] = await loadProjects(req.user, { id: p.id })
   const owner = await User.findByPk(p.ownerId)
-  const [doc, company, payments] = await Promise.all([
+  const [doc, company, payments, projectIdentity, lastDossier] = await Promise.all([
     IdentityDocument.findOne({ where: { userId: p.ownerId }, order: [['id', 'DESC']] }),
     p.companyId ? Company.findByPk(p.companyId) : null,
     Payment.findAll({ where: { projectId: p.id }, order: [['id', 'DESC']], raw: true }),
+    ProjectIdentity.findOne({ where: { projectId: p.id } }),
+    // §9: the four criteria live in the append-only journal, the total in projects.dossierScore.
+    AuditLog.findOne({ where: { action: 'project.dossier', subjectType: 'project', subjectId: String(p.id) }, order: [['id', 'DESC']], raw: true }),
   ])
   res.json({
     project,
     owner: { id: owner.id, fullName: owner.fullName, email: owner.email, plan: owner.subscriptionPlan, verificationStatus: owner.verificationStatus, nameOnId: doc?.fullNameOnId || null },
+    identity: identityView(doc),
+    projectIdentity: projectIdentity && { status: projectIdentity.status, note: projectIdentity.note, reviewedAt: projectIdentity.reviewedAt },
+    dossier: p.dossierScore,
+    dossierParts: lastDossier?.meta || null,
     company: companyView(company),
     payments: payments.map((x) => ({ id: x.id, purpose: x.purpose, amount: x.amount, status: x.status, providerPaymentId: x.providerPaymentId, createdAt: x.createdAt })),
     rneLookup: company ? await lookup(company.rne) : null,
@@ -151,8 +158,39 @@ export async function decideProject(req, res) {
   if (!p) throw new ApiError(404, 'NOT_FOUND')
   const { status, note = '', requestedChanges = null, checklist = null } = req.body
   if (!checklistOk(checklist)) throw new ApiError(422, 'VALIDATION_ERROR', { checklist: 'checklist' })
-  await sequelize.transaction((transaction) => moveProject(p, status, { actor: req.user, note, requestedChanges, checklist, transaction }))
+  // §5: approving the file confirms the project identity, so the owner's document must be on file.
+  const doc = status === 'approved' ? await IdentityDocument.findOne({ where: { userId: p.ownerId }, order: [['id', 'DESC']] }) : null
+  if (status === 'approved' && !doc) throw new ApiError(409, 'IDENTITY_REQUIRED')
+  await sequelize.transaction(async (transaction) => {
+    await moveProject(p, status, { actor: req.user, note, requestedChanges, checklist, transaction })
+    const decision = { note: note.trim() || null, reviewedBy: req.user.id, reviewedAt: new Date() }
+    if (status === 'approved') {
+      const [row] = await ProjectIdentity.findOrCreate({ where: { projectId: p.id }, defaults: { identityDocumentId: doc.id }, transaction })
+      await row.update({ identityDocumentId: doc.id, status: 'confirmed', ...decision }, { transaction })
+    } else if (status === 'rejected') {
+      await ProjectIdentity.update({ status: 'rejected', ...decision }, { where: { projectId: p.id }, transaction })
+    }
+  })
   res.json({ ok: true, status: p.status })
+}
+
+/** §9: the project-file quality grid, 0-25 per criterion, summed into projects.dossierScore (0-100). */
+export const DOSSIER_CRITERIA = ['clarity', 'market', 'figures', 'team']
+export const DOSSIER_STATUSES = ['submitted', 'in_review', 'approved']
+
+export async function setDossier(req, res) {
+  const p = await Project.findByPk(req.params.id)
+  if (!p) throw new ApiError(404, 'NOT_FOUND')
+  if (!DOSSIER_STATUSES.includes(p.status)) throw new ApiError(409, 'INVALID_TRANSITION')
+  const parts = Object.fromEntries(DOSSIER_CRITERIA.map((k) => [k, Number(req.body[k]) || 0]))
+  const total = DOSSIER_CRITERIA.reduce((sum, k) => sum + parts[k], 0)
+  const from = p.dossierScore
+  // Score and journal move together: a score that fed the ranking must never exist without its audit row.
+  await sequelize.transaction(async (transaction) => {
+    await p.update({ dossierScore: total }, { transaction })
+    await audit(req.user.id, 'project.dossier', 'project', p.id, { ...parts, total, from }, { transaction })
+  })
+  res.json({ dossier: total, parts, from })
 }
 
 /** RNE status set by hand after checking the official register. */

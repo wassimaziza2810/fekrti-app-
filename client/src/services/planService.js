@@ -6,19 +6,28 @@ import api from './api'
  * (loadPricing, called from App). FALLBACK only covers the first paint and an unreachable API.
  */
 const FALLBACK = {
+  // Owner plans: price + commission on funds raised (§7). The plan never touches the ranking (§3).
   plans: [
-    { id: 'basic', price: 0, discount: 10, topRank: 50, newsletter: true, priorityReview: false, noAds: false, offers: false },
-    { id: 'pro', price: 120, discount: 20, topRank: 20, newsletter: true, priorityReview: true, noAds: true, offers: false, popular: true },
-    { id: 'proplus', price: 160, discount: 30, topRank: 10, newsletter: true, priorityReview: true, noAds: true, offers: true },
+    { id: 'basic', price: 0, commissionPct: 3, reviewSlots: 1, stats: 'simple' },
+    { id: 'pro', price: 40, commissionPct: 2, reviewSlots: 3, stats: 'detailed', popular: true },
+    { id: 'proplus', price: 90, commissionPct: 1, reviewSlots: null, stats: 'comparison' },
   ],
-  // Investors subscribe to reach projects, invest up to a total, and get offers / verification perks.
+  // Investor plans only set amounts (§1): every investor sees every project.
   investorPlans: [
-    { id: 'basic', price: 200, maxProjects: 5, maxInvest: 10000, offersDiscount: 0, newsletter: true, instantVerification: false, verificationFee: 0 },
-    { id: 'pro', price: 250, maxProjects: 10, maxInvest: 20000, offersDiscount: 10, newsletter: true, instantVerification: true, verificationFee: 10, popular: true },
-    { id: 'proplus', price: 300, maxProjects: 20, maxInvest: 30000, offersDiscount: 20, newsletter: true, instantVerification: true, verificationFee: 0 },
+    { id: 'basic', price: 0, maxPerInvest: 500, maxTotal: 1500, maxProjects: 3 },
+    { id: 'pro', price: 40, maxPerInvest: 2000, maxTotal: 8000, maxProjects: 10, popular: true },
+    { id: 'proplus', price: 60, maxPerInvest: 10000, maxTotal: 40000, maxProjects: null },
   ],
-  feeRate: 0.0001,
-  feeMinTnd: 25,
+  // Fixed launch fee by objective (§6): 50 / 80 / 120 DT, the same for every plan.
+  feeTiers: [
+    { upToTnd: 10000, feeMillimes: 50000 },
+    { upToTnd: 50000, feeMillimes: 80000 },
+    { upToTnd: null, feeMillimes: 120000 },
+  ],
+  delays: { collectionDays: 90, retractionHours: 48, contestHours: 72, secondHalfDays: 30 },
+  reserve: { pct: 30, smallTicketMax: 500, releaseAtPct: 80, releaseAtDay: 81 },
+  maxPerProjectPct: 40,
+  minInvest: 100,
   fundingWindowDays: 90,
 }
 
@@ -26,8 +35,11 @@ const FALLBACK = {
 export const PLANS = FALLBACK.plans.map((p) => ({ ...p }))
 export const INVESTOR_PLANS = FALLBACK.investorPlans.map((p) => ({ ...p }))
 export const PLAN_PRICES_TND = {} // id -> TND, kept in sync with PLANS (Atelier reads this)
-export let FEE_RATE = FALLBACK.feeRate
-export let FEE_MIN_TND = FALLBACK.feeMinTnd
+export const FEE_TIERS = FALLBACK.feeTiers.map((t) => ({ ...t }))
+export const DELAYS = { ...FALLBACK.delays }
+export const RESERVE = { ...FALLBACK.reserve }
+export let MAX_PER_PROJECT_PCT = FALLBACK.maxPerProjectPct
+export let MIN_INVEST_TND = FALLBACK.minInvest
 export let FUNDING_WINDOW_DAYS = FALLBACK.fundingWindowDays
 
 function syncPrices() {
@@ -43,8 +55,11 @@ export function applyPricing(data) {
   if (data.investorPlans?.length) {
     INVESTOR_PLANS.splice(0, INVESTOR_PLANS.length, ...data.investorPlans.map((p) => ({ ...p, price: Number(p.price || 0) / 1000, verificationFee: Number(p.verificationFee || 0) / 1000 })))
   }
-  if (data.feeRate) FEE_RATE = data.feeRate
-  if (data.feeMin) FEE_MIN_TND = data.feeMin / 1000
+  if (data.feeTiers?.length) FEE_TIERS.splice(0, FEE_TIERS.length, ...data.feeTiers)
+  if (data.delays) Object.assign(DELAYS, data.delays)
+  if (data.reserve) Object.assign(RESERVE, data.reserve)
+  if (data.maxPerProjectPct) MAX_PER_PROJECT_PCT = data.maxPerProjectPct
+  if (data.minInvest) MIN_INVEST_TND = data.minInvest
   if (data.fundingWindowDays) FUNDING_WINDOW_DAYS = data.fundingWindowDays
   syncPrices()
 }
@@ -71,13 +86,11 @@ export const effectivePlan = (user) => {
   return user?.planExpiresAt && new Date(user.planExpiresAt) > new Date() ? plan : 'basic'
 }
 
-/** Project fee breakdown in TND: max(minimum, amount × 0.01%) then the plan discount (millimes rounding like the server). */
-export function feeFor(amountNeeded, planId = 'basic') {
-  const byRate = Math.round(Number(amountNeeded || 0) * 1000 * FEE_RATE) / 1000
-  const base = Math.max(FEE_MIN_TND, byRate)
-  const discount = planById(planId).discount
-  const total = Math.round(base * (100 - discount) * 10) / 1000
-  return { amount: Number(amountNeeded || 0), byRate, min: FEE_MIN_TND, base, discount, discountAmount: Math.round((base - total) * 1000) / 1000, total, usesMin: byRate < FEE_MIN_TND }
+/** Fixed launch fee in TND for an objective: same tier for every plan (§6). `planId` is kept for callers. */
+export function feeFor(amountNeeded) {
+  const amount = Number(amountNeeded || 0)
+  const tier = FEE_TIERS.find((t) => t.upToTnd === null || amount <= t.upToTnd) || FEE_TIERS[FEE_TIERS.length - 1]
+  return { amount, fee: tier.feeMillimes / 1000, tier: FEE_TIERS.indexOf(tier), upToTnd: tier.upToTnd }
 }
 
 /** What the investor's plan allows right now (limits, offers discount, instant verification). */

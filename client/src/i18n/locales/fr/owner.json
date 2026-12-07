@@ -180,7 +180,11 @@
     "needed": "{{amount}} recherchés",
     "changes": "Corrections demandées",
     "fix": "Corriger et renvoyer",
-    "draftNote": "Brouillon : payez les frais pour envoyer le projet en examen.",
+    "draftNote": "Brouillon : envoyez-le en examen, c'est gratuit. Le frais fixe ne se paie qu'à l'approbation.",
+    "submit": "Envoyer en examen",
+    "feeDue": "Projet approuvé : payez le frais fixe pour le publier 90 jours.",
+    "identityPending": "Projet approuvé : l'identité du projet doit être confirmée avant la mise en ligne.",
+    "payFeeAmount": "Payer {{amount}} et publier",
     "payFee": "Payer les frais"
   },
   "resubmit": {

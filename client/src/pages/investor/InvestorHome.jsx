@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
@@ -8,6 +8,7 @@ import { useAsync, CardSkeletons, EmptyState, StarRating, Skeleton } from '../..
 import ProjectLogo from '../../components/ProjectLogo'
 import { ContactDock } from '../../components/Contact'
 import { projectService } from '../../services/projectService'
+import { interestService } from '../../services/interestService'
 import { pick } from '../../services/format'
 import Podium from '../../components/investor/Podium'
 import ProjectRankCard from '../../components/investor/ProjectRankCard'
@@ -79,7 +80,7 @@ function Hero({ q, onQuery, inputRef }) {
   )
 }
 
-function TopList({ onChange }) {
+function TopList({ onChange, statusOf }) {
   const { t } = useTranslation()
   const [limit, setLimit] = useState(STEP)
   const { data, loading } = useAsync(() => projectService.getTop(limit), [limit])
@@ -100,7 +101,7 @@ function TopList({ onChange }) {
         {!data ? (
           <div className="grid gap-5 md:grid-cols-3"><CardSkeletons count={3} className="h-72" /></div>
         ) : list.length ? (
-          <Podium projects={list} onChange={onChange} />
+          <Podium projects={list} onChange={onChange} statusOf={statusOf} />
         ) : (
           <EmptyState tone="dark" icon={Radar} title={t('investor.top.emptyTitle')} text={t('investor.top.emptyText')} />
         )}
@@ -110,7 +111,7 @@ function TopList({ onChange }) {
         <ol className="space-y-3" aria-label={t('investor.top.rest')}>
           {list.slice(3).map((p) => (
             <motion.li key={p.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: 'easeOut', delay: ((p.rank - 4) % STEP) * 0.04 }}>
-              <ProjectRankCard project={p} onChange={onChange} />
+              <ProjectRankCard project={p} onChange={onChange} interestStatus={statusOf(p.id)} />
             </motion.li>
           ))}
         </ol>
@@ -135,7 +136,7 @@ function TopList({ onChange }) {
   )
 }
 
-function FilteredResults({ data, loading, onClear, onChange }) {
+function FilteredResults({ data, loading, onClear, onChange, statusOf }) {
   const { t } = useTranslation()
   if (!data) return <div className="space-y-3"><CardSkeletons count={3} className="h-36" /></div>
   if (!data.length)
@@ -144,7 +145,7 @@ function FilteredResults({ data, loading, onClear, onChange }) {
     <ol className={`space-y-3 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-label={t('investor.results.title')}>
       {data.map((p, i) => (
         <motion.li key={p.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, delay: Math.min(i, 8) * 0.03 }}>
-          <ProjectRankCard project={p} onChange={onChange} />
+          <ProjectRankCard project={p} onChange={onChange} interestStatus={statusOf(p.id)} />
         </motion.li>
       ))}
     </ol>
@@ -271,6 +272,12 @@ export default function InvestorHome() {
   }, [focus, location.key])
 
   const filtered = useAsync(() => (filtering ? projectService.getTop(MAX, { sector, q, place }) : Promise.resolve(null)), [sector, q, place])
+  // One interests request for the whole radar: every card reads its status from this map (§8 funding button).
+  const interests = useAsync(() => interestService.all(), [version])
+  const statusOf = useMemo(() => {
+    const byProject = new Map((interests.data || []).map((i) => [i.projectId, i.status]))
+    return (id) => byProject.get(id) || 'none'
+  }, [interests.data])
 
   return (
     <>
@@ -297,10 +304,10 @@ export default function InvestorHome() {
           {filtering ? (
             <section aria-labelledby="results-title" className="space-y-4">
               <h2 id="results-title" className="text-2xl">{t('investor.results.title')}</h2>
-              <FilteredResults data={filtered.data} loading={filtered.loading} onClear={() => update({ sector: '', q: '', place: '' })} onChange={bump} />
+              <FilteredResults data={filtered.data} loading={filtered.loading} onClear={() => update({ sector: '', q: '', place: '' })} onChange={bump} statusOf={statusOf} />
             </section>
           ) : (
-            <TopList onChange={bump} />
+            <TopList onChange={bump} statusOf={statusOf} />
           )}
         </div>
 

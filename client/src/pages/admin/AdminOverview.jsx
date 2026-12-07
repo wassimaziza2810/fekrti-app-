@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { ChevronRight, Flag, FolderClock, Inbox, UserCheck } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Flag, FolderClock, Inbox, UserCheck } from 'lucide-react'
 import { adminService } from '../../services/userService'
 import { projectService, referenceData, statusGroup } from '../../services/projectService'
 import { adminDataService } from '../../services/adminDataService'
@@ -20,6 +20,7 @@ export default function AdminOverview() {
   const users = useAsync(() => adminService.listUsers(), [])
   const projects = useAsync(() => projectService.listAll(), [])
   const reports = useAsync(() => adminDataService.reports(), [])
+  const dash = useAsync(() => adminService.dashboard(), [])
 
   const p = projects.data || []
   const u = users.data || []
@@ -28,7 +29,6 @@ export default function AdminOverview() {
   const pending = byStatus('in_review')
   const openReports = r.filter((x) => x.status === 'open')
   const unverified = u.filter((x) => !x.isVerified && x.role !== 'admin')
-  const raised = p.reduce((s, x) => s + (x.amountRaised || 0), 0)
 
   const sectorRows = useMemo(
     () =>
@@ -41,32 +41,65 @@ export default function AdminOverview() {
     [projects.data, t],
   )
 
+  // §9: four clickable counters, one screen = one decision. Only the decision queue turns red, past 5 days.
+  const d = dash.data
+  const dashLoading = dash.loading && !dash.data
   const tiles = [
-    { id: 'users', label: t('admin.overview.tiles.users'), value: users.error ? '—' : formatNumber(u.length), sub: users.error ? t('admin.overview.apiOffline') : t('admin.overview.tiles.usersSub', { owners: u.filter((x) => x.role === 'owner').length, investors: u.filter((x) => x.role === 'investor').length }), loading: users.loading && !users.data },
-    { id: 'projects', label: t('admin.overview.tiles.projects'), value: formatNumber(p.length), sub: t('admin.overview.tiles.projectsSub', { count: pending.length }), loading: projects.loading && !projects.data },
-    { id: 'reports', label: t('admin.overview.tiles.reports'), value: formatNumber(openReports.length), sub: t('admin.overview.tiles.reportsSub', { count: r.length }), loading: reports.loading && !reports.data },
-    { id: 'raised', label: t('admin.overview.tiles.raised'), value: formatCompactTND(raised), sub: t('admin.overview.tiles.raisedSub', { count: p.filter((x) => x.amountRaised > 0).length }), loading: projects.loading && !projects.data },
+    {
+      id: 'todo', to: '/admin/verifications',
+      label: t('admin.dashboard.todo'),
+      value: d ? formatNumber(d.todo.total) : '—',
+      sub: d ? (d.overdue.total ? t('admin.dashboard.todoOverdue', { count: d.overdue.total }) : t('admin.dashboard.todoSub', { identities: d.todo.identities, projects: d.todo.projects, ratings: d.todo.ratings })) : dash.error ? t('admin.dashboard.apiOffline') : '',
+      alert: Boolean(d?.overdue.total),
+      loading: dashLoading,
+    },
+    {
+      id: 'reserved', to: '/admin/payments',
+      label: t('admin.dashboard.reserved'),
+      value: d ? formatCompactTND(d.reserved.total) : '—',
+      sub: d ? t('admin.dashboard.reservedSub', { count: d.reserved.projects }) : '',
+      loading: dashLoading,
+    },
+    {
+      id: 'revenue', to: '/admin/payments',
+      label: t('admin.dashboard.revenue'),
+      value: d ? formatCompactTND(d.revenue.net) : '—',
+      sub: d ? t('admin.dashboard.revenueSub', { plans: formatCompactTND(d.revenue.plans), fees: formatCompactTND(d.revenue.fees), commissions: formatCompactTND(d.revenue.commissions) }) : '',
+      loading: dashLoading,
+    },
+    {
+      id: 'reports', to: '/admin/reports',
+      label: t('admin.dashboard.reports'),
+      value: d ? formatNumber(d.reports.open) : '—',
+      sub: d ? t('admin.dashboard.reportsSub', { count: d.todo.conflicts }) : '',
+      loading: dashLoading,
+    },
   ]
 
   return (
     <div className="container-page py-8 md:py-12">
       <PageHead title={t('pages.adminOverview.title')} text={t('admin.overview.intro')} />
 
-      <motion.dl initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }} className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <motion.div initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }} className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((tile) => (
-          <motion.div key={tile.id} variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.24 } } }} className="card p-4 sm:p-5">
-            <dt className="text-sm text-ink-600">{tile.label}</dt>
-            {tile.loading ? (
-              <Skeleton className="mt-2 h-8 w-20" />
-            ) : (
-              <dd>
-                <span className="mt-1 block text-2xl font-semibold tabular-nums text-navy-900 sm:text-3xl">{tile.value}</span>
-                <span className="mt-1 block text-xs text-ink-600 sm:text-sm">{tile.sub}</span>
-              </dd>
-            )}
+          <motion.div key={tile.id} variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.24 } } }}>
+            <Link to={tile.to} className={`card flex h-full flex-col p-4 transition-colors hover:border-navy-200 sm:p-5 ${tile.alert ? 'border-terracotta-200 bg-terracotta-50' : ''}`}>
+              <span className="flex items-center gap-1.5 text-sm text-ink-600">
+                {tile.alert && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-terracotta-600" aria-hidden />}
+                {tile.label}
+              </span>
+              {tile.loading ? (
+                <Skeleton className="mt-2 h-8 w-20" />
+              ) : (
+                <>
+                  <span className="mt-1 block text-2xl font-semibold tabular-nums text-navy-900 sm:text-3xl">{tile.value}</span>
+                  <span className="mt-1 block text-xs text-ink-600 sm:text-sm">{tile.sub}</span>
+                </>
+              )}
+            </Link>
           </motion.div>
         ))}
-      </motion.dl>
+      </motion.div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-12">
         <section aria-labelledby="todo-title" className="card p-5 sm:p-6 lg:col-span-5 lg:row-span-2">

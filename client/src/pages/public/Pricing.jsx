@@ -2,13 +2,14 @@ import { useTranslation } from 'react-i18next'
 import { Check, Minus, RotateCcw, CreditCard } from 'lucide-react'
 import PlanCards, { PlanBadge } from '../../components/Plans'
 import { usePageTitle } from '../../components/public/shared'
-import { PLANS, INVESTOR_PLANS, FEE_MIN_TND, FUNDING_WINDOW_DAYS } from '../../services/planService'
+import { PLANS, INVESTOR_PLANS, FUNDING_WINDOW_DAYS } from '../../services/planService'
 import FeeReceipt from '../../components/FeeReceipt'
 
 const EXAMPLE = 300000 // TND asked, for the worked example
 import { formatTND } from '../../services/format'
 
-const ROWS = ['discount', 'ranking', 'newsletter', 'noAds', 'offers']
+// The owner comparison no longer shows any ranking advantage: the plan never buys a place (§3).
+const ROWS = ['commission', 'reviewSlots', 'newsletter']
 
 const yesNo = (on, t) =>
   on ? (
@@ -17,16 +18,13 @@ const yesNo = (on, t) =>
     <><Minus className="mx-auto h-5 w-5 text-ink-300" aria-hidden /><span className="sr-only">{t('public.pricing.no')}</span></>
   )
 
-// Investor plan comparison: projects reachable, total investable, offers discount, verification speed.
+// Investor plan comparison: the plan only sets amounts (§1), every investor sees every project.
 const INVESTOR_ROWS = {
-  projects: (p) => <span className="font-semibold tabular-nums">{p.maxProjects}</span>,
-  maxInvest: (p) => <span className="font-semibold tabular-nums">{formatTND(p.maxInvest)}</span>,
-  offersDiscount: (p, t) => (p.offersDiscount ? <span className="font-semibold tabular-nums">−{p.offersDiscount}%</span> : yesNo(false, t)),
-  verification: (p, t) =>
-    !p.instantVerification
-      ? yesNo(false, t)
-      : <span className="font-medium">{t(p.verificationFee ? 'public.pricing.investor.verificationPaid' : 'public.pricing.investor.verificationFree', { amount: formatTND(p.verificationFee) })}</span>,
-  newsletter: (p, t) => yesNo(p.newsletter, t),
+  projects: (p, t) => <span className="font-semibold tabular-nums">{p.maxProjects ?? t('ui.plans.unlimited')}</span>,
+  maxPerInvest: (p) => <span className="font-semibold tabular-nums">{formatTND(p.maxPerInvest)}</span>,
+  maxTotal: (p) => <span className="font-semibold tabular-nums">{formatTND(p.maxTotal)}</span>,
+  alerts: (p, t) => yesNo(p.alerts, t),
+  analytics: (p, t) => yesNo(p.analytics, t),
 }
 
 export default function Pricing() {
@@ -34,8 +32,8 @@ export default function Pricing() {
   usePageTitle(t('pages.pricing.title'))
 
   const cell = (plan, key) => {
-    if (key === 'discount') return <span className="font-semibold tabular-nums">−{plan.discount}%</span>
-    if (key === 'ranking') return <span className="font-semibold tabular-nums">{t('public.pricing.topN', { value: plan.topRank })}</span>
+    if (key === 'commission') return <span className="font-semibold tabular-nums">{plan.commissionPct} %</span>
+    if (key === 'reviewSlots') return <span className="font-semibold tabular-nums">{plan.reviewSlots ?? t('ui.plans.unlimited')}</span>
     return yesNo(plan[key], t)
   }
 
@@ -102,12 +100,12 @@ export default function Pricing() {
         <div className="grid gap-8 rounded-[2rem] border border-ink-100 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr]">
           <div>
             <h2 id="fee-title" className="text-3xl">{t('public.pricing.fee.title')}</h2>
-            <p className="mt-3 text-ink-700">{t('ui.fee.rule', { min: formatTND(FEE_MIN_TND) })}</p>
+            <p className="mt-3 text-ink-700">{t('ui.fee.rule')}</p>
             <div className="mt-6 flex gap-3 rounded-2xl bg-navy-50 p-4 text-sm" role="note">
               <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-navy-700" aria-hidden />
               <div>
                 <p className="font-semibold text-navy-900">{t('public.pricing.fee.refundTitle')}</p>
-                <p className="mt-1 text-ink-700">{t('ui.fee.refundRule', { days: FUNDING_WINDOW_DAYS })}</p>
+                <p className="mt-1 text-ink-700">{t('ui.fee.refundRule')}</p>
               </div>
             </div>
             <p className="mt-4 flex items-start gap-2 text-sm text-ink-600"><CreditCard className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t('public.pricing.fee.card')}</p>

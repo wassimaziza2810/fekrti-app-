@@ -75,7 +75,8 @@ export function FundingBar({ project, compact = false }) {
  * Like is optimistic. The service's like count excludes the user's own like; the histogram includes their rating only once approved.
  * Rating = stars + a comment (20+ chars) in a modal; it waits for the admin ("awaiting review") before it counts.
  */
-export function useProjectActions(project, onChange) {
+/** `interestStatus` comes from the list's single interests fetch: pass it so a list does not ask per card. */
+export function useProjectActions(project, onChange, interestStatus) {
   const { t } = useTranslation()
   const toast = useToast()
   const { user } = useAuth()
@@ -84,14 +85,18 @@ export function useProjectActions(project, onChange) {
   const [myRating, setMyRating] = useState(project.myRating || 0)
   const [myStatus, setMyStatus] = useState(project.myRatingStatus || null)
   const [draft, setDraft] = useState(null) // { stars, comment } while the rating modal is open
-  const [status, setStatus] = useState('none')
+  const [status, setStatus] = useState(interestStatus ?? 'none')
   useEffect(() => {
+    if (interestStatus !== undefined) {
+      setStatus(interestStatus)
+      return undefined
+    }
     let live = true
     interestService.statusFor(project.id).then((s) => live && setStatus(s), () => {})
     return () => {
       live = false
     }
-  }, [project.id])
+  }, [project.id, interestStatus])
 
   const baseRatings = useMemo(() => {
     const r = { ...project.ratings }

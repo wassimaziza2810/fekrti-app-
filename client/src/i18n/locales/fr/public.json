@@ -205,9 +205,11 @@
     "compareTitle": "Comparer les offres porteurs",
     "feature": "Fonctionnalité",
     "rows": {
+      "commission": "Commission sur les fonds levés",
+      "reviewSlots": "Dossiers en revue en même temps",
+      "newsletter": "Newsletter par e-mail",
       "discount": "Réduction sur les frais de lancement",
       "ranking": "Meilleur rang au classement",
-      "newsletter": "Newsletter par e-mail",
       "noAds": "Sans publicité",
       "offers": "Offres spéciales"
     },
@@ -218,7 +220,11 @@
       "lead": "L'abonnement investisseur fixe le nombre de projets accessibles, le total que vous pouvez investir et la vitesse de vérification de votre identité.",
       "compareTitle": "Comparer les abonnements investisseur",
       "rows": {
-        "projects": "Projets accessibles (prises d'intérêt)",
+        "projects": "Projets en même temps",
+        "maxPerInvest": "Maximum par investissement",
+        "maxTotal": "Total investi en cours",
+        "alerts": "Alertes sur les nouveaux projets",
+        "analytics": "Analyses du portefeuille",
         "maxInvest": "Investissement total maximum",
         "offersDiscount": "Réduction sur les offres spéciales",
         "verification": "Vérification de l'identité",

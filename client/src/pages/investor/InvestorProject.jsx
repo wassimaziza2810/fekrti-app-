@@ -9,7 +9,7 @@ import Avatar from '../../components/Avatar'
 import { useToast } from '../../context/ToastContext'
 import { projectService } from '../../services/projectService'
 import { pick, formatTND } from '../../services/format'
-import { RecordInvestment } from '../../components/Investments'
+import { FundButton, FundModal } from '../../components/Investments'
 import { Khatam, ProjectTags, InterestAction, useProjectActions, useTitle } from '../../components/investor/shared'
 
 const REASONS = ['misleading', 'duplicate', 'inappropriate', 'fraud']
@@ -160,6 +160,7 @@ function ProjectView({ project }) {
   const { t } = useTranslation()
   const a = useProjectActions(project)
   const [reportOpen, setReportOpen] = useState(false)
+  const [fundOpen, setFundOpen] = useState(false)
   const pct = Math.min(100, Math.round((project.amountRaised / project.amountNeeded) * 100) || 0)
   const investors = new Set((project.investments || []).map((i) => i.investorId)).size
   const blocks = ['pitch', 'problem', 'solution', 'useOfFunds']
@@ -194,6 +195,7 @@ function ProjectView({ project }) {
             <div className="flex flex-wrap items-center gap-2">
               <LikeButton liked={a.liked} count={a.likeCount} onToggle={a.toggleLike} />
               <InterestAction project={project} status={a.status} onExpress={a.express} />
+              {a.status === 'accepted' && <FundButton onClick={() => setFundOpen(true)} />}
               <button type="button" onClick={() => setReportOpen(true)} className="btn-ghost text-ink-600">
                 <Flag className="h-4 w-4" aria-hidden />
                 {t('investor.report.cta')}
@@ -233,7 +235,6 @@ function ProjectView({ project }) {
           </Reveal>
 
           <Documents project={project} status={a.status} />
-          {a.status === 'accepted' && <RecordInvestment project={project} />}
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
@@ -255,12 +256,14 @@ function ProjectView({ project }) {
                 <dd className="font-semibold">{t('investor.project.investors', { count: investors })}</dd>
               </div>
             </dl>
+            {a.status === 'accepted' && <FundButton onClick={() => setFundOpen(true)} className="mt-4 w-full justify-center" />}
           </section>
           <Ratings actions={a} name={project.name} />
         </aside>
       </div>
 
       <ReportModal open={reportOpen} onClose={() => setReportOpen(false)} project={project} />
+      <FundModal open={fundOpen} onClose={() => setFundOpen(false)} project={project} />
     </div>
   )
 }

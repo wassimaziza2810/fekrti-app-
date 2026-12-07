@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronRight } from 'lucide-react'
 import ProjectLogo from '../ProjectLogo'
 import { LikeButton, StarRating } from '../ui'
+import { FundButton, FundModal } from '../Investments'
 import { useProjectActions, InterestAction, ProjectTags, FundingBar } from './shared'
 import { pick } from '../../services/format'
+import { MIN_RATINGS } from '../../services/ranking'
 
 const pickTagline = (p) => pick(p.tagline)
 
@@ -24,10 +27,33 @@ export function RatingLine({ actions, name }) {
   )
 }
 
-/** One ranked project as a row (ranks 4+ and filtered results). */
-export default function ProjectRankCard({ project, onChange, showRank = true }) {
+/** "Pourquoi ce rang ?" — the four parts of the score, so an owner can see what to improve (§6). */
+export function RankWhy({ project }) {
   const { t } = useTranslation()
-  const a = useProjectActions(project, onChange)
+  const parts = project.rankParts
+  if (!parts) return null
+  return (
+    <details className="rounded-lg bg-sand-50 px-3 py-2 text-xs text-ink-700 ring-1 ring-sand-200">
+      <summary className="cursor-pointer font-medium text-navy-900">{t('ui.ranking.why')}</summary>
+      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
+        {['ratings', 'dossier', 'traction', 'activity'].map((k) => (
+          <div key={k} className="flex items-center justify-between gap-2">
+            <dt className="text-ink-600">{t(`ui.ranking.parts.${k}`)}</dt>
+            <dd className="font-semibold text-navy-900">{Math.round(parts[k])}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-ink-500">{t('ui.ranking.locked')}</p>
+      {project.novelty && <p className="mt-1 font-medium text-terracotta-700">{t('ui.ranking.novelty', { count: MIN_RATINGS })}</p>}
+    </details>
+  )
+}
+
+/** One ranked project as a row (ranks 4+ and filtered results). */
+export default function ProjectRankCard({ project, onChange, showRank = true, interestStatus }) {
+  const { t } = useTranslation()
+  const a = useProjectActions(project, onChange, interestStatus)
+  const [fundOpen, setFundOpen] = useState(false)
   const to = `/investor/projects/${project.id}`
   return (
     <article data-tilt className="group relative grid gap-4 rounded-xl border border-navy-100 bg-white p-4 transition-colors hover:border-navy-300 sm:grid-cols-[auto_1fr] sm:p-5 lg:grid-cols-[auto_1fr_15rem]" aria-labelledby={`p-${project.id}`}>
@@ -50,10 +76,12 @@ export default function ProjectRankCard({ project, onChange, showRank = true }) 
         </div>
         <ProjectTags project={project} />
         <RatingLine actions={a} name={project.name} />
+        <RankWhy project={project} />
       </div>
 
       <div className="flex flex-col justify-between gap-3 sm:col-span-2 lg:col-span-1">
         <FundingBar project={project} />
+        {a.status === 'accepted' && <FundButton onClick={() => setFundOpen(true)} className="w-full justify-center" />}
         <div className="flex flex-wrap items-center gap-2">
           <LikeButton liked={a.liked} count={a.likeCount} onToggle={a.toggleLike} />
           <InterestAction project={project} status={a.status} onExpress={a.express} className="flex-1" />
@@ -62,6 +90,7 @@ export default function ProjectRankCard({ project, onChange, showRank = true }) 
           </Link>
         </div>
       </div>
+      <FundModal open={fundOpen} onClose={() => setFundOpen(false)} project={project} />
     </article>
   )
 }

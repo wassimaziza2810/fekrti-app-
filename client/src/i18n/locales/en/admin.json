@@ -7,6 +7,76 @@
     "investorPlural": "Investors",
     "adminPlural": "Admins"
   },
+  "money": {
+    "title": "Money",
+    "intro": "Funds, releases, refunds and revenue. Cards show only the first 2 and last 4 digits.",
+    "reserved": {
+      "title": "Reserved funds",
+      "empty": "No funds reserved yet.",
+      "bar": "{{pct}}% of the {{objective}} objective",
+      "pct": "{{pct}}% of {{objective}}",
+      "investors": "{{count}} investor(s)",
+      "days": "{{count}} day(s) left"
+    },
+    "releases": {
+      "title": "Releases waiting",
+      "text": "Each ticket is released in two halves: a 72 h contest after the first one, the second half 30 days later.",
+      "empty": "No release waiting.",
+      "commission": "{{pct}}% commission",
+      "hours": "{{count}} h",
+      "days": "{{count}} d",
+      "stage": {
+        "waiting": "Money reserved",
+        "contest": "Contest open",
+        "second_half": "Second half pending",
+        "done": "Released",
+        "disputed": "Contested",
+        "closed": "Closed"
+      }
+    },
+    "refunds": {
+      "title": "Refunds to verify",
+      "text": "{{count}} refund(s) waiting, {{total}} in total.",
+      "emptyTitle": "No refund waiting",
+      "emptyText": "Automatic refunds show up here as soon as a project ends under 30% of its objective."
+    },
+    "revenue": {
+      "title": "Revenue by month",
+      "text": "Plans, fixed fees and commissions over the last 12 months.",
+      "month": "Month",
+      "plans": "Plans",
+      "fees": "Fixed fees",
+      "commissions": "Commissions",
+      "total": "Total"
+    },
+    "cards": {
+      "title": "Cards",
+      "text": "First two digits and status only: the full number is never stored.",
+      "empty": "No card saved.",
+      "expiry": "expires {{date}}",
+      "brand": {
+        "visa": "Visa",
+        "mastercard": "Mastercard"
+      },
+      "status": {
+        "valid": "Valid",
+        "expired": "Expired",
+        "unknown": "No date"
+      }
+    }
+  },
+  "dashboard": {
+    "todo": "Waiting today",
+    "todoSub": "{{identities}} identities · {{projects}} files · {{ratings}} ratings",
+    "todoOverdue": "{{count}} overdue by more than 5 days",
+    "reserved": "Reserved funds",
+    "reservedSub": "across {{count}} project(s)",
+    "revenue": "Revenue this month",
+    "revenueSub": "{{plans}} plans · {{fees}} fees · {{commissions}} commissions",
+    "reports": "Reports",
+    "reportsSub": "{{count}} open RNE conflict(s)",
+    "apiOffline": "API unavailable"
+  },
   "overview": {
     "intro": "What needs a decision today, and how the platform is doing.",
     "apiOffline": "API unreachable",
@@ -284,6 +354,27 @@
     "autoOk": "Automatic check: OK",
     "autoProblem": "Automatic check: look closer",
     "lineNote": "Note (optional)",
+    "dossier": {
+      "title": "Project file grid",
+      "hint": "Four criteria out of 25. The total (out of 100) is 25% of the ranking.",
+      "clarity": "Clarity",
+      "market": "Market",
+      "figures": "Figures",
+      "team": "Team",
+      "total": "{{total}} / 100",
+      "save": "Save the score",
+      "saved": "Project file score saved."
+    },
+    "identity": {
+      "title": "Project identity",
+      "received": "Document received",
+      "missing": "Document missing",
+      "missingText": "No ID document on file: approval is refused until the document is uploaded.",
+      "nameOnId": "Name on the ID",
+      "ownerName": "Account name",
+      "managerName": "Manager (RNE)",
+      "meta": "{{type}} {{number}} · received {{date}}"
+    },
     "marks": {
       "ok": "OK",
       "problem": "Problem",
@@ -300,6 +391,7 @@
       "docType": "Document type",
       "docNumber": "Number (CIN: 8 digits, or passport)",
       "nameMatch": "Name on the ID matches the account name",
+      "identityName": "Name on the ID matches the account and the RNE manager",
       "adult": "Date of birth: adult (18+)",
       "expiry": "Passport not expired",
       "photo": "Photo readable and not edited",
@@ -409,5 +501,62 @@
     "reviewSub": "Over {{count}} decisions",
     "submitted": "Projects submitted",
     "funded": "Projects funded"
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "Prices, caps, commissions and delays in one place. Every change is confirmed, dated and kept in the history.",
+    "edit": "Edit",
+    "saved": "Setting saved.",
+    "confirm": "Confirm",
+    "effectiveDate": "Effective date",
+    "note": "Note (optional)",
+    "effectNote": "A change only affects decisions still to come: a project keeps the fee and the commission frozen at its approval.",
+    "history": "History",
+    "noHistory": "No change yet.",
+    "effective": "Effective on {{date}}",
+    "applied": "Applied",
+    "pending": "Upcoming",
+    "system": "System",
+    "ownerNote": "The commission is frozen when a project is approved: changing it does not change projects already approved.",
+    "tier": "Up to {{upTo}} TND: {{fee}} TND",
+    "blocks": {
+      "investorPlans": "Investor plans",
+      "ownerPlans": "Owner plans",
+      "feeTiers": "Project fees",
+      "cercle": "Cercle",
+      "rules": "Delays and rules"
+    },
+    "columns": {
+      "plan": "Plan",
+      "price": "Price (TND)",
+      "priceTnd": "Price",
+      "maxPerInvest": "Max per investment (TND)",
+      "maxTotal": "Max in total (TND)",
+      "maxProjects": "Max projects",
+      "commission": "Commission",
+      "upToTnd": "Up to (TND)",
+      "feeTnd": "Fee (TND)"
+    },
+    "plans": {
+      "basic": "Basic",
+      "pro": "Pro",
+      "proplus": "Pro+"
+    },
+    "cercle": {
+      "contributionTnd": "Contribution (TND)",
+      "newPerQuarter": "New members per quarter",
+      "envergureMinTnd": "Envergure threshold (TND)",
+      "minTicketEnvergure": "Envergure minimum ticket (TND)"
+    },
+    "rules": {
+      "collectionDays": "Collection window (days)",
+      "retractionHours": "Withdrawal (hours)",
+      "contestHours": "Dispute (hours)",
+      "secondHalfDays": "Second half (days)",
+      "reservePct": "Reserve (% of the objective)",
+      "smallTicketMax": "Largest small ticket (TND)",
+      "maxPerProjectPct": "Cap per project (%)",
+      "minInvestTnd": "Minimum ticket (TND)"
+    }
   }
 }

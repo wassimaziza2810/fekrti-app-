@@ -1,10 +1,12 @@
 // The two verification state machines (brief v3 §3). Every transition is checked here, writes an AuditLog row
 // and a Notification, and admin decisions also write a Verification record (the case history).
 import { ApiError } from '../middlewares/index.js'
-import { Verification, IdentityDocument } from '../models/index.js'
+import { Verification, IdentityDocument, User } from '../models/index.js'
 import { audit, notify, track } from './record.js'
-import { createRefundDue } from './refunds.js'
+import { refundFeeIfUnder30 } from './refunds.js'
+import { refundReserved } from './investmentPayments.js'
 import { SHARE_DEFAULT_PCT } from './share.js'
+import { ownerPlan } from './pricing.js'
 
 const DAY = 86400000
 const days = (name, fallback) => Number(process.env[name]) || fallback
@@ -36,8 +38,14 @@ export async function moveProject(project, to, { actor = null, note = '', reques
   if (to === 'approved') {
     // The revenue-share percentage is chosen by the owner and frozen here (§11): it can never be lowered later.
     patch.revenueSharePct = project.revenueSharePct || SHARE_DEFAULT_PCT
-    patch.publishedAt = project.publishedAt || now
-    patch.fundingDeadline = project.fundingDeadline || new Date(now.getTime() + days('FUNDING_WINDOW_DAYS', 90) * DAY)
+    // The owner plan's commission is frozen at the same moment (§7): a later plan change never rewrites it.
+    const owner = await User.findByPk(project.ownerId, { transaction })
+    patch.commissionPct = ownerPlan(owner).commissionPct
+    // The project identity is part of the same review (§5): approving the file confirms it.
+    patch.identityConfirmedAt = project.identityConfirmedAt || now
+    // Publication waits for the fixed launch fee: the owner never pays for a project that was refused (§5).
+    patch.publishedAt = null
+    patch.fundingDeadline = null
     patch.rejectionReason = null
   }
   if (to === 'rejected') patch.rejectionReason = text(note.trim())
@@ -50,8 +58,11 @@ export async function moveProject(project, to, { actor = null, note = '', reques
   if (!PROJECT_NOTE[to]) throw new Error(`no notification type for ${to}`)
   await notify(project.ownerId, PROJECT_NOTE[to], { projectId: project.id, meta: requestedChanges ? { fields: requestedChanges } : null }, { transaction })
   if (to === 'approved') track('project_approved', project.ownerId, { sector: project.sector })
-  // Rejected or unfunded: 50% of the paid project fee comes back (refund_due row, settled by the admin).
-  if (to === 'rejected' || to === 'unfunded') await createRefundDue(project, to, { transaction })
+  // All or nothing (§8): every reserved ticket goes back to its investor, and under 30 % half of the fee comes back (§5).
+  if (to === 'unfunded') {
+    await refundReserved(project.id, { transaction })
+    await refundFeeIfUnder30(project, { transaction })
+  }
   return project
 }
 

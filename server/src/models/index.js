@@ -27,6 +27,21 @@ export const Project = define('Project', 'projects', {
   logoKey: T.STRING(48), // public logo file (GET /api/logos/:key)
   revenueSharePct: T.TINYINT.UNSIGNED, // 6–12 %, frozen once the admin approves the project
   shareCompletedAt: T.DATE, // every ticket reached its 1,4× cap
+  feePaidAt: T.DATE, // fixed launch fee paid: the project becomes public (§5)
+  commissionPct: T.TINYINT.UNSIGNED, // owner plan commission, frozen at approval (§7)
+  commissionChargedAt: T.DATE,
+  commissionMillimes: T.INTEGER.UNSIGNED,
+  identityConfirmedAt: T.DATE, // project identity checked by the admin (§5): needed to publish
+  dossierScore: T.TINYINT.UNSIGNED, // admin's project-file score 0-100, feeds the ranking (§6)
+})
+
+export const ProjectIdentity = define('ProjectIdentity', 'project_identities', {
+  projectId: { type: T.STRING(24), allowNull: false, unique: true },
+  identityDocumentId: { type: T.INTEGER.UNSIGNED, allowNull: false },
+  status: { type: T.STRING(20), allowNull: false, defaultValue: 'pending' },
+  note: T.TEXT,
+  reviewedBy: T.INTEGER.UNSIGNED,
+  reviewedAt: T.DATE,
 })
 
 export const Company = define('Company', 'companies', {
@@ -93,6 +108,16 @@ export const Investment = define('Investment', 'investments', {
   projectId: T.STRING(24), investorId: T.INTEGER.UNSIGNED, amount: T.INTEGER.UNSIGNED, date: T.DATEONLY,
   confirmedByOwner: { type: T.BOOLEAN, defaultValue: false }, confirmedByInvestor: { type: T.BOOLEAN, defaultValue: false },
   totalReturned: { type: T.INTEGER.UNSIGNED, defaultValue: 0 }, lastPayoutAt: T.DATE,
+  // reserved -> released_1 -> released_2 | disputed | cancelled | refunded (§8).
+  status: { type: T.STRING(20), defaultValue: 'reserved' },
+  paymentId: T.INTEGER.UNSIGNED, retractedAt: T.DATE, refundedAt: T.DATE,
+  disputeOpenedAt: T.DATE, disputeReason: T.TEXT, firstReleaseAt: T.DATE, secondReleaseAt: T.DATE,
+})
+
+// Only the brand + last 4 digits are kept (§8): a card is never stored in full.
+export const PaymentCard = define('PaymentCard', 'payment_cards', {
+  userId: T.INTEGER.UNSIGNED, brand: T.STRING(20), first2: T.STRING(2), last4: T.STRING(4),
+  expiryMonth: T.TINYINT.UNSIGNED, expiryYear: T.SMALLINT.UNSIGNED, isDefault: { type: T.BOOLEAN, defaultValue: false },
 })
 
 export const Payout = define('Payout', 'payouts', {
@@ -101,10 +126,15 @@ export const Payout = define('Payout', 'payouts', {
   status: { type: T.STRING(12), defaultValue: 'due' }, paidAt: T.DATE,
 })
 
+export const AppSetting = define('AppSetting', 'app_settings', {
+  key: T.STRING(30), value: json, effectiveAt: T.DATE, createdBy: T.INTEGER.UNSIGNED, note: T.TEXT,
+})
+
 export const Payment = define('Payment', 'payments', {
   userId: T.INTEGER.UNSIGNED, purpose: T.STRING(20), amount: T.INTEGER.UNSIGNED, currency: { type: T.STRING(3), defaultValue: 'TND' },
   provider: { type: T.STRING(20), defaultValue: 'demo-card' }, providerPaymentId: T.STRING(100), status: { type: T.STRING(20), defaultValue: 'pending' },
   projectId: T.STRING(24), plan: T.STRING(10), refundOf: T.INTEGER.UNSIGNED, rawVerify: json,
+  cardId: T.INTEGER.UNSIGNED, investmentId: T.INTEGER.UNSIGNED,
 })
 
 export const AuditLog = define('AuditLog', 'audit_logs', {

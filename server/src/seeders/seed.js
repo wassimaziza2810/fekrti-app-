@@ -2,7 +2,7 @@
 // Users are upserted (real accounts are kept); demo business data is reset on every run.
 import 'dotenv/config'
 import bcrypt from 'bcrypt'
-import { sequelize, User, Project, Company, InvestorProfile, Interest, Conversation, Message, Rating, Like, Report, Notification, Investment, Payment, RneConflict } from '../models/index.js'
+import { sequelize, User, Project, Company, InvestorProfile, Interest, Conversation, Message, Rating, Like, Report, Notification, Investment, Payment, RneConflict, IdentityDocument } from '../models/index.js'
 import { PROJECTS } from './data/projects.js'
 import { INVESTORS } from './data/investors.js'
 import { FEEDBACK, INTERESTS, CONVERSATIONS, REPORTS } from './data/activity.js'
@@ -54,6 +54,18 @@ for (const i of INVESTORS) {
 }
 const inv = (id) => investorUser[id]
 const nameOfInvestor = (id) => users[INVESTORS.find((i) => i.id === id).email].fullName
+
+// 1b. Identity documents: a project waiting in review can only be approved once its owner's ID is on file (§5).
+//    Demo CINs get readable numbers and the account's name, so the admin's automatic name check passes.
+const pending = PROJECTS.filter((p) => p.status === 'pending')
+for (const [i, p] of pending.entries()) {
+  const owner = users[p.ownerEmail]
+  await IdentityDocument.findOrCreate({
+    where: { userId: owner.id },
+    defaults: { userId: owner.id, type: 'cin', documentNumber: String(90000000 + i), fullNameOnId: owner.fullName, birthDate: `${1985 + (i % 12)}-0${(i % 9) + 1}-15`, status: 'verified' },
+  })
+}
+console.log(`identity documents for ${pending.length} owner(s) waiting in review`)
 
 // 2. Reset demo business data (dev only: never run the seed on a production database with real payments).
 //    Users, investor profiles and the append-only audit log are kept.

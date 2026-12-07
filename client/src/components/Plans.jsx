@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, Minus, Sparkles } from 'lucide-react'
-import { plansFor } from '../services/planService'
+import { plansFor, MIN_INVEST_TND } from '../services/planService'
 import { formatTND } from '../services/format'
 
 const FINISH = {
@@ -11,7 +11,7 @@ const FINISH = {
 }
 
 /** Plan badge finishes: Basic = mist, Pro = azure, Pro+ = deep cobalt with an ice edge and a khatam star. */
-export function PlanBadge({ plan = 'basic', className = '' }) {
+export function PlanBadge({ plan = 'basic', role = 'owner', className = '' }) {
   const { t } = useTranslation()
   return (
     <span className={`pill ${FINISH[plan]} ${className}`}>
@@ -21,27 +21,27 @@ export function PlanBadge({ plan = 'basic', className = '' }) {
           <rect x="-2.6" y="-2.6" width="5.2" height="5.2" transform="rotate(45)" />
         </svg>
       )}
-      {t(`ui.plans.${plan}.name`)}
+      {role === 'investor' ? t(`ui.plans.investor.${plan}.name`) : t(`ui.plans.${plan}.name`)}
     </span>
   )
 }
 
+// Owner plans: a lower commission on funds raised, more dossiers reviewed at once, better statistics (§7).
 const OWNER_FEATURES = [
-  ['discount', (p, t) => t('ui.plans.features.discount', { value: p.discount })],
-  ['ranking', (p, t) => t('ui.plans.features.ranking', { value: p.topRank })],
+  ['commission', (p, t) => t('ui.plans.features.commission', { value: p.commissionPct })],
+  ['reviewSlots', (p, t) => t('ui.plans.features.reviewSlots', { value: p.reviewSlots || t('ui.plans.unlimited') })],
+  ['stats', (p, t) => t(`ui.plans.features.stats.${p.stats}`)],
   ['newsletter'],
-  ['priorityReview'], // the Verified badge comes only from the admin's identity check, never from a plan
-  ['noAds'],
-  ['offers'],
 ]
 
-// Investor plans set how many projects they can reach, how much they may invest, offers and verification speed.
+// Investor plans only set the amounts (§1): every investor sees every project.
 const INVESTOR_FEATURES = [
-  ['projects', (p, t) => t('ui.plans.features.projects', { value: p.maxProjects })],
-  ['maxInvest', (p, t) => t('ui.plans.features.maxInvest', { amount: formatTND(p.maxInvest) })],
-  ['offersDiscount', (p, t) => (p.offersDiscount ? t('ui.plans.features.offersDiscount', { value: p.offersDiscount }) : null)],
-  ['instantVerification', (p, t) => (!p.instantVerification ? null : p.verificationFee ? t('ui.plans.features.instantPaid', { amount: formatTND(p.verificationFee) }) : t('ui.plans.features.instantFree'))],
-  ['newsletter'],
+  ['minInvest', (p, t) => t('ui.plans.features.minInvest', { amount: formatTND(MIN_INVEST_TND) })],
+  ['maxPerInvest', (p, t) => t('ui.plans.features.maxPerInvest', { amount: formatTND(p.maxPerInvest) })],
+  ['maxTotal', (p, t) => t('ui.plans.features.maxTotal', { amount: formatTND(p.maxTotal) })],
+  ['projects', (p, t) => t('ui.plans.features.projects', { value: p.maxProjects || t('ui.plans.unlimited') })],
+  ['alerts'],
+  ['analytics'],
 ]
 
 /**

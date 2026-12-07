@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
-import { Save, Star, Briefcase, Lock, LockOpen, Send, MessagesSquare, ChevronRight } from 'lucide-react'
+import { Save, Star, Briefcase, Lock, LockOpen, Send, MessagesSquare, ChevronRight, RotateCcw, ShieldAlert } from 'lucide-react'
 import { useAsync, CardSkeletons, Skeleton, EmptyState, StarRating, Reveal } from '../../components/ui'
 import ProjectLogo from '../../components/ProjectLogo'
 import Avatar from '../../components/Avatar'
@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { userService } from '../../services/userService'
 import { investorService } from '../../services/investorService'
+import { paymentService } from '../../services/paymentService'
 import { messageService } from '../../services/interestService'
 import { referenceData } from '../../services/projectService'
 import { pick, formatTND, formatDate, timeAgo } from '../../services/format'
@@ -130,15 +131,46 @@ function TopFive() {
   )
 }
 
+/** Ticket state (§8): reserved, released in two steps, disputed, retracted or refunded. */
+const TICKET_TONE = {
+  reserved: 'bg-gold-100 text-sand-900',
+  released_1: 'bg-emerald-100 text-emerald-800',
+  released_2: 'bg-emerald-100 text-emerald-800',
+  disputed: 'bg-terracotta-50 text-terracotta-800',
+  cancelled: 'bg-ink-100 text-ink-700',
+  refunded: 'bg-ink-100 text-ink-700',
+}
+
 function Investments() {
   const { t } = useTranslation()
-  const { data } = useAsync(() => investorService.portfolio(), [])
+  const toast = useToast()
+  const list = useAsync(() => investorService.portfolio(), [])
+  const { data } = list
+  const [busy, setBusy] = useState(null)
+  const [reasonFor, setReasonFor] = useState(null)
+  const [reason, setReason] = useState('')
   if (!data)
     return (
       <div className="grid gap-4 md:grid-cols-2"><CardSkeletons count={2} className="h-56" /></div>
     )
   if (!data.items.length)
     return <EmptyState icon={Briefcase} title={t('investor.invest.emptyTitle')} text={t('investor.invest.emptyText')} action={t('investor.invest.emptyCta')} to="/investor" />
+
+  // The server enforces the windows; the buttons only appear while they are open.
+  const run = async (id, action, done) => {
+    setBusy(id)
+    try {
+      await action()
+      toast(t(`investor.invest.${done}`), 'success')
+      setReasonFor(null)
+      setReason('')
+      list.reload()
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const parts = foldParts(data.bySector, sectorLabel, t('investor.invest.other'))
   const lead = parts[0]
@@ -179,20 +211,43 @@ function Investments() {
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.items.map((it) => {
           const funded = it.project.amountRaised >= it.project.amountNeeded
+          const status = it.status || 'released_2'
+          // §8 windows: retraction 48 h after the payment, contest 72 h after the first release.
+          const canRetract = status === 'reserved' && Date.now() - new Date(it.date).getTime() <= 48 * 3600000
+          const canContest = status === 'released_1' && it.firstReleaseAt && Date.now() - new Date(it.firstReleaseAt).getTime() <= 72 * 3600000
           return (
-            <li key={`${it.project.id}-${it.date}`}>
-              <Link to={`/investor/projects/${it.project.id}`} className="flex h-full flex-col gap-3 rounded-xl border border-navy-100 bg-white p-4 transition-colors hover:border-navy-300">
-                <span className="flex items-start gap-3">
-                  <ProjectLogo project={it.project} size="sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-navy-900">{it.project.name}</span>
-                    <span className="block text-xs tabular-nums text-ink-600">{t('investor.invest.on', { date: formatDate(it.date) })}</span>
-                  </span>
-                  <span className={`pill ${funded ? 'bg-emerald-100 text-emerald-800' : 'bg-gold-100 text-sand-900'}`}>{t(`investor.invest.status.${funded ? 'funded' : 'raising'}`)}</span>
+            <li key={it.id} className="flex h-full flex-col gap-3 rounded-xl border border-navy-100 bg-white p-4">
+              <Link to={`/investor/projects/${it.project.id}`} className="flex items-start gap-3">
+                <ProjectLogo project={it.project} size="sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-navy-900">{it.project.name}</span>
+                  <span className="block text-xs tabular-nums text-ink-600">{t('investor.invest.on', { date: formatDate(it.date) })}</span>
                 </span>
-                <span className="text-xl font-semibold tabular-nums text-navy-900">{formatTND(it.amount)}</span>
-                <ProjectTags project={it.project} />
+                <span className={`pill ${funded ? 'bg-emerald-100 text-emerald-800' : 'bg-gold-100 text-sand-900'}`}>{t(`investor.invest.status.${funded ? 'funded' : 'raising'}`)}</span>
               </Link>
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xl font-semibold tabular-nums text-navy-900">{formatTND(it.amount)}</span>
+                <span className={`pill ${TICKET_TONE[status] || 'bg-ink-100 text-ink-700'}`}>{t(`investor.invest.status.${status}`)}</span>
+              </span>
+              <ProjectTags project={it.project} />
+              {canRetract && (
+                <button type="button" disabled={busy === it.id} title={t('investor.invest.retractHint')} onClick={() => run(it.id, () => paymentService.retractInvestment(it.id), 'retracted')} className="btn-ghost justify-center">
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                  {t('investor.invest.retract')}
+                </button>
+              )}
+              {canContest && (reasonFor === it.id ? (
+                <form onSubmit={(e) => { e.preventDefault(); if (reason.trim().length >= 5) run(it.id, () => paymentService.disputeInvestment(it.id, reason.trim()), 'disputed') }} className="space-y-2">
+                  <label htmlFor={`dispute-${it.id}`} className="label">{t('investor.invest.disputeReason')}</label>
+                  <textarea id={`dispute-${it.id}`} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="input" />
+                  <button type="submit" disabled={busy === it.id || reason.trim().length < 5} className="btn-primary w-full justify-center">{t('investor.invest.disputeSubmit')}</button>
+                </form>
+              ) : (
+                <button type="button" title={t('investor.invest.disputeHint')} onClick={() => setReasonFor(it.id)} className="btn-ghost justify-center">
+                  <ShieldAlert className="h-4 w-4" aria-hidden />
+                  {t('investor.invest.dispute')}
+                </button>
+              ))}
             </li>
           )
         })}

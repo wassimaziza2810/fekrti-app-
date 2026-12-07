@@ -14,7 +14,9 @@ import * as room from '../controllers/roomController.js'
 import * as payments from '../controllers/paymentController.js'
 import * as share from '../controllers/shareController.js'
 import * as account from '../controllers/accountController.js'
-import { insights } from '../controllers/insightsController.js'
+import { insights, dashboard } from '../controllers/insightsController.js'
+import * as money from '../controllers/moneyController.js'
+import * as settings from '../controllers/settingsController.js'
 
 const router = Router()
 
@@ -27,6 +29,8 @@ const profileFields = [
   body('preferredLanguage').optional().isIn(LANGUAGES).withMessage('language'),
   body('avatarUrl').optional({ values: 'falsy' }).isURL().withMessage('url'),
 ]
+
+import * as investmentFlows from '../controllers/investmentController.js'
 
 router.get('/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }))
 
@@ -82,6 +86,7 @@ router.post(
   body('logoDataUrl').optional({ values: 'null' }).isString().isLength({ max: 700000 }).matches(/^data:image\/(png|jpeg|webp);base64,/).withMessage('logo'),
   validate, asyncH(projects.launch),
 )
+router.post('/projects/:id/submit', ...owner, pid, validate, asyncH(projects.submit))
 router.patch('/projects/:id', ...owner, pid, validate, asyncH(projects.resubmit))
 router.post('/projects/:id/like', requireAuth, pid, validate, asyncH(projects.toggleLike))
 router.post('/projects/:id/report', requireAuth, pid, body('reason').isIn(['fraud', 'misleading', 'inappropriate', 'duplicate', 'other']).withMessage('reason'), body('details').optional().isString().isLength({ max: 1000 }), validate, asyncH(projects.report))
@@ -120,7 +125,10 @@ router.post('/payments/:id/pay', requireAuth, requireRole('owner', 'investor'), 
 router.get('/admin/payments', requireAuth, requireRole('admin'), query('status').optional().isIn(['pending', 'success', 'failed', 'refunded', 'partially_refunded', 'refund_due']), validate, asyncH(payments.adminList))
 router.patch('/admin/payments/:id/refunded', requireAuth, requireRole('admin'), param('id').isInt(), body('note').optional().isString().isLength({ max: 500 }), validate, asyncH(payments.markRefunded))
 router.get('/investments', requireAuth, requireRole('owner', 'investor'), asyncH(payments.myInvestments))
-router.post('/investments', requireAuth, requireRole('investor'), requireVerified, body('projectId').isString().isLength({ min: 1, max: 24 }), body('amount').isInt({ min: 100, max: 100000000 }).toInt(), body('date').isISO8601().withMessage('date'), validate, asyncH(payments.recordInvestment))
+router.post('/investments', requireAuth, requireRole('investor'), requireVerified, body('projectId').isString().isLength({ min: 1, max: 24 }), body('amount').isFloat({ min: 100, max: 100000000 }), validate, asyncH(investmentFlows.start))
+router.delete('/investments/:id', requireAuth, requireRole('investor'), param('id').isInt(), validate, asyncH(investmentFlows.retract))
+router.post('/investments/:id/dispute', requireAuth, requireRole('investor'), param('id').isInt(), body('reason').isString().isLength({ min: 5, max: 1000 }), validate, asyncH(investmentFlows.dispute))
+router.get('/me/cards', requireAuth, asyncH(investmentFlows.myCards))
 router.patch('/investments/:id/confirm', requireAuth, requireRole('owner'), requireVerified, param('id').isInt(), validate, asyncH(payments.confirmInvestment))
 
 // ---- revenue sharing (§11): one declaration per month, split server-side ----
@@ -131,6 +139,10 @@ router.get('/projects/:id/share', requireAuth, requireRole('owner', 'admin'), pi
 router.get('/me/export', requireAuth, asyncH(account.exportMine))
 router.delete('/me', requireAuth, body('confirmEmail').isString().isLength({ max: 190 }), validate, asyncH(account.deleteMine))
 router.get('/admin/insights', requireAuth, requireRole('admin'), asyncH(insights))
+router.get('/admin/dashboard', requireAuth, requireRole('admin'), asyncH(dashboard))
+router.get('/admin/money', requireAuth, requireRole('admin'), asyncH(money.money))
+router.get('/admin/settings', requireAuth, requireRole('admin'), asyncH(settings.show))
+router.put('/admin/settings/:key', requireAuth, requireRole('admin'), param('key').isString().isLength({ max: 30 }), body('value').exists(), body('effectiveAt').optional({ values: 'null' }).isISO8601(), body('note').optional().isString().isLength({ max: 500 }), validate, asyncH(settings.update))
 
 // ---- admin Verification Room ----
 const adminGuard = [requireAuth, requireRole('admin')]
@@ -141,6 +153,7 @@ router.get('/admin/verifications/projects/:id', ...adminGuard, param('id').isStr
 const decision = [body('note').optional().isString().isLength({ max: 1000 }), body('requestedChanges').optional({ values: 'null' }).isArray({ max: 20 }), body('checklist').optional({ values: 'null' }).isObject()]
 router.post('/admin/verifications/users/:id/decision', ...adminGuard, param('id').isInt(), body('status').isIn(['verified', 'changes_requested', 'rejected']).withMessage('status'), ...decision, validate, asyncH(room.decideUser))
 router.post('/admin/verifications/projects/:id/decision', ...adminGuard, param('id').isString().isLength({ max: 24 }), body('status').isIn(['approved', 'changes_requested', 'rejected']).withMessage('status'), ...decision, validate, asyncH(room.decideProject))
+router.patch('/admin/verifications/projects/:id/dossier', ...adminGuard, param('id').isString().isLength({ max: 24 }), body('clarity').isInt({ min: 0, max: 25 }), body('market').isInt({ min: 0, max: 25 }), body('figures').isInt({ min: 0, max: 25 }), body('team').isInt({ min: 0, max: 25 }), validate, asyncH(room.setDossier))
 router.patch('/admin/companies/:id/rne', ...adminGuard, param('id').isInt(), body('rneStatus').isIn(['not_checked', 'verified', 'mismatch', 'not_found', 'struck_off']).withMessage('status'), body('rneNote').optional().isString().isLength({ max: 1000 }), validate, asyncH(room.setRneStatus))
 router.patch('/admin/ratings/:id', ...adminGuard, param('id').isInt(), body('status').isIn(['approved', 'rejected']).withMessage('status'), body('reason').optional().isString().isLength({ max: 500 }), validate, asyncH(room.moderateRating))
 router.patch('/admin/rne-conflicts/:id', ...adminGuard, param('id').isInt(), body('status').isIn(['dismissed', 'resolved']).withMessage('status'), body('note').optional().isString().isLength({ max: 500 }), validate, asyncH(room.setConflictStatus))

@@ -3,7 +3,6 @@ import { Op } from 'sequelize'
 import { ApiError } from '../middlewares/index.js'
 import { sequelize, Project, User, Interest, Conversation, Message, Notification, InvestorProfile } from '../models/index.js'
 import { investorView, investorInclude, projectsById } from '../services/views.js'
-import { investorLimits } from '../services/pricing.js'
 import { notify, track } from '../services/record.js'
 
 const text = (v) => (typeof v === 'string' ? { fr: v, en: v, ar: v } : v)
@@ -35,13 +34,7 @@ export async function expressInterest(req, res) {
   const { projectId, message = '' } = req.body
   const project = await Project.findByPk(projectId)
   if (!project || project.status !== 'approved') throw new ApiError(404, 'NOT_FOUND')
-  // The investor's plan caps how many projects they can reach: a declined interest does not use a slot.
-  const already = await Interest.findOne({ where: { projectId, investorId: req.user.id } })
-  if (!already) {
-    const plan = investorLimits(req.user)
-    const used = await Interest.count({ where: { investorId: req.user.id, status: { [Op.ne]: 'declined' } } })
-    if (used >= plan.maxProjects) throw new ApiError(403, 'PLAN_LIMIT', { limit: plan.maxProjects, used, plan: plan.id })
-  }
+  // Every investor sees every project: the plan only sets amounts (§1), never access.
   const [interest, created] = await Interest.findOrCreate({ where: { projectId, investorId: req.user.id }, defaults: { message: text(message), status: 'pending' } })
   const renewed = !created && interest.status === 'declined' // a declined investor may ask again
   if (renewed) await interest.update({ message: text(message), status: 'pending' })

@@ -36,6 +36,8 @@ export const projectService = {
   getTop: (limit = 10, filters = {}) => allProjects().then((all) => rankProjects(active(all, filters), limit)),
   search: (filters = {}) => allProjects().then((all) => active(all, filters)),
   getById: (id) => api.get(`/projects/${encodeURIComponent(id)}`).then((r) => r.data.project, orNull),
+  /** Owner sends a draft for review: free, the fixed launch fee is only due once the admin approves (§5). */
+  submit: (id) => api.post(`/projects/${encodeURIComponent(id)}/submit`).then((r) => r.data.project),
   listAll: () => allProjects(),
   byOwner: (email) => allProjects().then((all) => all.filter((p) => p.ownerEmail && p.ownerEmail === email)),
   /** Projects in the owner's sectors from other owners first. */

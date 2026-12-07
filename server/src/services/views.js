@@ -2,6 +2,7 @@
 import { Op, fn, col } from 'sequelize'
 import { Project, User, InvestorProfile, Like, Rating, Investment, Company, Verification } from '../models/index.js'
 import { effectivePlan } from './pricing.js'
+import { rankScore } from './ranking.js'
 
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}/api`).replace(/\/$/, '')
 export const logoUrl = (key) => `${API_PUBLIC_URL}/logos/${key}`
@@ -9,7 +10,8 @@ export const logoUrl = (key) => `${API_PUBLIC_URL}/logos/${key}`
 const OWNER_ATTRS = ['id', 'fullName', 'email', 'subscriptionPlan', 'planExpiresAt', 'isVerified']
 
 /** A project is public only when it is active AND its owner is verified (brief v3 §3.1). */
-export const PUBLIC_PROJECT = { status: 'approved', '$owner.isVerified$': true }
+// Public = approved by the admin, owner verified, project identity checked (§5) and the fixed launch fee paid (§5).
+export const PUBLIC_PROJECT = { status: 'approved', publishedAt: { [Op.ne]: null }, identityConfirmedAt: { [Op.ne]: null }, '$owner.isVerified$': true }
 
 export function visibleWhere(viewer) {
   if (viewer?.role === 'admin') return {}
@@ -65,12 +67,20 @@ export async function serializeProjects(rows, viewer) {
     }
     const inv = investments.filter((i) => i.projectId === p.id).map((i) => ({ investorId: i.investorId, investorName: i.investor?.fullName, amount: i.amount, date: i.date }))
     const stats = ratingStats(histogram)
+    const raised = inv.reduce((s, i) => s + i.amount, 0)
+    // The ranking is computed here once, so every screen agrees and no plan can buy a place (§4, §6).
+    const rank = rankScore({
+      ratingAvg: stats.average, ratingCount: stats.count, amountNeeded: p.amountNeeded, amountRaised: raised,
+      confirmedCount: inv.length, lastActivityAt: inv.length ? inv[inv.length - 1].date : p.publishedAt, dossierScore: p.dossierScore,
+    })
     const own = viewer && (viewer.role === 'admin' || viewer.id === p.ownerId)
     return {
       id: p.id, name: p.name, tagline: p.tagline, pitch: p.pitch, problem: p.problem, solution: p.solution, useOfFunds: p.useOfFunds,
-      sector: p.sector, governorate: p.governorate, stage: p.stage, amountNeeded: p.amountNeeded, amountRaised: inv.reduce((s, i) => s + i.amount, 0),
+      sector: p.sector, governorate: p.governorate, stage: p.stage, amountNeeded: p.amountNeeded, amountRaised: raised,
+      score: rank.score, rankEligible: rank.ranked, rankParts: rank.parts,
       rne: p.rne, status: p.status, rejectionReason: p.rejectionReason, team: p.team || [], logo: p.logo, logoDataUrl: p.logoKey ? logoUrl(p.logoKey) : p.logoDataUrl, companyId: p.companyId, documents: p.documents || [],
       createdAt: p.createdAt, publishedAt: p.publishedAt, fundingDeadline: p.fundingDeadline,
+      feePaidAt: p.feePaidAt, commissionPct: p.commissionPct, identityConfirmedAt: p.identityConfirmedAt, // launch fee only due once approved (§5)
       ownerId: p.ownerId, ownerName: p.owner?.fullName, ownerPlan: effectivePlan(p.owner), ownerVerified: Boolean(p.owner?.isVerified),
       ownerEmail: own ? p.owner?.email : null, // emails stay private: only the owner and the admin see it
       // The viewer's own like is not in `likes`: the client adds it back optimistically.

@@ -14,6 +14,7 @@
     "choose": "Choisir cette offre",
     "onLaunch": "sur le lancement",
     "notIncluded": "non inclus",
+    "unlimited": "Illimité",
     "basic": {
       "name": "Basic",
       "pitch": "Pour publier votre première idée et tester l'intérêt."
@@ -37,12 +38,24 @@
       "maxInvest": "Jusqu'à {{amount}} investis au total",
       "offersDiscount": "−{{value}} % sur les offres spéciales",
       "instantPaid": "Vérification immédiate de votre dossier pour {{amount}}",
-      "instantFree": "Vérification immédiate gratuite"
+      "instantFree": "Vérification immédiate gratuite",
+      "commission": "Commission de {{value}} % sur les fonds levés",
+      "reviewSlots": "{{value}} dossiers en revue en même temps",
+      "minInvest": "À partir de {{amount}} par investissement",
+      "maxPerInvest": "Jusqu'à {{amount}} par projet",
+      "maxTotal": "Jusqu'à {{amount}} investis en cours",
+      "alerts": "Alertes sur les nouveaux projets",
+      "analytics": "Analyses du portefeuille",
+      "stats": {
+        "simple": "Statistiques simples",
+        "detailed": "Statistiques détaillées",
+        "comparison": "Statistiques détaillées + comparaison"
+      }
     },
     "investor": {
-      "basic": { "pitch": "Pour investir dans 5 projets, à votre rythme." },
-      "pro": { "pitch": "Pour 10 projets et une vérification accélérée." },
-      "proplus": { "pitch": "Pour 20 projets, les meilleures offres et la vérification offerte." }
+      "basic": { "name": "Découverte", "pitch": "Pour commencer à 100 DT, avec un plafond qui protège votre budget." },
+      "pro": { "name": "Actif", "pitch": "Jusqu'à 2 000 DT par projet et 10 projets à la fois." },
+      "proplus": { "name": "Pro", "pitch": "Jusqu'à 10 000 DT par projet, sans limite de projets." }
     },
     "free": "Gratuit",
     "month": "/ mois",
@@ -78,14 +91,23 @@
     "growth": "Croissance"
   },
   "rank": "Rang",
+  "ranking": {
+    "why": "Pourquoi ce rang ?",
+    "locked": "Le classement ne s'achète pas : une offre payée ne change jamais la place.",
+    "novelty": "Nouveauté : moins de {{count}} notes, pas encore classé.",
+    "parts": {
+      "ratings": "Notes des investisseurs",
+      "dossier": "Qualité du dossier",
+      "traction": "Argent levé",
+      "activity": "Activité récente"
+    }
+  },
   "fee": {
     "amount": "Montant demandé",
-    "rate": "Frais 0,01 % (minimum {{min}})",
-    "minApplied": "0,01 % = {{byRate}} : le minimum s’applique.",
-    "discount": "Remise {{plan}} (−{{value}} %)",
-    "total": "À payer",
-    "rule": "Frais du projet : 0,01 % du montant demandé, avec un minimum de {{min}}, moins la remise de votre formule. Payés une fois, à la soumission.",
-    "refundRule": "Si aucun investisseur ne finance le projet dans les {{days}} jours après sa publication, ou s'il est refusé, 50 % des frais vous sont remboursés."
+    "tier": "Frais fixe, tranche {{index}}",
+    "total": "À payer à l'approbation",
+    "rule": "Frais fixe selon l'objectif : 50 DT jusqu'à 10 000 DT, 80 DT jusqu'à 50 000 DT, 120 DT au-delà. Identique pour toutes les formules, payé seulement quand le projet est approuvé.",
+    "refundRule": "Si la collecte se termine sous 30 % de l'objectif, 50 % du frais fixe vous est rendu."
   },
   "payment": {
     "title": "Paiement",

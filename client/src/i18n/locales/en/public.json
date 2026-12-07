@@ -205,9 +205,11 @@
     "compareTitle": "Compare owner plans",
     "feature": "Feature",
     "rows": {
+      "commission": "Commission on funds raised",
+      "reviewSlots": "Files in review at the same time",
+      "newsletter": "Email newsletter",
       "discount": "Discount on launch fees",
       "ranking": "Best rank in the ranking",
-      "newsletter": "Email newsletter",
       "noAds": "No ads",
       "offers": "Special offers"
     },
@@ -218,7 +220,11 @@
       "lead": "An investor subscription sets how many projects you can reach, the total you may invest, and how fast your identity is verified.",
       "compareTitle": "Compare investor subscriptions",
       "rows": {
-        "projects": "Projects you can reach (interests)",
+        "projects": "Projects at the same time",
+        "maxPerInvest": "Maximum per investment",
+        "maxTotal": "Total invested at a time",
+        "alerts": "Alerts on new projects",
+        "analytics": "Portfolio analytics",
         "maxInvest": "Maximum total investment",
         "offersDiscount": "Discount on special offers",
         "verification": "Identity verification",

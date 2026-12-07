@@ -222,8 +222,22 @@
     "on": "Invested on {{date}}",
     "status": {
       "funded": "Funded",
-      "raising": "Raising"
+      "raising": "Raising",
+      "reserved": "Reserved",
+      "released_1": "First half released",
+      "released_2": "Released",
+      "disputed": "Contested",
+      "cancelled": "Retracted",
+      "refunded": "Refunded"
     },
+    "retract": "Retract",
+    "retractHint": "You can retract within 48 h, while the money is still reserved.",
+    "retracted": "Investment retracted and refunded.",
+    "dispute": "Contest",
+    "disputeHint": "You can contest within 72 h of the first release.",
+    "disputeReason": "Reason for the contest",
+    "disputeSubmit": "Send the contest",
+    "disputed": "Contest sent.",
     "emptyTitle": "No investment yet",
     "emptyText": "Your tickets will show up here with their amount, date and sector.",
     "emptyCta": "Find a project",
@@ -234,7 +248,13 @@
     "sent": "Investment recorded. The owner needs to confirm it.",
     "amountError": "Enter at least 100 TND.",
     "confirmed": "Confirmed",
-    "waiting": "Waiting for the owner"
+    "waiting": "Waiting for the owner",
+    "fund": "Fund this project",
+    "fundTitle": "Fund {{name}}",
+    "fundHint": "The amount is charged to your card and held in reserve. You can withdraw within 48 hours.",
+    "pay": "Pay by card",
+    "paying": "Redirecting…",
+    "mine": "Your funding on this project"
   },
   "room": {
     "title": "Message room",

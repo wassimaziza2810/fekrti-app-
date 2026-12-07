@@ -44,6 +44,7 @@
     "reports": "Reports",
     "verifications": "Verifications",
     "insights": "Insights",
+    "money": "Money",
     "payments": "Payments"
   },
   "footer": {
@@ -83,11 +84,24 @@
     "NOT_VERIFIED": "Verify your identity first.",
     "PLAN_LIMIT": "Your plan does not cover this yet. Upgrade to go further.",
     "INVEST_LIMIT": "This amount goes over your plan's total investment cap.",
+    "INVEST_MIN": "The minimum per investment is 100 DT.",
+    "INVEST_MAX_PER_PLAN": "This amount goes over your plan's maximum per investment.",
+    "INVEST_MAX_TOTAL": "This amount goes over the total your plan allows.",
+    "INVEST_MAX_PROJECTS": "Your plan caps the number of projects at a time. Upgrade to go further.",
+    "INVEST_PROJECT_CAP": "You cannot hold more than 40% of one project.",
+    "INVEST_OVER_REMAINING": "This amount goes over what is left to fund.",
+    "INVEST_RESERVE": "30% of the objective is kept for investments of 500 DT or less.",
+    "NOT_OPEN": "This project is not open to investments yet.",
+    "PLAN_REQUIREMENTS": "A verified profile and 3 confirmed investments are needed for this plan.",
+    "REVIEW_SLOTS": "Your plan caps how many files can be in review at the same time.",
+    "IDENTITY_REQUIRED": "Add your ID (Verification section): the project identity is checked before it goes online.",
     "PAYMENT_REQUIRED": "This action needs a payment.",
     "INVALID_SIGNATURE": "Invalid signature.",
     "CONVERSATION_CLOSED": "This conversation is closed.",
     "SHARE_ALREADY_DECLARED": "This month's revenue has already been declared.",
-    "NO_FUNDED_TICKETS": "No confirmed investment yet, so there is nothing to share this month."
+    "NO_FUNDED_TICKETS": "No confirmed investment yet, so there is nothing to share this month.",
+    "RETRACTION_CLOSED": "The 48 h retraction window has closed.",
+    "CONTEST_CLOSED": "The 72 h contest window has closed."
   },
   "pages": {
     "landing": {

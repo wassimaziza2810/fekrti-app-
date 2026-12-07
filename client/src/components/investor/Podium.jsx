@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import ProjectLogo from '../ProjectLogo'
 import { LikeButton } from '../ui'
 import { pick } from '../../services/format'
+import { FundButton, FundModal } from '../Investments'
 import { Khatam, useProjectActions, InterestAction, ProjectTags, FundingBar } from './shared'
 import { RatingLine } from './ProjectRankCard'
 
@@ -15,9 +17,10 @@ const PLACES = {
 }
 const spring = { type: 'spring', stiffness: 220, damping: 22 }
 
-function Place({ project, onChange }) {
+function Place({ project, onChange, interestStatus }) {
   const { t } = useTranslation()
-  const a = useProjectActions(project, onChange)
+  const a = useProjectActions(project, onChange, interestStatus)
+  const [fundOpen, setFundOpen] = useState(false)
   const look = PLACES[project.rank]
   const to = `/investor/projects/${project.id}`
   return (
@@ -46,6 +49,8 @@ function Place({ project, onChange }) {
           <LikeButton liked={a.liked} count={a.likeCount} onToggle={a.toggleLike} />
           <InterestAction project={project} status={a.status} onExpress={a.express} className="flex-1" />
         </div>
+        {a.status === 'accepted' && <FundButton onClick={() => setFundOpen(true)} className="w-full justify-center" />}
+        <FundModal open={fundOpen} onClose={() => setFundOpen(false)} project={project} />
         <Link to={to} className="btn-ghost -mx-2 justify-start text-navy-700">{t('investor.card.details')}</Link>
       </article>
       <motion.div aria-hidden="true" className={`mx-4 h-3 origin-bottom rounded-b-lg ${look.step}`} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ ...spring, delay: look.delay + 0.1 }} />
@@ -54,12 +59,12 @@ function Place({ project, onChange }) {
 }
 
 /** Ranks 1-3. */
-export default function Podium({ projects, onChange }) {
+export default function Podium({ projects, onChange, statusOf }) {
   const { t } = useTranslation()
   return (
     <ol aria-label={t('investor.top.podium')} className="grid gap-10 pt-6 md:grid-cols-3 md:items-end md:gap-5">
       {projects.slice(0, 3).map((p) => (
-        <Place key={p.id} project={p} onChange={onChange} />
+        <Place key={p.id} project={p} onChange={onChange} interestStatus={statusOf?.(p.id)} />
       ))}
     </ol>
   )

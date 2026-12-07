@@ -49,7 +49,10 @@ function projectLines(c) {
   const p = c.project
   const co = c.company || {}
   const fee = c.payments.find((x) => x.purpose === 'projectFee' && ['success', 'partially_refunded'].includes(x.status))
+  const doc = c.identity || null
   return [
+    // §5: the approval confirms the project identity, so the ID name is checked against the account and the RNE manager.
+    { section: 'identity', id: 'identityName', field: 'managerName', values: [doc?.fullNameOnId, c.owner.fullName, co.managerName], hint: Boolean(doc?.fullNameOnId) && norm(doc.fullNameOnId) === norm(c.owner.fullName) },
     { section: 'company', id: 'legalName', field: 'legalName', values: [co.legalName] },
     { section: 'company', id: 'legalForm', field: 'legalForm', values: [co.legalForm && co.legalForm.toUpperCase()] },
     { section: 'company', id: 'address', field: 'address', values: [co.address, co.governorate] },
@@ -113,6 +116,47 @@ function ChecklistLine({ line, value, onChange }) {
         <input value={value?.note || ''} onChange={(e) => onChange({ ...value, note: e.target.value })} placeholder={t('admin.room.lineNote')} aria-label={t('admin.room.lineNote')} className="input mt-2" />
       )}
     </li>
+  )
+}
+
+const DOSSIER_CRITERIA = ['clarity', 'market', 'figures', 'team']
+
+/** §9: 0-25 per criterion; the server stores the sum (0-100) as the project-file score that feeds the ranking. */
+function DossierGrid({ project, parts, onSaved }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [values, setValues] = useState(() => Object.fromEntries(DOSSIER_CRITERIA.map((k) => [k, Number(parts?.[k]) || 0])))
+  const [busy, setBusy] = useState(false)
+  const total = DOSSIER_CRITERIA.reduce((sum, k) => sum + (Number(values[k]) || 0), 0)
+  const save = async () => {
+    setBusy(true)
+    try {
+      await roomService.setDossier(project.id, Object.fromEntries(DOSSIER_CRITERIA.map((k) => [k, Number(values[k]) || 0])))
+      toast(t('admin.room.dossier.saved'), 'success')
+      onSaved?.()
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg">{t('admin.room.dossier.title')}</h2>
+        <span className="pill bg-navy-50 text-navy-800 tabular-nums">{t('admin.room.dossier.total', { total })}</span>
+      </div>
+      <p className="mt-1 text-xs text-ink-600">{t('admin.room.dossier.hint')}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {DOSSIER_CRITERIA.map((k) => (
+          <div key={k}>
+            <label htmlFor={`dossier-${k}`} className="label">{t(`admin.room.dossier.${k}`)} <span className="font-normal text-ink-500">/ 25</span></label>
+            <input id={`dossier-${k}`} type="number" inputMode="numeric" min={0} max={25} value={values[k]} onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))} className="input tabular-nums" />
+          </div>
+        ))}
+      </div>
+      <button type="button" disabled={busy} onClick={save} className="btn-primary mt-3 w-full justify-center">{t('admin.room.dossier.save')}</button>
+    </section>
   )
 }
 
@@ -191,6 +235,7 @@ export default function VerificationCase() {
       <div className="mt-6 grid gap-5 lg:grid-cols-12">
         <div className="lg:col-span-7 lg:sticky lg:top-24 lg:self-start">
           {isProject ? (
+            <>
             <section className="card space-y-3 p-5">
               <h2 className="text-lg">{t('admin.room.projectContent')}</h2>
               <p className="text-ink-700">{pick(c.project.tagline)}</p>
@@ -202,6 +247,31 @@ export default function VerificationCase() {
               ))}
               <p className="text-sm text-ink-600">{formatTND(c.project.amountNeeded)} · {pick(sectorById(c.project.sector)?.label)} · {c.project.governorate}</p>
             </section>
+            <section className="card mt-3 space-y-3 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg">{t('admin.room.identity.title')}</h2>
+                <span className={`pill ${c.identity ? 'bg-emerald-100 text-emerald-800' : 'bg-terracotta-100 text-terracotta-800'}`}>
+                  {t(c.identity ? 'admin.room.identity.received' : 'admin.room.identity.missing')}
+                </span>
+              </div>
+              {c.identity ? (
+                <>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {[['nameOnId', c.identity.fullNameOnId], ['ownerName', c.owner.fullName], ['managerName', c.company?.managerName]].map(([k, v]) => (
+                      <div key={k}>
+                        <p className="text-xs font-semibold text-ink-500">{t(`admin.room.identity.${k}`)}</p>
+                        <p className="text-sm text-navy-900" dir="auto">{v || '—'}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <DocumentViewer files={c.identity.files || []} />
+                  <p className="text-xs text-ink-500" dir="auto">{t('admin.room.identity.meta', { type: String(c.identity.type || '').toUpperCase(), number: c.identity.documentNumber || '—', date: c.identity.receivedAt ? formatDate(c.identity.receivedAt) : '—' })}</p>
+                </>
+              ) : (
+                <p className="text-sm text-terracotta-800">{t('admin.room.identity.missingText')}</p>
+              )}
+            </section>
+            </>
           ) : (
             <DocumentViewer files={c.identity?.files || []} />
           )}
@@ -241,6 +311,8 @@ export default function VerificationCase() {
               {company.rneNote && !rne && <p className="mt-1 text-sm text-ink-600">{company.rneNote}</p>}
             </section>
           )}
+
+          {isProject && <DossierGrid key={c.project.id} project={c.project} parts={c.dossierParts} onSaved={reload} />}
 
           <section className="card p-5">
             <h2 className="text-lg">{t('admin.room.checklist')}</h2>

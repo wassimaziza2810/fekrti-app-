@@ -7,10 +7,12 @@ import { charge } from './services/cardService.js'
 import { sequelize, Project, Payment, Investment } from './models/index.js'
 import { markUnfunded } from './jobs.js'
 
-// Fee: max(25 TND, amount × 0.01%) − plan discount, in millimes.
-assert.equal(projectFee(400000, 'basic').total, 36000)
-assert.equal(projectFee(100000, 'pro').total, 20000) // 10 TND < 25 TND minimum -> 25 TND - 20%
-assert.equal(projectFee(10000000, 'proplus').total, 700000) // 1000 TND - 30%
+// Fixed launch fee by objective tier (§6): 50 / 80 / 120 DT, identical for every plan.
+assert.equal(projectFee(8000).feeMillimes, 50000)
+assert.equal(projectFee(10000).feeMillimes, 50000)
+assert.equal(projectFee(30000).feeMillimes, 80000)
+assert.equal(projectFee(50000).feeMillimes, 80000)
+assert.equal(projectFee(120000).feeMillimes, 120000)
 
 // Demo cards: test numbers only, real-looking numbers refused, nothing but brand + last 4 kept.
 const good = { number: '4242 4242 4242 4242', expiry: '12/35', cvc: '123', name: 'Test' }

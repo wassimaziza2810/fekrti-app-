@@ -44,6 +44,7 @@
     "reports": "Signalements",
     "verifications": "Vérifications",
     "insights": "Statistiques",
+    "money": "Argent",
     "payments": "Paiements"
   },
   "footer": {
@@ -83,11 +84,24 @@
     "NOT_VERIFIED": "Vérifiez d'abord votre identité.",
     "PLAN_LIMIT": "Votre offre ne couvre pas encore ce nombre de projets. Passez à une offre supérieure.",
     "INVEST_LIMIT": "Ce montant dépasse le plafond d'investissement de votre offre.",
+    "INVEST_MIN": "Le minimum par investissement est de 100 DT.",
+    "INVEST_MAX_PER_PLAN": "Ce montant dépasse le maximum par investissement de votre plan.",
+    "INVEST_MAX_TOTAL": "Ce montant dépasse le total que votre plan autorise.",
+    "INVEST_MAX_PROJECTS": "Votre plan limite le nombre de projets à la fois. Passez à un plan supérieur.",
+    "INVEST_PROJECT_CAP": "Vous ne pouvez pas détenir plus de 40 % d'un même projet.",
+    "INVEST_OVER_REMAINING": "Ce montant dépasse le reste à financer.",
+    "INVEST_RESERVE": "30 % de l'objectif est réservé aux investissements de 500 DT ou moins.",
+    "NOT_OPEN": "Ce projet n'est pas encore ouvert aux investissements.",
+    "PLAN_REQUIREMENTS": "Il faut un profil vérifié et 3 investissements confirmés pour passer à ce plan.",
+    "REVIEW_SLOTS": "Votre plan limite le nombre de dossiers en revue en même temps.",
+    "IDENTITY_REQUIRED": "Ajoutez votre pièce d'identité (section Vérification) : l'identité du projet est contrôlée avant la mise en ligne.",
     "PAYMENT_REQUIRED": "Cette action demande un paiement.",
     "INVALID_SIGNATURE": "Signature invalide.",
     "CONVERSATION_CLOSED": "Cette conversation est fermée.",
     "SHARE_ALREADY_DECLARED": "Le chiffre d'affaires de ce mois est déjà déclaré.",
-    "NO_FUNDED_TICKETS": "Aucun investissement confirmé : il n'y a rien à répartir ce mois-ci."
+    "NO_FUNDED_TICKETS": "Aucun investissement confirmé : il n'y a rien à répartir ce mois-ci.",
+    "RETRACTION_CLOSED": "Le délai de rétractation de 48 h est passé.",
+    "CONTEST_CLOSED": "Le délai de contestation de 72 h est passé."
   },
   "pages": {
     "landing": {

@@ -4,47 +4,44 @@ import {
   PLANS,
   PLAN_PRICES,
   INVESTOR_PLANS,
+  FEE_TIERS,
   effectivePlan,
   investorLimits,
   projectFee,
-  FEE_RATE,
+  ownerPlan,
 } from '../src/services/pricing.js'
 
 const daysFromNow = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000)
 
-test('projectFee applies the 25 TND floor below the rate threshold', () => {
-  process.env.PROJECT_FEE_MIN_TND = '25'
-  const fee = projectFee(1000, 'basic') // 1000 TND × 0.01% = 0.10 TND → floor wins
-  assert.equal(fee.base, 25000)
-  assert.equal(fee.discount, 10)
-  assert.equal(fee.total, 22500)
+test('fixed launch fee follows the objective tiers (§6)', () => {
+  assert.equal(projectFee(6000).feeMillimes, 50000)
+  assert.equal(projectFee(10000).feeMillimes, 50000) // the 10 000 boundary stays on the first tier
+  assert.equal(projectFee(12000).feeMillimes, 80000)
+  assert.equal(projectFee(50000).feeMillimes, 80000) // the 50 000 boundary stays on the second tier
+  assert.equal(projectFee(120000).feeMillimes, 120000)
 })
 
-test('projectFee grows with the rate above the floor', () => {
-  process.env.PROJECT_FEE_MIN_TND = '25'
-  const fee = projectFee(1_000_000, 'pro') // 100 000 millimes −20 %
-  assert.equal(fee.byRate, 100000)
-  assert.equal(fee.base, 100000)
-  assert.equal(fee.discount, 20)
-  assert.equal(fee.total, 80000)
+test('the fee is the same for every plan: no discount anywhere', () => {
+  const fees = [6000, 25000, 120000].map((a) => projectFee(a).feeMillimes)
+  assert.deepEqual(fees, [50000, 80000, 120000])
+  assert.equal(FEE_TIERS.length, 3)
 })
 
-test('projectFee discounts Pro+ by 30 % and always rounds once', () => {
-  process.env.PROJECT_FEE_MIN_TND = '25'
-  const fee = projectFee(333_333, 'proplus')
-  assert.equal(fee.total, Math.round((fee.base * 70) / 100))
-  assert.equal(Number.isInteger(fee.total), true)
-  assert.equal(fee.min, 25000)
+test('owner plans: 0 / 40 / 90 DT with a degressive commission (§7)', () => {
+  assert.deepEqual(PLANS.map((p) => [p.id, p.price, p.commissionPct]), [
+    ['basic', 0, 3],
+    ['pro', 40000, 2],
+    ['proplus', 90000, 1],
+  ])
+  for (const plan of PLANS) assert.equal(PLAN_PRICES[plan.id], plan.price)
 })
 
-test('projectFee honours PROJECT_FEE_MIN_TND', () => {
-  process.env.PROJECT_FEE_MIN_TND = '40'
-  assert.equal(projectFee(10, 'basic').min, 40000)
-  delete process.env.PROJECT_FEE_MIN_TND
-})
-
-test('FEE_RATE is 0.01 %', () => {
-  assert.equal(FEE_RATE, 0.0001)
+test('investor plans: 0 / 40 / 60 DT and the §1 caps', () => {
+  assert.deepEqual(INVESTOR_PLANS.map((p) => [p.id, p.price, p.maxPerInvest, p.maxTotal, p.maxProjects]), [
+    ['basic', 0, 500, 1500, 3],
+    ['pro', 40000, 2000, 8000, 10],
+    ['proplus', 60000, 10000, 40000, null],
+  ])
 })
 
 test('effectivePlan drops an expired paid plan back to basic', () => {
@@ -54,20 +51,14 @@ test('effectivePlan drops an expired paid plan back to basic', () => {
   assert.equal(effectivePlan(null), 'basic')
 })
 
-test('investorLimits follow the effective plan', () => {
-  const pro = investorLimits({ subscriptionPlan: 'pro', planExpiresAt: daysFromNow(10) })
-  assert.equal(pro.id, 'pro')
-  assert.equal(pro.maxProjects, 10)
+test('investorLimits and ownerPlan follow the effective plan', () => {
+  const active = investorLimits({ subscriptionPlan: 'pro', planExpiresAt: daysFromNow(10) })
+  assert.equal(active.id, 'pro')
+  assert.equal(active.maxPerInvest, 2000)
+  assert.equal(active.maxTotal, 8000)
   const expired = investorLimits({ subscriptionPlan: 'proplus', planExpiresAt: daysFromNow(-2) })
   assert.equal(expired.id, 'basic')
-  assert.equal(expired.maxInvest, 10000)
-  assert.equal(investorLimits({}).id, 'basic')
-})
-
-test('catalog is consistent: ids, prices and discounts stay in sync', () => {
-  assert.deepEqual(PLANS.map((p) => p.id), ['basic', 'pro', 'proplus'])
-  for (const plan of PLANS) assert.equal(PLAN_PRICES[plan.id], plan.price)
-  assert.equal(PLANS[0].price, 0)
-  assert.deepEqual(INVESTOR_PLANS.map((p) => p.id), ['basic', 'pro', 'proplus'])
-  for (const plan of INVESTOR_PLANS) assert.ok(plan.price > 0)
+  assert.equal(expired.maxPerInvest, 500)
+  assert.equal(ownerPlan({ subscriptionPlan: 'proplus', planExpiresAt: daysFromNow(5) }).commissionPct, 1)
+  assert.equal(ownerPlan({}).commissionPct, 3)
 })

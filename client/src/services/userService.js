@@ -5,6 +5,8 @@ export const userService = {
 }
 
 export const adminService = {
+  /** §9 dashboard counters: decisions waiting, overdue, reserved funds, the month's revenue, open reports. */
+  dashboard: () => api.get('/admin/dashboard').then((r) => r.data),
   listUsers: (params) => api.get('/admin/users', { params }).then((r) => r.data.users),
   verifyUser: (id, isVerified = true) => api.patch(`/admin/users/${id}/verify`, { isVerified }).then((r) => r.data.user),
 }
