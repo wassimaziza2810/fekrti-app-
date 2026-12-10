@@ -177,7 +177,7 @@ export default function Verification() {
               <legend className="label">{t('shared.verify.kindTitle')}</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[['individual', UserRound], ['company', Building2]].map(([k, Icon]) => (
-                  <label key={k} className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border-2 px-4 ${investorKind === k ? 'border-navy-900 bg-navy-50' : 'border-ink-100 hover:border-navy-300'}`}>
+                  <label key={k} className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border-2 px-4 ${investorKind === k ? 'border-navy-900 bg-navy-50' : 'border-navy-900/15 hover:border-navy-300'}`}>
                     <input type="radio" name="kind" value={k} checked={investorKind === k} onChange={() => setKind(k)} className="h-4 w-4 accent-navy-900" />
                     <Icon className="h-5 w-5 text-navy-800" aria-hidden />
                     <span className="font-medium">{t(`shared.verify.kind.${k}`)}</span>
@@ -208,7 +208,7 @@ export default function Verification() {
             <legend className="label">{t('owner.launch.identity.type')}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {[['cin', IdCard], ['passport', BookUser]].map(([k, Icon]) => (
-                <label key={k} className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border-2 px-4 ${form.type === k ? 'border-navy-900 bg-navy-50' : 'border-ink-100 hover:border-navy-300'}`}>
+                <label key={k} className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border-2 px-4 ${form.type === k ? 'border-navy-900 bg-navy-50' : 'border-navy-900/15 hover:border-navy-300'}`}>
                   <input type="radio" name="type" value={k} checked={form.type === k} onChange={() => set('type', k)} className="h-4 w-4 accent-navy-900" />
                   <Icon className="h-5 w-5 text-navy-800" aria-hidden />
                   <span className="font-medium">{t(`owner.launch.identity.${k}`)}</span>

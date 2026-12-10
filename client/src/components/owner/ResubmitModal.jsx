@@ -121,11 +121,11 @@ export default function ResubmitModal({ project, open, onClose, onDone }) {
   return (
     <Modal open={open} onClose={onClose} title={t(changes ? 'owner.resubmit.changesTitle' : 'owner.resubmit.title')} wide>
       <p className="-mt-2 mb-5 text-sm text-ink-600">{t(changes ? 'owner.resubmit.changesIntro' : 'owner.resubmit.intro')}</p>
-      {changes && project.review?.note && <p className="mb-5 rounded-xl bg-gold-50 p-3 text-sm text-sand-900 ring-1 ring-gold-200">{t('shared.verify.decisionNote', { note: project.review.note })}</p>}
+      {changes && project.review?.note && <p className="mb-5 rounded-xl bg-gold-50/80 p-3 text-sm text-navy-900 ring-1 ring-gold-300/70">{t('shared.verify.decisionNote', { note: project.review.note })}</p>}
       {!changes && project?.rejectionReason && <p className="mb-5 rounded-xl bg-terracotta-50 p-3 text-sm text-terracotta-900">{pick(project.rejectionReason)}</p>}
       <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
         {fields.map((name) => (
-          <div key={name} className={changes ? 'rounded-2xl bg-gold-50/60 p-3 ring-2 ring-gold-300' : ''}>
+          <div key={name} className={changes ? 'rounded-2xl bg-gold-50/60 p-3 ring-1 ring-gold-400/60' : ''}>
             <label htmlFor={`rs-${name}`} className="label">{t(LABEL[name])}</label>
             {control(name)}
             {err(name)}

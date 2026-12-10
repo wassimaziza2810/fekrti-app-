@@ -27,11 +27,11 @@ function RadarArt() {
         <circle key={r} cx="100" cy="100" r={r} className="fill-none stroke-navy-700" strokeWidth="0.75" />
       ))}
       <path d="M100 2v196M2 100h196" className="stroke-navy-800" strokeWidth="0.75" />
-      <path d="M100 100L100 2A98 98 0 0 1 169 31z" className="fill-emerald-400/10" />
+                <path d="M100 100L100 2A98 98 0 0 1 169 31z" className="fill-gold-300/10" />
       {[[132, 58, 3], [70, 136, 2.5], [150, 120, 2], [84, 70, 2]].map(([x, y, r]) => (
         <g key={`${x}${y}`}>
-          <circle cx={x} cy={y} r={r * 3} className="fill-emerald-400/15" />
-          <circle cx={x} cy={y} r={r} className="fill-emerald-400" />
+          <circle cx={x} cy={y} r={r * 3} className="fill-gold-300/20" />
+          <circle cx={x} cy={y} r={r} className="fill-gold-300" />
         </g>
       ))}
     </svg>
@@ -41,14 +41,14 @@ function RadarArt() {
 function Hero({ q, onQuery, inputRef }) {
   const { t } = useTranslation()
   return (
-    <section id="search" className="on-dark relative scroll-mt-16 overflow-hidden bg-navy-950 text-white" aria-labelledby="radar-title">
+    <section id="search" className="on-dark stage-royal relative scroll-mt-16 overflow-hidden text-white" aria-labelledby="radar-title">
       <div className="pointer-events-none absolute -end-24 -top-16 hidden h-[28rem] w-[28rem] opacity-80 md:block">
         <RadarArt />
       </div>
       <div className="container-page relative py-12 md:py-20">
-        <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
-          <Radar className="h-4 w-4" aria-hidden />
-          {t('investor.hero.kicker')}
+        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-gold-300">
+          <Radar className="h-4 w-4 text-gold-300" aria-hidden />
+          <span className="gold-text">{t('investor.hero.kicker')}</span>
         </p>
         <h1 id="radar-title" className="mt-3 max-w-2xl text-4xl text-white md:text-5xl">{t('investor.hero.title')}</h1>
         <p className="mt-4 max-w-prose text-navy-200 md:text-lg">{t('investor.hero.text')}</p>
@@ -65,7 +65,7 @@ function Hero({ q, onQuery, inputRef }) {
               onChange={(e) => onQuery(e.target.value)}
               placeholder={t('investor.hero.searchPlaceholder')}
               autoComplete="off"
-              className="h-16 w-full rounded-xl border-0 bg-white pe-14 ps-14 text-lg text-ink-900 shadow-2xl shadow-black/30 placeholder:text-ink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950 [&::-webkit-search-cancel-button]:hidden"
+              className="h-16 w-full rounded-2xl border border-white/30 bg-white/95 pe-14 ps-14 text-lg text-ink-900 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.7),0_0_0_1px_rgb(247_193_60/0.35)] backdrop-blur-xl placeholder:text-ink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071435] [&::-webkit-search-cancel-button]:hidden"
             />
             {q && (
               <button type="button" onClick={() => onQuery('')} className="icon-btn absolute end-2 top-1/2 -translate-y-1/2 text-ink-600 hover:bg-ink-100" aria-label={t('investor.hero.clearSearch')}>
@@ -91,7 +91,7 @@ function TopList({ onChange, statusOf }) {
 
   return (
     <section aria-labelledby="top-title" className="space-y-6">
-      <div className="on-dark rounded-2xl bg-navy-900 px-4 pb-8 pt-6 sm:px-6 md:px-8">
+      <div className="on-dark stage-royal relative overflow-hidden rounded-[1.75rem] px-4 pb-8 pt-6 shadow-depth ring-1 ring-white/10 sm:px-6 md:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="top-title" className="text-2xl text-white md:text-3xl">{t('investor.top.title')}</h2>

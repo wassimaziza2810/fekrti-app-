@@ -92,7 +92,7 @@ export default function Notifications() {
         {groups.map(([g, list]) => (
           <div key={g}>
             <h2 className="mb-3 text-base text-ink-700">{t(`shared.notifications.groups.${g}`)}</h2>
-            <ul className="card divide-y divide-ink-100 overflow-hidden">
+            <ul className="card divide-y divide-navy-900/15 overflow-hidden">
               {list.map((n) => {
                 const [Icon, tone] = ICONS[n.type] || [Bell, 'bg-ink-100 text-ink-600']
                 const to = linkFor(n, user.role)

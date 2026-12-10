@@ -27,9 +27,9 @@ export function Khatam({ className = '' }) {
 
 const STATUS = {
   draft: ['bg-ink-100 text-ink-700', Clock3],
-  submitted: ['bg-gold-100 text-sand-900', Clock3],
-  in_review: ['bg-gold-100 text-sand-900', Clock3],
-  changes_requested: ['bg-gold-200 text-sand-900', PenLine],
+  submitted: ['bg-gradient-to-br from-gold-100 to-gold-200 text-gold-900 ring-1 ring-inset ring-gold-300/60', Clock3],
+  in_review: ['bg-gradient-to-br from-gold-100 to-gold-200 text-gold-900 ring-1 ring-inset ring-gold-300/60', Clock3],
+  changes_requested: ['bg-gradient-to-br from-gold-200 to-gold-300 text-gold-900 ring-1 ring-inset ring-gold-400/60', PenLine],
   approved: ['bg-emerald-100 text-emerald-800', CheckCircle2],
   rejected: ['bg-terracotta-100 text-terracotta-800', XCircle],
   unfunded: ['bg-ink-100 text-ink-700', XCircle],

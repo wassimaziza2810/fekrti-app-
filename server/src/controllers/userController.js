@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt'
+simport bcrypt from 'bcrypt'
 import User from '../models/User.js'
 import { ApiError } from '../middlewares/index.js'
 

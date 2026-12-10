@@ -49,10 +49,10 @@ export default function FameCarousel({ investors }) {
   return (
     <div>
       <div className="mb-3 flex justify-end gap-2">
-        <button type="button" onClick={() => go(-1)} disabled={edges.start} aria-label={t('owner.home.fame.prev')} className="icon-btn border border-sand-200 bg-white text-navy-900 hover:bg-sand-100 disabled:opacity-40">
+        <button type="button" onClick={() => go(-1)} disabled={edges.start} aria-label={t('owner.home.fame.prev')} className="icon-btn border border-navy-900/15 bg-white text-navy-900 hover:bg-sand-100 disabled:opacity-40">
           <ChevronLeft className="h-5 w-5 flip-x" aria-hidden />
         </button>
-        <button type="button" onClick={() => go(1)} disabled={edges.end} aria-label={t('owner.home.fame.next')} className="icon-btn border border-sand-200 bg-white text-navy-900 hover:bg-sand-100 disabled:opacity-40">
+        <button type="button" onClick={() => go(1)} disabled={edges.end} aria-label={t('owner.home.fame.next')} className="icon-btn border border-navy-900/15 bg-white text-navy-900 hover:bg-sand-100 disabled:opacity-40">
           <ChevronRight className="h-5 w-5 flip-x" aria-hidden />
         </button>
       </div>
@@ -66,8 +66,8 @@ export default function FameCarousel({ investors }) {
       >
         {investors.map((inv, i) => (
           <li key={inv.id} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
-            <article data-tilt className="relative flex h-full flex-col rounded-2xl border border-sand-200 bg-white p-5">
-              <span className="absolute end-4 top-4 text-sm font-semibold tabular-nums text-sand-600" aria-hidden="true">{i + 1}</span>
+            <article data-tilt className="relative flex h-full flex-col panel p-5">
+              <span className="absolute end-4 top-4 text-sm font-semibold tabular-nums text-gold-600" aria-hidden="true">{i + 1}</span>
               <div className="flex items-center gap-3">
                 <Avatar name={inv.name} size="md" />
                 <div className="min-w-0 pe-6">
@@ -86,7 +86,7 @@ export default function FameCarousel({ investors }) {
               </p>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {inv.sectors.map((s) => (
-                  <li key={s} className="rounded-full bg-sand-100 px-2.5 py-1 text-xs font-medium text-sand-900">{sectorLabel(s)}</li>
+                  <li key={s} className="rounded-full bg-sand-100 px-2.5 py-1 text-xs font-medium text-gold-900">{sectorLabel(s)}</li>
                 ))}
               </ul>
             </article>

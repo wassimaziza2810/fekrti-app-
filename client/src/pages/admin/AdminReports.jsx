@@ -59,7 +59,7 @@ export default function AdminReports() {
         ) : (
           <ul className="space-y-3">
             {list.map((r) => (
-              <li key={r.id} className="card p-5">
+              <li key={r.id} className="panel p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <Link to={`/admin/projects/${r.projectId}`} className="group flex min-w-0 items-center gap-3">
                     {r.project && <ProjectLogo project={r.project} size="sm" />}
@@ -75,7 +75,7 @@ export default function AdminReports() {
                 </div>
                 <p className="mt-4 font-medium text-ink-900">{t(`admin.reports.reasons.${r.reason}`, { defaultValue: pick(r.reason) })}</p>
                 {pick(r.details) && <p className="mt-1 max-w-prose text-ink-700">{pick(r.details)}</p>}
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-ink-100 pt-4">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-navy-900/15 pt-4">
                   {r.status === 'open' ? (
                     ACTIONS.map(({ status, icon: Icon, cls }) => (
                       <button key={status} type="button" disabled={busy === r.id} onClick={() => act(r, status)} className={cls}>

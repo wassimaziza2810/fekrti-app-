@@ -84,7 +84,7 @@ export default function FiltersBar({ sector, place, onSector, onPlace, onClear, 
             <SectorChips sector={sector} onSector={onSector} />
           </div>
           <PlaceSelect place={place} onPlace={onPlace} id="place-sheet" />
-          <div className="flex gap-2 border-t border-ink-100 pt-4">
+          <div className="flex gap-2 border-t border-navy-900/15 pt-4">
             {activeCount > 0 && <button type="button" onClick={onClear} className="btn-ghost">{t('investor.filters.clear')}</button>}
             <button type="button" onClick={() => setSheet(false)} className="btn-primary flex-1">
               {loading ? t('investor.filters.loading') : t('investor.filters.show', { count })}

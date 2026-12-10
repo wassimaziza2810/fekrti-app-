@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { AuthProvider } from './context/AuthContext'
 import { GuestRoute, ProtectedRoute } from './components/RouteGuards'
+import BootScreen from './components/BootScreen'
 import PublicLayout from './layouts/PublicLayout'
 import AppLayout from './layouts/AppLayout'
 import StatusPage from './pages/public/StatusPage'
@@ -65,7 +66,9 @@ export default function App() {
     }
   }, [])
   return (
-    <BrowserRouter>
+    <>
+      <BootScreen />
+      <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <Suspense fallback={<Loading />}>
@@ -131,6 +134,7 @@ export default function App() {
           </Suspense>
         </AuthProvider>
       </ToastProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </>
   )
 }

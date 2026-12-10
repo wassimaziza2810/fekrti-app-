@@ -49,10 +49,10 @@ const RULES = [
 
 function Card({ id, title, text, icon: Icon, className = '', children, action }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-36 rounded-3xl border border-sand-200 bg-white p-5 sm:p-6 lg:scroll-mt-24 ${className}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-36 panel-lg p-5 sm:p-6 lg:scroll-mt-24 ${className}`}>
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand-100 text-terracotta-600"><Icon className="h-5 w-5" aria-hidden /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sand-100 text-gold-600"><Icon className="h-5 w-5" aria-hidden /></span>
           <div>
             <h2 id={`${id}-title`} className="text-xl">{title}</h2>
             {text && <p className="mt-0.5 text-sm text-ink-600">{text}</p>}
@@ -86,7 +86,7 @@ function Charte() {
       <ol className="space-y-3">
         {RULES.map(([key, Icon]) => (
           <li key={key} className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracotta-50 text-terracotta-600"><Icon className="h-4 w-4" aria-hidden /></span>
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracotta-50 text-gold-600"><Icon className="h-4 w-4" aria-hidden /></span>
             <div>
               <p className="font-semibold text-navy-900">{t(`owner.charte.rules.${key}.title`)}</p>
               <p className="text-sm text-ink-600">{t(`owner.charte.rules.${key}.text`)}</p>
@@ -94,7 +94,7 @@ function Charte() {
           </li>
         ))}
       </ol>
-      <div className="mt-5 border-t border-sand-200 pt-4">
+      <div className="mt-5 border-t border-navy-900/15 pt-4">
         {user.acceptedRulesAt ? (
           <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 font-semibold text-emerald-700" role="status">
             <CheckCircle2 className="h-5 w-5" aria-hidden />
@@ -122,7 +122,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
           {cols.map((col) => {
             const items = (projects || []).filter((p) => statusGroup(p.status) === col)
             return (
-              <div key={col} className="rounded-2xl bg-sand-50 p-3">
+              <div key={col} className="tile p-3">
                 <h3 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
                   <StatusPill status={col} />
                   <span className="tabular-nums text-ink-500">{loading ? '' : items.length}</span>
@@ -132,7 +132,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
                 ) : items.length ? (
                   <ul className="space-y-2">
                     {items.map((p) => (
-                      <motion.li layout layoutId={`board-${p.id}`} key={p.id} transition={{ duration: 0.28 }} className="rounded-xl bg-white p-3 ring-1 ring-sand-200">
+                      <motion.li layout layoutId={`board-${p.id}`} key={p.id} transition={{ duration: 0.28 }} className="panel rounded-xl p-3">
                         <Link to={`/owner/projects/${p.id}`} className="flex items-center gap-3 rounded-lg">
                           <ProjectLogo project={p} size="sm" />
                           <div className="min-w-0">
@@ -143,7 +143,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
                         </Link>
                         {p.status !== statusGroup(p.status) && <StatusPill status={p.status} className="mt-2" />}
                         {p.status === 'draft' && (
-                          <div className="mt-3 rounded-lg bg-sand-50 p-2.5 text-sm ring-1 ring-sand-200">
+                          <div className="mt-3 rounded-lg bg-sand-50 p-2.5 text-sm ring-1 ring-navy-900/15">
                             <p className="text-ink-700">{t('owner.board.draftNote')}</p>
                             <button type="button" onClick={() => projectService.submit(p.id).then(onReload, () => {})} className="btn-owner mt-2 min-h-[40px] w-full px-3">
                               <Rocket className="h-4 w-4" aria-hidden />
@@ -153,7 +153,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
                         )}
                         {p.status === 'approved' && !p.identityConfirmedAt && (
                           <div className="mt-3 rounded-lg bg-gold-50 p-2.5 text-sm ring-1 ring-gold-200">
-                            <p className="text-sand-900">{t('owner.board.identityPending')}</p>
+                            <p className="text-gold-900">{t('owner.board.identityPending')}</p>
                           </div>
                         )}
                         {p.status === 'approved' && p.identityConfirmedAt && !p.feePaidAt && (
@@ -167,9 +167,9 @@ function Board({ projects, loading, onResubmit, onReload }) {
                         )}
                         {p.status === 'changes_requested' && (
                           <div className="mt-3 rounded-lg bg-gold-50 p-2.5 text-sm ring-1 ring-gold-200">
-                            <p className="font-medium text-sand-900">{t('owner.board.changes')}</p>
-                            {p.review?.note && <p className="mt-0.5 text-sand-900">{p.review.note}</p>}
-                            <p className="mt-0.5 text-xs text-sand-900">{(p.review?.requestedChanges || []).map((f) => t(`shared.verify.fields.${f}`)).join(', ')}</p>
+                            <p className="font-medium text-gold-900">{t('owner.board.changes')}</p>
+                            {p.review?.note && <p className="mt-0.5 text-gold-900">{p.review.note}</p>}
+                            <p className="mt-0.5 text-xs text-gold-900">{(p.review?.requestedChanges || []).map((f) => t(`shared.verify.fields.${f}`)).join(', ')}</p>
                             <button type="button" onClick={() => onResubmit(p)} className="btn mt-2 min-h-[40px] w-full bg-white px-3 text-navy-900 ring-1 ring-gold-300 hover:bg-gold-100">
                               <PenLine className="h-4 w-4" aria-hidden />
                               {t('owner.board.fix')}
@@ -197,7 +197,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
           })}
           {user.acceptedRulesAt ? (
             <Link to="/owner/launch?step=1" className="group flex min-h-[160px] flex-col items-start justify-end gap-2 rounded-2xl border-2 border-dashed border-terracotta-300 bg-terracotta-50 p-5 transition-colors hover:border-terracotta-500 hover:bg-terracotta-100">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-terracotta-600 text-white transition-transform duration-200 group-hover:-translate-y-0.5"><Rocket className="h-6 w-6" aria-hidden /></span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(165deg,#ffe79a,#f7c13c_45%,#c48912)] text-gold-900 shadow-gold-glow transition-transform duration-200 group-hover:-translate-y-0.5"><Rocket className="h-6 w-6" aria-hidden /></span>
               <span className="text-lg font-semibold text-navy-900">{t('owner.board.launchTile')}</span>
               <span className="text-sm text-ink-600">{t('owner.board.launchTileText')}</span>
             </Link>
@@ -228,7 +228,7 @@ function Trophies({ projects, loading }) {
             const investors = new Set(p.investments.map((i) => i.investorId)).size
             const timeline = [...p.investments].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 4)
             return (
-              <li key={p.id} className="relative overflow-hidden rounded-2xl bg-navy-900 p-4 text-white on-dark">
+              <li key={p.id} className="relative overflow-hidden rounded-2xl panel-dark p-4">
                 <span className="absolute -end-3 -top-3 h-16 w-16 rounded-full bg-gold-400/20" aria-hidden="true" />
                 <div className="flex items-center gap-3">
                   <ProjectLogo project={p} size="sm" />
@@ -354,7 +354,7 @@ function Interests({ interests, onAccepted }) {
       ) : data?.length ? (
         <ul className="space-y-3">
           {data.map((i) => (
-            <motion.li layout key={i.id} className={`rounded-2xl p-4 ring-1 ${i.status === 'pending' ? 'bg-white ring-terracotta-200' : 'bg-sand-50 ring-sand-200'}`}>
+            <motion.li layout key={i.id} className={`rounded-2xl p-4 ring-1 ${i.status === 'pending' ? 'bg-gold-50 ring-gold-300' : 'bg-sand-50 ring-navy-900/15'}`}>
               <div className="flex items-start gap-3">
                 <Avatar name={i.investor?.name || ''} size="md" />
                 <div className="min-w-0 flex-1">
@@ -431,7 +431,7 @@ function MyPlan() {
             ))}
           </ul>
         </div>
-        <div className="rounded-2xl bg-sand-50 p-4">
+        <div className="tile p-4">
           <p className="text-sm text-ink-600">{t('owner.myPlan.fee')}</p>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3">
             <span className="text-3xl font-bold tabular-nums text-navy-900">{PLAN_PRICES_TND[planId] ? t('ui.plans.perMonth', { amount: formatTND(PLAN_PRICES_TND[planId]) }) : t('ui.plans.free')}</span>
@@ -486,11 +486,11 @@ export default function Atelier() {
         <p className="mt-1.5 text-ink-600">{t('owner.atelier.intro')}</p>
       </header>
 
-      <nav aria-label={t('owner.atelier.menu')} className="sticky top-16 z-30 border-y border-sand-200 bg-sand-50/95 backdrop-blur lg:hidden">
+      <nav aria-label={t('owner.atelier.menu')} className="sticky top-16 z-30 border-y border-navy-900/15 bg-sand-50/95 backdrop-blur lg:hidden">
         <ul className="container-page flex gap-2 overflow-x-auto py-2 [scrollbar-width:none]">
           {SECTIONS.map(([id, Icon]) => (
             <li key={id} className="shrink-0">
-              <a href={`#${id}`} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors ${hash === `#${id}` ? 'bg-terracotta-600 text-white ring-terracotta-600' : 'bg-white text-navy-900 ring-sand-200 hover:bg-sand-100'}`}>
+              <a href={`#${id}`} className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors ${hash === `#${id}` ? 'bg-[linear-gradient(135deg,#1b47e8,#0f2570)] text-white ring-gold-300/60' : 'bg-white text-navy-900 ring-navy-900/15 hover:bg-sand-100'}`}>
                 <Icon className="h-4 w-4" aria-hidden />
                 {t(`owner.atelier.sections.${id}`)}
               </a>

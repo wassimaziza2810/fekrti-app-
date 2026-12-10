@@ -6,6 +6,11 @@ import { useToast } from './ToastContext'
 
 const AuthContext = createContext(null)
 
+// ponytail: the boot splash listens to this event, so the loading page plays on login and logout
+// of an owner or an investor, not only on a hard load.
+const playBoot = () => window.dispatchEvent(new Event('fekrti:boot'))
+const BOOT_ROLES = ['owner', 'investor']
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(authService.cachedUser)
   const navigate = useNavigate()
@@ -15,6 +20,7 @@ export function AuthProvider({ children }) {
   const signIn = useCallback(
     (u) => {
       setUser(u)
+      if (BOOT_ROLES.includes(u?.role)) playBoot()
       if (u?.preferredLanguage && u.preferredLanguage !== i18n.language) i18n.changeLanguage(u.preferredLanguage)
     },
     [i18n],
@@ -27,12 +33,13 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(
     (message = t('auth.loggedOut')) => {
+      if (BOOT_ROLES.includes(user?.role)) playBoot()
       authService.logout()
       setUser(null)
       toast(message, 'info')
       navigate('/')
     },
-    [navigate, t, toast],
+    [navigate, t, toast, user],
   )
 
   // Refresh the profile once on load so a stale cache never outlives the server.

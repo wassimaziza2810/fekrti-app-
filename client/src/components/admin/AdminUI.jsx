@@ -7,9 +7,9 @@ import { ArrowLeft, CircleCheck, CircleX, Clock, EyeOff, Ban, Flag, PenLine } fr
 
 export const PROJECT_STATUS = {
   draft: { icon: Clock, pill: 'bg-ink-100 text-ink-700', fill: 'fill-ink-300', dot: 'bg-ink-300' },
-  submitted: { icon: Clock, pill: 'bg-gold-100 text-sand-900', fill: 'fill-gold-400', dot: 'bg-gold-400' },
-  in_review: { icon: Clock, pill: 'bg-gold-100 text-sand-900', fill: 'fill-gold-400', dot: 'bg-gold-400' },
-  changes_requested: { icon: PenLine, pill: 'bg-gold-200 text-sand-900', fill: 'fill-gold-500', dot: 'bg-gold-500' },
+  submitted: { icon: Clock, pill: 'bg-gradient-to-br from-gold-100 to-gold-200 text-gold-900 ring-1 ring-inset ring-gold-300/60', fill: 'fill-gold-400', dot: 'bg-gold-400' },
+  in_review: { icon: Clock, pill: 'bg-gradient-to-br from-gold-100 to-gold-200 text-gold-900 ring-1 ring-inset ring-gold-300/60', fill: 'fill-gold-400', dot: 'bg-gold-400' },
+  changes_requested: { icon: PenLine, pill: 'bg-gradient-to-br from-gold-200 to-gold-300 text-gold-900 ring-1 ring-inset ring-gold-400/60', fill: 'fill-gold-500', dot: 'bg-gold-500' },
   approved: { icon: CircleCheck, pill: 'bg-emerald-50 text-emerald-800', fill: 'fill-emerald-600', dot: 'bg-emerald-600' },
   unfunded: { icon: CircleX, pill: 'bg-ink-100 text-ink-700', fill: 'fill-ink-400', dot: 'bg-ink-400' },
   withdrawn: { icon: CircleX, pill: 'bg-ink-100 text-ink-700', fill: 'fill-ink-400', dot: 'bg-ink-400' },
@@ -33,7 +33,7 @@ const REPORT_STATUS = {
   open: { icon: Flag, pill: 'bg-terracotta-50 text-terracotta-800' },
   dismissed: { icon: CircleX, pill: 'bg-ink-100 text-ink-700' },
   resolved: { icon: Ban, pill: 'bg-navy-50 text-navy-800' },
-  hidden: { icon: EyeOff, pill: 'bg-sand-100 text-sand-900' },
+  hidden: { icon: EyeOff, pill: 'bg-gold-100 text-gold-900' },
 }
 export function ReportPill({ status }) {
   const { t } = useTranslation()
@@ -47,7 +47,7 @@ export function ReportPill({ status }) {
   )
 }
 
-const ROLE_TONE = { owner: 'bg-terracotta-50 text-terracotta-800', investor: 'bg-navy-50 text-navy-800', admin: 'bg-ink-100 text-ink-800' }
+const ROLE_TONE = { owner: 'bg-gold-100 text-gold-900', investor: 'bg-azure-50 text-azure-800', admin: 'bg-ink-100 text-ink-800' }
 export function RolePill({ role }) {
   const { t } = useTranslation()
   return <span className={`pill ${ROLE_TONE[role] || ROLE_TONE.admin}`}>{t(`admin.roles.${role}`)}</span>

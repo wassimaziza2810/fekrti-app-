@@ -288,7 +288,7 @@ function Conversation({ id, user, onRead }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center gap-3 border-b border-ink-100 p-4">
+      <header className="flex items-center gap-3 border-b border-navy-900/15 p-4">
         <Avatar name={owner} size="sm" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-navy-900">{owner}</p>
@@ -310,7 +310,7 @@ function Conversation({ id, user, onRead }) {
         })}
         <li ref={endRef} aria-hidden="true" />
       </ol>
-      <form onSubmit={send} className="flex items-end gap-2 border-t border-ink-100 p-3">
+      <form onSubmit={send} className="flex items-end gap-2 border-t border-navy-900/15 p-3">
         <label htmlFor="room-text" className="sr-only">{t('investor.room.write')}</label>
         <textarea
           id="room-text"
@@ -370,7 +370,7 @@ function MessageRoom() {
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-navy-100 bg-white md:grid md:h-[32rem] md:grid-cols-[19rem_1fr]">
-          <ul className="divide-y divide-ink-100 overflow-y-auto md:border-e md:border-ink-100" aria-label={t('investor.room.list')}>
+          <ul className="divide-y divide-navy-900/15 overflow-y-auto md:border-e md:border-navy-900/15" aria-label={t('investor.room.list')}>
             {data.map((c) => {
               const owner = c.ownerName || c.project?.ownerName
               const active = current === c.id

@@ -49,19 +49,19 @@ export default function AdminUsers() {
           <>
             <p className="mb-2 text-sm text-ink-600">{t('admin.users.count', { count: users.length })}</p>
             {/* Desktop table */}
-            <div className={`card hidden overflow-x-auto lg:block ${loading ? 'opacity-60' : ''}`}>
+            <div className={`panel hidden overflow-x-auto lg:block ${loading ? 'opacity-60' : ''}`}>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-ink-100 text-start text-ink-600">
+                  <tr className="border-b border-navy-900/15 text-start text-ink-600">
                     {['name', 'role', 'governorate', 'plan', 'verified', 'joined'].map((c) => (
                       <th key={c} scope="col" className="px-4 py-3 text-start font-medium">{t(`admin.users.cols.${c}`)}</th>
                     ))}
                     <th scope="col"><span className="sr-only">{t('admin.users.cols.actions')}</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-ink-100">
+                <tbody className="divide-y divide-navy-900/15">
                   {users.map((u) => (
-                    <tr key={u.id} onClick={() => navigate(`/admin/users/${u.id}`)} className="cursor-pointer hover:bg-ink-50">
+                    <tr key={u.id} onClick={() => navigate(`/admin/users/${u.id}`)} className="cursor-pointer hover:bg-white/60">
                       <td className="px-4 py-3">
                         <span className="flex items-center gap-3">
                           <Avatar name={u.fullName} src={u.avatarUrl} size="sm" />
@@ -85,7 +85,7 @@ export default function AdminUsers() {
             {/* Mobile cards */}
             <ul className={`space-y-2 lg:hidden ${loading ? 'opacity-60' : ''}`}>
               {users.map((u) => (
-                <li key={u.id} className="card p-4">
+                <li key={u.id} className="panel p-4">
                   <Link to={`/admin/users/${u.id}`} className="flex items-center gap-3">
                     <Avatar name={u.fullName} src={u.avatarUrl} size="md" />
                     <span className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export default function AdminUsers() {
                     <span className="tabular-nums">{t('admin.users.joinedOn', { date: formatDate(u.createdAt) })}</span>
                   </div>
                   {u.role !== 'admin' && (
-                    <div className="mt-3 border-t border-ink-100 pt-3">
+                    <div className="mt-3 border-t border-navy-900/15 pt-3">
                       <VerifyToggle user={u} onChange={replace} />
                     </div>
                   )}

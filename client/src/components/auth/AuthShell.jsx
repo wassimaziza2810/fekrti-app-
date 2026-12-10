@@ -6,9 +6,9 @@ import { LogoMark } from '../Logo'
 /** Calm two-pane frame for auth screens. `world` tints the side panel: owner (sand), investor (navy) or neutral. */
 export function AuthShell({ title, lead, children, world = 'neutral', aside }) {
   const panel = {
-    owner: 'bg-sand-100 text-ink-900',
-    investor: 'bg-navy-950 text-navy-100 on-dark',
-    neutral: 'bg-navy-50 text-ink-900',
+    owner: 'bg-[linear-gradient(155deg,#fffbeb,#fff3c4_58%,#ffe79a)] text-gold-900',
+    investor: 'stage-royal text-navy-100 on-dark',
+    neutral: 'glass-3d text-ink-900',
   }[world]
   return (
     <section className="container-page grid gap-8 py-10 md:py-16 lg:grid-cols-[1fr_minmax(0,28rem)] lg:gap-16">

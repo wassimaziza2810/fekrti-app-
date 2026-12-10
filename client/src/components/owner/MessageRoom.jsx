@@ -61,7 +61,7 @@ export default function MessageRoom({ unlocked }) {
                         {c.last ? `${c.last.from === 'owner' ? t('owner.room.you') : ''}${pick(c.last.text)}` : t('owner.room.noMessages')}
                       </p>
                     </div>
-                    {c.unread > 0 && <span className="shrink-0 rounded-full bg-terracotta-600 px-2 py-0.5 text-xs font-semibold text-white">{t('owner.room.unread', { count: c.unread })}</span>}
+                    {c.unread > 0 && <span className="shrink-0 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-2 py-0.5 text-xs font-semibold text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]">{t('owner.room.unread', { count: c.unread })}</span>}
                   </Link>
                 </li>
               ))}

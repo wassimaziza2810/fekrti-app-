@@ -31,7 +31,7 @@ function ReportModal({ open, onClose, project }) {
           <legend className="label">{t('investor.report.reasonLabel')}</legend>
           <div className="space-y-2">
             {REASONS.map((r) => (
-              <label key={r} className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-ink-200 p-3 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
+              <label key={r} className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-navy-900/15 p-3 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
                 <input type="radio" value={r} {...register('reason', { required: true })} className="mt-1 h-4 w-4 accent-navy-700" />
                 <span>
                   <span className="block text-sm font-semibold text-navy-900">{t(`investor.report.reasons.${r}.label`)}</span>
@@ -73,7 +73,7 @@ function Documents({ project, status }) {
   const docs = project.documents || []
   const unlocked = status === 'accepted'
   const list = (
-    <ul className="divide-y divide-ink-100">
+    <ul className="divide-y divide-navy-900/15">
       {docs.map((d) => (
         <li key={d.name} className="flex items-center gap-3 py-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-navy-50 text-navy-700"><FileText className="h-5 w-5" aria-hidden /></span>
@@ -144,7 +144,7 @@ function Ratings({ actions, name }) {
           )
         })}
       </dl>
-      <div className="mt-5 border-t border-ink-100 pt-4">
+      <div className="mt-5 border-t border-navy-900/15 pt-4">
         <p className="text-sm font-semibold text-navy-900">{actions.myRating ? t('investor.ratings.change') : t('investor.ratings.rateIt')}</p>
         <div className="mt-1 flex items-center gap-3">
           <StarRating value={actions.myRating} onRate={actions.rate} label={t('investor.card.rateLabel', { name })} />

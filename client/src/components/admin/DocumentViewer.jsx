@@ -40,7 +40,7 @@ export default function DocumentViewer({ files = [] }) {
 
   if (!files.length)
     return (
-      <div className="flex min-h-[18rem] flex-col items-center justify-center gap-2 rounded-2xl bg-navy-950 p-6 text-center text-navy-200 on-dark">
+      <div className="flex min-h-[18rem] flex-col items-center justify-center gap-2 rounded-2xl panel-dark p-6 text-center">
         <FileWarning className="h-8 w-8" aria-hidden />
         <p>{t('admin.room.viewer.none')}</p>
       </div>
@@ -49,7 +49,7 @@ export default function DocumentViewer({ files = [] }) {
   const mark = `Fekrti · admin · ${formatDate(new Date().toISOString())}`
   const tool = 'icon-btn bg-white/10 text-white hover:bg-white/20'
   return (
-    <div className="rounded-2xl bg-navy-950 p-3 text-white on-dark">
+    <div className="rounded-2xl panel-dark p-3 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="tablist" aria-label={t('admin.room.viewer.sides')} className="flex flex-wrap gap-1">
           {files.map((f) => (

@@ -59,7 +59,7 @@ export default function VerificationRoom() {
               role="tab"
               aria-selected={tab === k}
               onClick={() => setParams({ tab: k })}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${tab === k ? 'bg-navy-900 text-white' : 'bg-white text-navy-900 ring-1 ring-ink-100 hover:bg-navy-50'}`}
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${tab === k ? 'bg-navy-900 text-white' : 'bg-white/70 text-navy-900 ring-1 ring-navy-900/15 backdrop-blur hover:bg-navy-50'}`}
             >
               {t(`admin.room.tabs.${k}`)}
               <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${tab === k ? 'bg-white/20' : 'bg-ink-100'}`}>{counts.data?.[k] ?? '…'}</span>
@@ -83,7 +83,7 @@ export default function VerificationRoom() {
             {list.data.map((item) => (
               <li key={`${item.kind}-${item.id}`}>
                 {item.kind === 'rating' ? (
-                  <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+                  <div className="panel p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-semibold text-navy-900">{t('admin.room.ratings.line', { name: item.name, project: item.project })}</p>
                       <AgeChip since={item.waitingSince} />
@@ -100,7 +100,7 @@ export default function VerificationRoom() {
                     </div>
                   </div>
                 ) : item.kind === 'conflict' ? (
-                  <div className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+                  <div className="panel p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-semibold text-navy-900">{t('admin.room.conflicts.title')} <span dir="ltr" className="tabular-nums tracking-wider">{item.rne}</span></p>
                       <AgeChip since={item.waitingSince} />
@@ -126,7 +126,7 @@ export default function VerificationRoom() {
                     </div>
                   </div>
                 ) : (
-                  <Link to={`/admin/verifications/${item.kind === 'project' ? 'project' : 'user'}/${item.id}`} className="flex items-center gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-100 hover:ring-navy-200">
+                  <Link to={`/admin/verifications/${item.kind === 'project' ? 'project' : 'user'}/${item.id}`} className="flex items-center gap-3 panel p-4 hover:ring-navy-200">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
                       {item.kind === 'project' ? <Building2 className="h-5 w-5" aria-hidden /> : item.kind === 'investor' ? <Star className="h-5 w-5" aria-hidden /> : <UserRound className="h-5 w-5" aria-hidden />}
                     </span>

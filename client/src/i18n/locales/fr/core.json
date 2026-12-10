@@ -1,4 +1,7 @@
 {
+  "boot": {
+    "loading": "Chargement"
+  },
   "common": {
     "login": "Se connecter",
     "signup": "Créer un compte",

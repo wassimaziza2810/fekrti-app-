@@ -69,7 +69,7 @@ export default function AdminSettings() {
         <p className="mt-1 max-w-prose text-ink-600">{t('admin.settings.intro')}</p>
       </div>
 
-      <section aria-labelledby="investor-plans" className="card p-5">
+      <section aria-labelledby="investor-plans" className="panel-lg p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="investor-plans" className="text-lg">{t('admin.settings.blocks.investorPlans')}</h2>
           <button type="button" onClick={() => start('investorPlans', effective.investorPlans)} className="btn-ghost">{t('admin.settings.edit')}</button>
@@ -79,14 +79,14 @@ export default function AdminSettings() {
             <thead><tr className="text-xs text-ink-600"><th className="p-2 text-start font-medium">{t('admin.settings.columns.plan')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.price')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.maxPerInvest')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.maxTotal')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.maxProjects')}</th></tr></thead>
             <tbody className="tabular-nums">
               {effective.investorPlans.map((p) => (
-                <tr key={p.id} className="border-t border-ink-100"><th scope="row" className="p-2 text-start font-medium">{t(`admin.settings.plans.${p.id}`)}</th><td className="p-2 text-end">{p.price / 1000}</td><td className="p-2 text-end">{p.maxPerInvest}</td><td className="p-2 text-end">{p.maxTotal}</td><td className="p-2 text-end">{p.maxProjects ?? '∞'}</td></tr>
+                <tr key={p.id} className="border-t border-navy-900/15"><th scope="row" className="p-2 text-start font-medium">{t(`admin.settings.plans.${p.id}`)}</th><td className="p-2 text-end">{p.price / 1000}</td><td className="p-2 text-end">{p.maxPerInvest}</td><td className="p-2 text-end">{p.maxTotal}</td><td className="p-2 text-end">{p.maxProjects ?? '∞'}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
 
-      <section aria-labelledby="owner-plans" className="card p-5">
+      <section aria-labelledby="owner-plans" className="panel-lg p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="owner-plans" className="text-lg">{t('admin.settings.blocks.ownerPlans')}</h2>
           <button type="button" onClick={() => start('ownerPlans', effective.ownerPlans)} className="btn-ghost">{t('admin.settings.edit')}</button>
@@ -96,7 +96,7 @@ export default function AdminSettings() {
             <thead><tr className="text-xs text-ink-600"><th className="p-2 text-start font-medium">{t('admin.settings.columns.plan')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.price')}</th><th className="p-2 text-end font-medium">{t('admin.settings.columns.commission')}</th></tr></thead>
             <tbody className="tabular-nums">
               {effective.ownerPlans.map((p) => (
-                <tr key={p.id} className="border-t border-ink-100"><th scope="row" className="p-2 text-start font-medium">{t(`admin.settings.plans.${p.id}`)}</th><td className="p-2 text-end">{p.price / 1000}</td><td className="p-2 text-end">{p.commissionPct} %</td></tr>
+                <tr key={p.id} className="border-t border-navy-900/15"><th scope="row" className="p-2 text-start font-medium">{t(`admin.settings.plans.${p.id}`)}</th><td className="p-2 text-end">{p.price / 1000}</td><td className="p-2 text-end">{p.commissionPct} %</td></tr>
               ))}
             </tbody>
           </table>
@@ -104,50 +104,50 @@ export default function AdminSettings() {
         <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-600"><Lock className="h-3.5 w-3.5" aria-hidden />{t('admin.settings.ownerNote')}</p>
       </section>
 
-      <section aria-labelledby="fee-tiers" className="card p-5">
+      <section aria-labelledby="fee-tiers" className="panel-lg p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="fee-tiers" className="text-lg">{t('admin.settings.blocks.feeTiers')}</h2>
           <button type="button" onClick={() => start('feeTiers', effective.feeTiers)} className="btn-ghost">{t('admin.settings.edit')}</button>
         </div>
         <ul className="mt-3 space-y-1 text-sm tabular-nums">
           {effective.feeTiers.map((tier, i) => (
-            <li key={i} className="border-t border-ink-100 py-2">{t('admin.settings.tier', { upTo: tier.upToTnd ?? '∞', fee: tier.feeTnd })}</li>
+            <li key={i} className="border-t border-navy-900/15 py-2">{t('admin.settings.tier', { upTo: tier.upToTnd ?? '∞', fee: tier.feeTnd })}</li>
           ))}
         </ul>
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="cercle" className="card p-5">
+        <section aria-labelledby="cercle" className="panel-lg p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="cercle" className="text-lg">{t('admin.settings.blocks.cercle')}</h2>
             <button type="button" onClick={() => start('cercle', effective.cercle)} className="btn-ghost">{t('admin.settings.edit')}</button>
           </div>
           <dl className="mt-3 space-y-1 text-sm tabular-nums">
             {Object.entries(effective.cercle).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-t border-ink-100 py-2"><dt className="text-ink-600">{t(`admin.settings.cercle.${k}`)}</dt><dd>{v}</dd></div>
+              <div key={k} className="flex justify-between gap-4 border-t border-navy-900/15 py-2"><dt className="text-ink-600">{t(`admin.settings.cercle.${k}`)}</dt><dd>{v}</dd></div>
             ))}
           </dl>
         </section>
 
-        <section aria-labelledby="rules" className="card p-5">
+        <section aria-labelledby="rules" className="panel-lg p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 id="rules" className="text-lg">{t('admin.settings.blocks.rules')}</h2>
             <button type="button" onClick={() => start('rules', effective.rules)} className="btn-ghost">{t('admin.settings.edit')}</button>
           </div>
           <dl className="mt-3 grid gap-x-6 text-sm tabular-nums sm:grid-cols-2">
             {Object.entries(effective.rules).map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-t border-ink-100 py-2"><dt className="text-ink-600">{t(`admin.settings.rules.${k}`)}</dt><dd>{v}</dd></div>
+              <div key={k} className="flex justify-between gap-4 border-t border-navy-900/15 py-2"><dt className="text-ink-600">{t(`admin.settings.rules.${k}`)}</dt><dd>{v}</dd></div>
             ))}
           </dl>
         </section>
       </div>
 
-      <section aria-labelledby="history" className="card p-5">
+      <section aria-labelledby="history" className="panel-lg p-5">
         <h2 id="history" className="flex items-center gap-2 text-lg"><History className="h-5 w-5" aria-hidden />{t('admin.settings.history')}</h2>
         {!d.history.length ? (
           <p className="mt-2 text-sm text-ink-600">{t('admin.settings.noHistory')}</p>
         ) : (
-          <ol className="mt-3 space-y-3 border-s-2 border-ink-100 ps-4 text-sm">
+          <ol className="mt-3 space-y-3 border-s-2 border-gold-400/50 ps-4 text-sm">
             {d.history.map((h) => (
               <li key={h.id}>
                 <p className="font-medium text-navy-900">{t(`admin.settings.blocks.${h.key}`)} <span className="font-normal text-ink-600">· {h.by || t('admin.settings.system')}</span></p>
@@ -163,7 +163,7 @@ export default function AdminSettings() {
         {draft && (
           <form onSubmit={(e) => { e.preventDefault(); if (dirty) save() }} className="space-y-3">
             {draft.key === 'investorPlans' && draft.value.map((p, i) => (
-              <fieldset key={p.id} className="rounded-xl bg-ink-50 p-3">
+              <fieldset key={p.id} className="tile p-3">
                 <legend className="px-1 text-sm font-medium text-navy-900">{t(`admin.settings.plans.${p.id}`)}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Num id={`ip-${p.id}-price`} label={t('admin.settings.columns.priceTnd')} value={p.price / 1000} suffix="TND" onChange={(v) => patch((val) => val.map((x, j) => (j === i ? { ...x, price: Math.round(Number(v) * 1000) } : x)))} />
@@ -175,7 +175,7 @@ export default function AdminSettings() {
             ))}
 
             {draft.key === 'ownerPlans' && draft.value.map((p, i) => (
-              <fieldset key={p.id} className="rounded-xl bg-ink-50 p-3">
+              <fieldset key={p.id} className="tile p-3">
                 <legend className="px-1 text-sm font-medium text-navy-900">{t(`admin.settings.plans.${p.id}`)}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Num id={`op-${p.id}-price`} label={t('admin.settings.columns.priceTnd')} value={p.price / 1000} suffix="TND" onChange={(v) => patch((val) => val.map((x, j) => (j === i ? { ...x, price: Math.round(Number(v) * 1000) } : x)))} />
@@ -218,7 +218,7 @@ export default function AdminSettings() {
               </div>
             </div>
 
-            <p className="rounded-xl bg-gold-50 p-3 text-xs text-sand-900">{t('admin.settings.effectNote')}</p>
+            <p className="rounded-xl bg-gold-50/70 p-3 text-xs text-navy-900 ring-1 ring-gold-300/70">{t('admin.settings.effectNote')}</p>
 
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setDraft(null)} className="btn-ghost">{t('common.cancel')}</button>

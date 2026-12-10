@@ -15,12 +15,12 @@ function Ticker() {
   const words = [t('nav.explore'), t('nav.howItWorks'), t('nav.pricing'), t('nav.legalisation')]
   const run = [...words, ...words, ...words, ...words]
   return (
-    <div aria-hidden="true" className="ticker-mask relative overflow-hidden border-y border-white/70 bg-white/55 py-3 backdrop-blur-md">
+    <div aria-hidden="true" className="ticker-mask relative overflow-hidden border-y border-white/10 bg-[#050f27]/60 py-3 backdrop-blur-md">
       <div className="ticker-track flex w-max items-center gap-8 whitespace-nowrap pe-8 sm:gap-10 sm:pe-10">
         {run.map((w, i) => (
-          <span key={`${w}-${i}`} className="flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.16em] text-ink-500 sm:gap-10 sm:text-sm sm:tracking-[0.18em]">
+          <span key={`${w}-${i}`} className="flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.16em] text-navy-200 sm:gap-10 sm:text-sm sm:tracking-[0.18em]">
             {w}
-            <span className="h-1.5 w-1.5 rotate-45 bg-gradient-to-br from-ice-500 to-ice-300" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-gradient-to-br from-gold-400 to-gold-200 shadow-[0_0_10px_rgb(247_193_60/0.7)]" />
           </span>
         ))}
       </div>
@@ -35,13 +35,13 @@ function Stats() {
   return (
     <div className="mt-10">
       <h2 className="sr-only">{t('public.landing.stats.label')}</h2>
-      <dl className="grid grid-cols-3 divide-x divide-azure-200/70 rtl:divide-x-reverse">
+      <dl className="grid grid-cols-3 divide-x divide-white/15 rtl:divide-x-reverse">
         {loading || !data
           ? [0, 1, 2].map((i) => <div key={i} className="px-2.5 first:ps-0 sm:px-5"><Skeleton className="h-7 w-16" /><Skeleton className="mt-2 h-3 w-20" /></div>)
           : items.map(([value, label]) => (
               <div key={label} className="flex flex-col-reverse px-2.5 first:ps-0 sm:px-5">
-                <dt className="mt-1 text-[11px] leading-tight text-ink-600 sm:text-sm">{label}</dt>
-                <dd className="bg-gradient-to-br from-azure-950 via-azure-700 to-ice-700 bg-clip-text text-xl font-extrabold tabular-nums text-transparent sm:text-2xl">{value}</dd>
+                <dt className="mt-1 text-[11px] leading-tight text-navy-200 sm:text-sm">{label}</dt>
+                <dd className="bg-[linear-gradient(105deg,#ffffff,#ffffff_30%,#ffe79a_72%,#f7c13c)] bg-clip-text text-xl font-extrabold tabular-nums text-transparent sm:text-2xl">{value}</dd>
               </div>
             ))}
       </dl>
@@ -53,23 +53,23 @@ function Hero({ top }) {
   const { t } = useTranslation()
   const lead = top?.[0]
   return (
-    <section className="aurora-stage grain relative overflow-hidden">
+    <section className="on-dark stage-royal grain relative overflow-hidden text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(30_42_120/0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgb(30_42_120/0.06)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_50%_35%,black_12%,transparent_72%)]" />
-        <div className="absolute -start-24 top-24 h-64 w-64 rounded-full bg-azure-300/45 blur-3xl sm:h-96 sm:w-96" />
-        <div className="absolute -end-20 -top-16 h-64 w-64 rounded-full bg-ocean-300/30 blur-3xl sm:h-80 sm:w-80" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.055)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_50%_35%,black_12%,transparent_72%)]" />
+        <div className="absolute -start-24 top-24 h-64 w-64 rounded-full bg-azure-500/30 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute -end-20 -top-16 h-64 w-64 rounded-full bg-gold-400/20 blur-3xl sm:h-80 sm:w-80" />
       </div>
 
       <div className="container-page relative grid items-center gap-10 py-10 sm:py-14 md:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:py-20">
         <div className="min-w-0">
-          <h1 className="display-title display-brand kinetic max-w-2xl pb-2">{t('public.landing.hero.title')}</h1>
+          <h1 className="display-title display-chrome kinetic max-w-2xl pb-2">{t('public.landing.hero.title')}</h1>
           <div aria-hidden="true" className="kinetic mt-4 flex items-center gap-3 [animation-delay:60ms]">
-            <Khatam className="accent-glow h-4 w-4 fill-ice-500" />
-            <span className="accent-hairline w-24 sm:w-32" />
+            <Khatam className="accent-glow h-4 w-4 fill-gold-300" />
+            <span className="gold-rule w-24 sm:w-32" />
           </div>
-          <p className="kinetic mt-5 max-w-prose text-base text-ink-700 sm:mt-6 sm:text-lg [animation-delay:90ms]">{t('public.landing.hero.lead')}</p>
+          <p className="kinetic mt-5 max-w-prose text-base text-navy-100 sm:mt-6 sm:text-lg [animation-delay:90ms]">{t('public.landing.hero.lead')}</p>
           <div className="kinetic mt-7 flex flex-wrap gap-3 sm:mt-8 [animation-delay:160ms]">
-            <Link to="/signup/owner" className="btn-owner"><Hammer className="h-4 w-4" aria-hidden />{t('public.landing.hero.ctaOwner')}</Link>
+            <Link to="/signup/owner" className="btn-gold"><Hammer className="h-4 w-4" aria-hidden />{t('public.landing.hero.ctaOwner')}</Link>
             <Link to="/signup/investor" className="btn-invest"><Radar className="h-4 w-4" aria-hidden />{t('public.landing.hero.ctaInvestor')}</Link>
           </div>
           <Stats />
@@ -111,11 +111,11 @@ function Sides() {
     <section className="container-page py-14 sm:py-16 md:py-24">
       <h2 className="display-title-sm max-w-2xl">{t('public.landing.sides.title')}</h2>
       <div className="mt-8 grid gap-5 sm:mt-10 lg:grid-cols-[1fr_1.05fr]">
-        <Reveal className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-ocean-50 via-white to-mist-100 p-6 text-ink-800 shadow-mirror md:p-10">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-ocean-500 to-ocean-700 text-white shadow-glow-ocean"><Hammer className="h-6 w-6" aria-hidden /></span>
+        <Reveal className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-gold-50 via-white to-azure-50 p-6 text-ink-800 shadow-glass-3d md:p-10">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(165deg,#ffe79a,#f7c13c_45%,#c48912)] text-gold-900 shadow-gold-glow"><Hammer className="h-6 w-6" aria-hidden /></span>
           <h3 className="mt-5 text-2xl">{t('public.landing.sides.owner.title')}</h3>
           <p className="mt-2 text-ink-700">{t('public.landing.sides.owner.text')}</p>
-          {points('owner', 'text-ocean-700')}
+          {points('owner', 'text-gold-700')}
           <Link to="/signup/owner" className="btn-owner mt-8">{t('public.landing.sides.owner.cta')}</Link>
         </Reveal>
         <Reveal delay={0.06} className="relative overflow-hidden rounded-[2rem] border border-white bg-gradient-to-br from-azure-50 via-white to-mist-100 p-6 text-ink-800 shadow-mirror md:p-10 lg:mt-10">
@@ -134,7 +134,7 @@ function LiveStrip({ top, loading }) {
   const { t } = useTranslation()
   return (
     <section className="relative overflow-hidden border-y border-white/70 bg-white/55 py-14 backdrop-blur-md sm:py-16 md:py-20">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ice-300 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold-300 to-transparent" />
       <div className="container-page">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
@@ -150,14 +150,14 @@ function LiveStrip({ top, loading }) {
                 const sector = sectorById(p.sector)
                 return (
                   <li key={p.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
-                    <Link data-tilt to={`/projects/${p.id}`} className="flex h-full flex-col gap-4 rounded-2xl border border-white/80 bg-white/70 p-4 backdrop-blur-md transition-colors duration-200 hover:border-azure-200">
+                    <Link data-tilt to={`/projects/${p.id}`} className="flex h-full flex-col gap-4 rounded-2xl border border-white/80 bg-white/70 p-4 backdrop-blur-md transition-colors duration-200 hover:border-gold-300">
                       <div className="flex items-start gap-3">
                         <ProjectLogo project={p} size="sm" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold text-navy-900">{p.name}</p>
                           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-600"><SectorIcon name={sector?.icon} className="h-3.5 w-3.5" />{pick(sector?.label)}</p>
                         </div>
-                        <span className="pill accent-chip tabular-nums">{t('public.landing.live.rank', { rank: p.rank })}</span>
+                        <span className="pill-gold tabular-nums">{t('public.landing.live.rank', { rank: p.rank })}</span>
                       </div>
                       <FundingProgress project={p} />
                     </Link>
@@ -177,7 +177,7 @@ function Steps() {
       <h2 className="display-title-sm">{t('public.landing.steps.title')}</h2>
       <ol className="mt-8 grid gap-8 sm:mt-10 md:grid-cols-3 md:gap-6">
         {['s1', 's2', 's3'].map((s, i) => (
-          <li key={s} className="relative border-t-2 border-azure-200 pt-5">
+          <li key={s} className="relative border-t-2 border-gold-300/70 pt-5">
             <span className="display-accent text-5xl font-extrabold tabular-nums" aria-hidden>{i + 1}</span>
             <h3 className="mt-2 text-xl">{t(`public.landing.steps.${s}.title`)}</h3>
             <p className="mt-2 text-ink-600">{t(`public.landing.steps.${s}.text`)}</p>

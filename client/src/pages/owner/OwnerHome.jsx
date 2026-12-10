@@ -32,10 +32,10 @@ function CountUp({ value, format = formatNumber }) {
 
 const AD_TONES = {
   emerald: 'border-emerald-200 bg-emerald-50',
-  navy: 'border-navy-200 bg-navy-50',
-  terracotta: 'border-terracotta-200 bg-terracotta-50',
-  gold: 'border-gold-200 bg-gold-100/60',
-  sand: 'border-sand-200 bg-sand-100',
+  navy: 'border-azure-200 bg-azure-50',
+  terracotta: 'border-gold-300 bg-gold-50',
+  gold: 'border-gold-200 bg-gold-100/70',
+  sand: 'border-navy-900/15 bg-sand-100/80',
 }
 
 function AdSlot({ ad }) {
@@ -83,10 +83,13 @@ export default function OwnerHome() {
     <div className="pb-24 md:pb-12">
       {/* 1. Hero */}
       <section id="souk" className="relative overflow-hidden">
-        <Khatam className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 text-sand-200" />
+        <Khatam className="pointer-events-none absolute -end-24 -top-24 h-96 w-96 text-gold-200/80" />
         <div className="container-page relative grid gap-10 py-12 md:py-20 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <Reveal>
-            <p className="font-medium text-terracotta-700">{t('owner.home.hello', { name: firstName })}</p>
+            <p className="flex items-center gap-2 font-semibold uppercase tracking-[0.14em] text-gold-700">
+              <span aria-hidden="true" className="gold-rule w-8" />
+              {t('owner.home.hello', { name: firstName })}
+            </p>
             <h1 className="mt-3 text-4xl leading-tight md:text-6xl">{t('owner.home.heroTitle')}</h1>
             <p className="mt-5 max-w-prose text-lg text-ink-600">{t('owner.home.heroText')}</p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -101,14 +104,17 @@ export default function OwnerHome() {
             </div>
           </Reveal>
           <Reveal delay={0.1}>
-            <dl aria-label={t('owner.home.stats.label')} className="rounded-3xl border border-sand-200 bg-sand-100/70 p-6">
-              <p className="mb-2 text-sm font-medium text-sand-800" aria-hidden="true">{t('owner.home.stats.label')}</p>
+            <dl aria-label={t('owner.home.stats.label')} className="glass-3d p-6">
+              <p className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-gold-700" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rotate-45 bg-gradient-to-br from-gold-400 to-gold-200 shadow-[0_0_10px_rgb(247_193_60/0.7)]" />
+                {t('owner.home.stats.label')}
+              </p>
               {[
                 ['launched', (v) => formatNumber(v), stats.data?.launched],
                 ['raised', (v) => formatCompactTND(v), stats.data?.raised],
                 ['investors', (v) => formatNumber(v), stats.data?.activeInvestors],
               ].map(([key, format, value]) => (
-                <div key={key} className="flex items-baseline justify-between gap-4 border-b border-sand-200 py-3 last:border-0">
+                <div key={key} className="flex items-baseline justify-between gap-4 border-b border-gold-200/60 py-3 last:border-0">
                   <dt className="text-sm text-ink-600">{t(`owner.home.stats.${key}`)}</dt>
                   <dd className="text-3xl font-bold text-navy-900 md:text-4xl">{stats.loading || value == null ? <Skeleton className="h-9 w-24" /> : <CountUp value={value} format={format} />}</dd>
                 </div>
@@ -148,7 +154,7 @@ export default function OwnerHome() {
                   <Link
                     to="/owner/profile#projets"
                     aria-label={t('owner.home.mine.openStatus', { name: p.name, status: t(`ui.status.${p.status}`) })}
-                    className="flex items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3 transition-colors hover:border-terracotta-300"
+                    className="flex items-center gap-3 rounded-2xl border border-navy-900/15 bg-white/70 p-3 backdrop-blur-md transition-colors hover:border-gold-300"
                   >
                     <ProjectLogo project={p} size="sm" />
                     <div className="min-w-0 flex-1">
@@ -175,7 +181,7 @@ export default function OwnerHome() {
           ) : similar.data?.length ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {similar.data.map((p) => (
-                <li key={p.id} data-tilt className="flex flex-col items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-sand-200">
+                <li key={p.id} data-tilt className="flex flex-col items-start gap-3 rounded-2xl bg-white/70 p-4 ring-1 ring-ink-100 backdrop-blur-md">
                   <ProjectLogo project={p} size="md" />
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-navy-900">{p.name}</p>
@@ -205,7 +211,7 @@ export default function OwnerHome() {
       {/* 6. Contact */}
       <section id="contact" className="container-page py-12 md:py-16">
         <Reveal>
-          <div className="flex flex-col gap-6 rounded-3xl bg-navy-900 p-6 text-white on-dark md:flex-row md:items-center md:justify-between md:p-10">
+          <div className="stage-royal flex flex-col gap-6 overflow-hidden rounded-3xl p-6 text-white on-dark ring-1 ring-white/10 md:flex-row md:items-center md:justify-between md:p-10">
             <div className="max-w-prose">
               <h2 className="text-2xl text-white md:text-3xl">{t('owner.home.contact.title')}</h2>
               <p className="mt-2 text-navy-200">{t('owner.home.contact.text')}</p>

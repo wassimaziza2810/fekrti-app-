@@ -18,9 +18,9 @@ import { formatTND, formatDate, timeAgo, pick } from '../../services/format'
 
 function Block({ title, icon: Icon, children, className = '' }) {
   return (
-    <section className={`rounded-3xl border border-sand-200 bg-white p-5 sm:p-6 ${className}`}>
+    <section className={`panel-lg p-5 sm:p-6 ${className}`}>
       <h2 className="mb-4 flex items-center gap-2 text-lg">
-        {Icon && <Icon className="h-5 w-5 text-terracotta-600" aria-hidden />}
+        {Icon && <Icon className="h-5 w-5 text-gold-600" aria-hidden />}
         {title}
       </h2>
       {children}
@@ -83,7 +83,7 @@ export default function OwnerProject() {
         </div>
         <div className="-mt-10 flex flex-col gap-4 px-2 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex items-end gap-4">
-            <ProjectLogo project={p} size="xl" className="shadow-lg ring-4 ring-sand-50" />
+            <ProjectLogo project={p} size="xl" className="shadow-glass-3d ring-4 ring-white" />
             <div className="min-w-0 pb-1">
               <StatusPill status={p.status} />
               <h1 className="mt-1.5 text-3xl md:text-4xl">{p.name}</h1>
@@ -111,9 +111,9 @@ export default function OwnerProject() {
         )}
         {p.status === 'changes_requested' && (
           <section className="rounded-3xl border border-gold-300 bg-gold-50 p-5 sm:p-6 lg:col-span-3">
-            <h2 className="text-lg text-sand-900">{t('owner.project.changesTitle')}</h2>
-            {p.review?.note && <p className="mt-1 text-sand-900">{t('shared.verify.decisionNote', { note: p.review.note })}</p>}
-            <p className="mt-1 text-sm text-sand-900">{t('shared.verify.toFix')}: {(p.review?.requestedChanges || []).map((f) => t(`shared.verify.fields.${f}`)).join(', ')}</p>
+            <h2 className="text-lg text-gold-900">{t('owner.project.changesTitle')}</h2>
+            {p.review?.note && <p className="mt-1 text-gold-900">{t('shared.verify.decisionNote', { note: p.review.note })}</p>}
+            <p className="mt-1 text-sm text-gold-900">{t('shared.verify.toFix')}: {(p.review?.requestedChanges || []).map((f) => t(`shared.verify.fields.${f}`)).join(', ')}</p>
             <button type="button" onClick={() => setEditing(true)} className="btn-owner mt-4">
               <RotateCcw className="h-4 w-4" aria-hidden />
               {t('owner.board.fix')}
@@ -121,7 +121,7 @@ export default function OwnerProject() {
           </section>
         )}
         {p.status === 'draft' && (
-          <section className="rounded-3xl border border-sand-300 bg-sand-50 p-5 sm:p-6 lg:col-span-3">
+          <section className="panel-lg p-5 sm:p-6 lg:col-span-3">
             <h2 className="text-lg">{t('owner.project.draftTitle')}</h2>
             <p className="mt-1 text-ink-700">{t('owner.board.draftNote')}</p>
             <div className="mt-3 max-w-md"><FeeReceipt amount={p.amountNeeded} plan={effectivePlan(user)} /></div>
@@ -129,7 +129,7 @@ export default function OwnerProject() {
           </section>
         )}
         {['submitted', 'in_review'].includes(p.status) && (
-          <p className="flex items-start gap-2 rounded-3xl bg-gold-100 p-4 text-sand-900 lg:col-span-3">
+          <p className="flex items-start gap-2 rounded-3xl bg-gold-100 p-4 text-gold-900 lg:col-span-3">
             <Clock3 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             {t('owner.project.pendingNote')}
           </p>
@@ -144,7 +144,7 @@ export default function OwnerProject() {
           </p>
           <div className="mt-3"><ProgressBar value={p.amountRaised} max={p.amountNeeded} tone="emerald" label={t('owner.project.percent', { value: pct })} /></div>
           <p className="mt-2 text-sm text-ink-600">{t('owner.project.percent', { value: pct })}</p>
-          <div className="mt-5 flex flex-wrap gap-6 border-t border-sand-200 pt-4">
+          <div className="mt-5 flex flex-wrap gap-6 border-t border-gold-200/60 pt-4">
             <p className="inline-flex items-center gap-2 text-navy-900">
               <Heart className="h-5 w-5 fill-terracotta-600 stroke-terracotta-600" aria-hidden />
               <span className="font-semibold">{t('owner.project.likes', { count: p.likes })}</span>
@@ -186,7 +186,7 @@ export default function OwnerProject() {
             ))}
           </div>
           <p className="mt-5 flex flex-wrap gap-2 text-xs">
-            {stage && <span className="pill bg-sand-100 text-sand-900">{stage}</span>}
+            {stage && <span className="pill bg-gold-100 text-gold-900">{stage}</span>}
             {p.rne && <span className="pill bg-ink-100 text-ink-700" dir="ltr">{t('owner.project.rne', { rne: p.rne })}</span>}
           </p>
         </Block>
@@ -207,7 +207,7 @@ export default function OwnerProject() {
 
         <Block title={t('owner.project.investments')} className="lg:col-span-2">
           {timeline.length ? (
-            <ol className="space-y-3 border-s-2 border-sand-200 ps-5">
+            <ol className="space-y-3 border-s-2 border-gold-200/70 ps-5">
               {timeline.map((inv, i) => (
                 <li key={i} className="relative">
                   <span className="absolute -start-[27px] top-1.5 h-3 w-3 rounded-full bg-emerald-500 ring-4 ring-white" aria-hidden="true" />
@@ -225,8 +225,8 @@ export default function OwnerProject() {
           {p.documents?.length ? (
             <ul className="space-y-2">
               {p.documents.map((d) => (
-                <li key={d.name} className="flex items-center gap-3 rounded-xl bg-sand-50 p-3">
-                  <FileText className="h-5 w-5 shrink-0 text-terracotta-600" aria-hidden />
+                <li key={d.name} className="tile flex items-center gap-3 rounded-xl p-3">
+                  <FileText className="h-5 w-5 shrink-0 text-gold-600" aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium text-navy-900">{d.name}</span>
                   <span className="shrink-0 text-xs tabular-nums text-ink-500">{d.size}</span>
                 </li>
@@ -245,12 +245,12 @@ export default function OwnerProject() {
             <>
               <ul className="grid gap-3 md:grid-cols-2">
                 {interests.data.map((i) => (
-                  <li key={i.id} className="flex items-start gap-3 rounded-2xl bg-sand-50 p-4">
+                  <li key={i.id} className="tile flex items-start gap-3 p-4">
                     <Avatar name={i.investor?.name || ''} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-navy-900">{i.investor?.name}</span>
-                        <span className={`pill ${i.status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : i.status === 'declined' ? 'bg-ink-100 text-ink-700' : 'bg-gold-100 text-sand-900'}`}>{t(`owner.interests.status.${i.status}`)}</span>
+                        <span className={`pill ${i.status === 'accepted' ? 'bg-emerald-100 text-emerald-800' : i.status === 'declined' ? 'bg-ink-100 text-ink-700' : 'bg-gold-100 text-gold-900'}`}>{t(`owner.interests.status.${i.status}`)}</span>
                       </p>
                       <p className="flex flex-wrap gap-x-3 text-xs text-ink-500"><span>{i.investor?.organization}</span><span>{timeAgo(i.at)}</span></p>
                       {pick(i.message) && <p className="mt-1.5 line-clamp-3 text-sm text-ink-700">{pick(i.message)}</p>}

@@ -9,7 +9,7 @@ import { useTitle } from '../../components/shared/SharedUI'
 
 const STAGE_TONE = {
   waiting: 'bg-ink-100 text-ink-700',
-  contest: 'bg-gold-100 text-sand-900',
+  contest: 'bg-gold-100 text-gold-900',
   second_half: 'bg-navy-50 text-navy-800',
   done: 'bg-emerald-100 text-emerald-800',
   disputed: 'bg-terracotta-50 text-terracotta-800',
@@ -53,7 +53,7 @@ export default function AdminMoney() {
         ) : (
           <ul className="mt-3 grid gap-3 md:grid-cols-2">
             {d.reserved.map((r) => (
-              <li key={r.projectId} className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+              <li key={r.projectId} className="panel p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <p className="font-semibold text-navy-900">{r.name}</p>
                   <span className="tabular-nums text-navy-900">{formatTND(tnd(r.reserved), { decimals: 0 })}</span>
@@ -80,7 +80,7 @@ export default function AdminMoney() {
         ) : (
           <ul className="mt-3 space-y-2">
             {d.releases.map((r) => (
-              <li key={r.investmentId} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+              <li key={r.investmentId} className="flex flex-wrap items-center justify-between gap-3 panel p-4">
                 <span className="min-w-0">
                   <span className="block font-semibold text-navy-900">{r.projectName}</span>
                   <span className="block text-xs text-ink-600">{r.investorName} · {formatTND(tnd(r.amount), { decimals: 0 })}{r.commissionPct != null && ` · ${t('admin.money.releases.commission', { pct: r.commissionPct })}`}</span>
@@ -104,7 +104,7 @@ export default function AdminMoney() {
         ) : (
           <ul className="mt-3 space-y-2">
             {d.refunds.rows.map((r) => (
-              <li key={r.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+              <li key={r.id} className="panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-navy-900">{r.projectName} <span className="ms-2 text-sm font-normal text-ink-600">{r.userName}</span></p>
                   <span className="tabular-nums text-navy-900">{formatTND(tnd(r.amount), { decimals: 0 })}</span>
@@ -126,7 +126,7 @@ export default function AdminMoney() {
       <section aria-labelledby="revenue-title">
         <h2 id="revenue-title" className="text-xl">{t('admin.money.revenue.title')}</h2>
         <p className="mt-0.5 text-sm text-ink-600">{t('admin.money.revenue.text')}</p>
-        <div className="mt-3 overflow-x-auto rounded-2xl bg-white ring-1 ring-ink-100">
+        <div className="mt-3 overflow-x-auto panel">
           <table className="w-full text-sm">
             <caption className="sr-only">{t('admin.money.revenue.title')}</caption>
             <thead>
@@ -161,7 +161,7 @@ export default function AdminMoney() {
         ) : (
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {d.cards.map((c) => (
-              <li key={c.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+              <li key={c.id} className="panel p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 font-semibold text-navy-900">
                     <CreditCard className="h-4 w-4 text-ink-600" aria-hidden />

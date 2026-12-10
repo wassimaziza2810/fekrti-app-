@@ -93,7 +93,7 @@ function Track({ step, reachable, launched, onGo }) {
   const { t } = useTranslation()
   const fill = launched ? 100 : ((step - 1) / 5) * 100
   return (
-    <nav aria-label={t('owner.launch.track')} className="relative overflow-hidden rounded-3xl bg-navy-950 px-4 pb-5 pt-6 text-white on-dark sm:px-8">
+    <nav aria-label={t('owner.launch.track')} className="relative overflow-hidden panel-dark px-4 pb-5 pt-6 on-dark sm:px-8">
       {[['start-[8%] top-3', 'h-1 w-1'], ['start-[34%] top-5', 'h-0.5 w-0.5'], ['start-[61%] top-2', 'h-1 w-1'], ['start-[83%] top-6', 'h-0.5 w-0.5'], ['start-[92%] top-2', 'h-1 w-1']].map(([pos, size]) => (
         <span key={pos} className={`absolute ${pos} ${size} rounded-full bg-sand-100/60`} aria-hidden="true" />
       ))}
@@ -257,8 +257,8 @@ export default function LaunchPad() {
   if (!user.acceptedRulesAt)
     return (
       <section className="container-page py-10 md:py-16">
-        <div className="mx-auto max-w-xl rounded-3xl border border-sand-200 bg-white p-6 text-start md:p-8">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-terracotta-50 text-terracotta-600"><ScrollText className="h-6 w-6" aria-hidden /></span>
+        <div className="mx-auto max-w-xl panel-lg p-6 text-start md:p-8">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-terracotta-50 text-gold-600"><ScrollText className="h-6 w-6" aria-hidden /></span>
           <h1 className="mt-4 text-2xl md:text-3xl">{t('owner.launch.blocked.title')}</h1>
           <p className="mt-2 text-ink-600">{t('owner.launch.blocked.text')}</p>
           <Link to="/owner/profile#charte" className="btn-owner mt-6">{t('owner.launch.blocked.cta')}</Link>
@@ -388,7 +388,7 @@ export default function LaunchPad() {
             <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-emerald-700" role="status"><Check className="h-4 w-4" aria-hidden />{t('owner.launch.company.available')}</p>
           )}
 
-          <figure className="mt-5 rounded-2xl bg-sand-50 p-4 ring-1 ring-sand-200">
+          <figure className="mt-5 tile p-4">
             <figcaption className="text-sm font-semibold text-navy-900">{t('owner.launch.company.anatomy')}</figcaption>
             <div dir="ltr" className="mt-3 flex gap-1 sm:gap-1.5" aria-hidden="true">
               {RNE_EXAMPLE.split('').map((ph, i) => {
@@ -398,7 +398,7 @@ export default function LaunchPad() {
                   <span
                     key={i}
                     className={`flex h-11 flex-1 items-center justify-center rounded-lg text-base font-bold tabular-nums transition-colors duration-150 sm:h-12 sm:text-lg ${
-                      !ch ? 'bg-white text-ink-300 ring-1 ring-sand-200' : ok ? (i < 7 ? 'bg-navy-900 text-white' : 'bg-terracotta-600 text-white') : 'bg-terracotta-100 text-terracotta-800 ring-1 ring-terracotta-400'
+                      !ch ? 'bg-white text-ink-400 ring-1 ring-navy-900/20' : ok ? (i < 7 ? 'bg-navy-900 text-white' : 'bg-terracotta-600 text-white') : 'bg-terracotta-100 text-terracotta-800 ring-1 ring-terracotta-400'
                     } ${i === 7 ? 'ms-1.5 sm:ms-3' : ''}`}
                   >
                     {ch || ph}
@@ -408,7 +408,7 @@ export default function LaunchPad() {
             </div>
             <div dir="ltr" className="mt-2 flex gap-1.5 text-xs sm:gap-3">
               <span className="flex-[7] border-t-2 border-navy-900 pt-1 text-center text-navy-900" dir="auto">{t('owner.launch.company.digits')}</span>
-              <span className="flex-1 border-t-2 border-terracotta-600 pt-1 text-center text-terracotta-700" dir="auto">{t('owner.launch.company.letter')}</span>
+              <span className="flex-1 border-t-2 border-gold-400 pt-1 text-center text-gold-700" dir="auto">{t('owner.launch.company.letter')}</span>
             </div>
             <p className="mt-3 text-sm text-ink-600">{t('owner.launch.company.example')}</p>
             <Link to="/legalisation" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-navy-700 underline-offset-4 hover:underline">
@@ -474,7 +474,7 @@ export default function LaunchPad() {
           </div>
           <figure>
             <figcaption className="mb-2 text-xs text-ink-500">{t('owner.launch.company.preview')}</figcaption>
-            <div className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand-200">
+            <div className="flex items-center gap-3 panel p-4">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={draft.logoDataUrl || 'none'} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2 }}>
                   <ProjectLogo project={previewProject} size="lg" />
@@ -483,7 +483,7 @@ export default function LaunchPad() {
               <div className="min-w-0">
                 <p className="truncate text-lg font-semibold text-navy-900">{previewProject.name}</p>
                 <p className="truncate text-sm text-ink-600">{draft.sector ? sectorLabel(draft.sector) : '—'}</p>
-                <span className="pill mt-1.5 bg-gold-100 text-sand-900"><Clock3 className="h-3.5 w-3.5" aria-hidden />{t('ui.status.pending')}</span>
+                <span className="pill mt-1.5 bg-gold-100 text-gold-900"><Clock3 className="h-3.5 w-3.5" aria-hidden />{t('ui.status.pending')}</span>
               </div>
             </div>
           </figure>
@@ -517,7 +517,7 @@ export default function LaunchPad() {
           <legend className="label">{t('owner.launch.funding.stage')}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {referenceData.STAGES.map((s) => (
-              <label key={s.id} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-xl px-3 text-center text-sm font-semibold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy-700 ${draft.stage === s.id ? 'bg-terracotta-600 text-white ring-terracotta-600' : 'bg-white text-navy-900 ring-sand-200 hover:bg-sand-100'}`}>
+              <label key={s.id} className={`flex min-h-[48px] cursor-pointer items-center justify-center rounded-xl px-3 text-center text-sm font-semibold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy-700 ${draft.stage === s.id ? 'bg-[linear-gradient(135deg,#1b47e8,#0f2570)] text-white ring-gold-300/60' : 'bg-white text-navy-900 ring-navy-900/15 hover:bg-sand-100'}`}>
                 <input type="radio" name="stage" value={s.id} checked={draft.stage === s.id} onChange={() => (set('stage', s.id), touch('stage'))} className="sr-only" />
                 {pick(s.label)}
               </label>
@@ -563,7 +563,7 @@ export default function LaunchPad() {
     <div className="grid gap-4">
       <p className="text-ink-600">{t('owner.launch.review.text')}</p>
       {summary.map(([s, rows]) => (
-        <section key={s} aria-labelledby={`rv-${s}`} className={`rounded-2xl p-4 ring-1 ${stepErrors(s).length ? 'bg-terracotta-50 ring-terracotta-300' : 'bg-sand-50 ring-sand-200'}`}>
+        <section key={s} aria-labelledby={`rv-${s}`} className={`rounded-2xl p-4 ring-1 ${stepErrors(s).length ? 'bg-terracotta-50 ring-terracotta-300' : 'bg-sand-50 ring-navy-900/15'}`}>
           <div className="flex items-center justify-between gap-3">
             <h3 id={`rv-${s}`} className="text-base">{t(`owner.launch.steps.${s}`)}</h3>
             <Link to={`?step=${s}`} className="btn-ghost min-h-[44px] px-3 text-sm" aria-label={t('owner.launch.review.editStep', { name: t(`owner.launch.steps.${s}`) })}>
@@ -582,7 +582,7 @@ export default function LaunchPad() {
         </section>
       ))}
 
-      <section aria-labelledby="rv-fee" className="rounded-2xl bg-navy-900 p-5 text-white on-dark">
+      <section aria-labelledby="rv-fee" className="panel-dark p-5">
         <h3 id="rv-fee" className="text-base text-white">{t('owner.launch.review.fee')}</h3>
         <div className="mt-3"><FeeReceipt amount={draft.amountNeeded} plan={plan} dark /></div>
         <p className="mt-3 flex items-start gap-2 text-xs text-navy-200"><CreditCard className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />{t('owner.launch.review.payNote')}</p>
@@ -615,7 +615,7 @@ export default function LaunchPad() {
           {/* No exit-wait: rapid step changes could leave AnimatePresence stuck on the old step. */}
           <>
             {launched ? (
-              <motion.section key="success" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.2 }} className="rounded-3xl bg-white p-6 text-start ring-1 ring-sand-200 md:p-10" aria-live="polite">
+              <motion.section key="success" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.2 }} className="panel-lg p-6 text-start md:p-10" aria-live="polite">
                 <motion.span initial={{ y: 20 }} animate={{ y: [20, -6, 0] }} transition={{ duration: 0.8 }} className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gold-400 text-navy-950">
                   <Rocket className="h-8 w-8" aria-hidden />
                 </motion.span>
@@ -634,7 +634,7 @@ export default function LaunchPad() {
                 exit={{ opacity: 0, x: -12 * side, transition: { duration: 0.15 } }}
                 transition={{ duration: 0.24, ease: 'easeOut' }}
                 aria-labelledby="lp-step-title"
-                className="rounded-3xl bg-white p-5 ring-1 ring-sand-200 sm:p-8"
+                className="panel-lg p-5 sm:p-8"
               >
                 <p className="text-sm font-medium text-terracotta-700">{t('owner.launch.stepOf', { step })}</p>
                 <h2 id="lp-step-title" ref={headingRef} tabIndex={-1} className="mt-1 text-2xl focus:outline-none md:text-3xl">
@@ -642,7 +642,7 @@ export default function LaunchPad() {
                 </h2>
                 <div className="mt-4">{body[step]}</div>
 
-                <div className="mt-8 flex flex-col-reverse gap-3 border-t border-sand-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-8 flex flex-col-reverse gap-3 border-t border-navy-900/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
                   {step > 1 ? (
                     <button type="button" onClick={() => go(step - 1)} className="btn-ghost">
                       <ChevronLeft className="h-4 w-4 flip-x" aria-hidden />

@@ -47,7 +47,7 @@ export default function AdminPayments() {
         ) : (
           <ul className="space-y-2">
             {list.data.map((p) => (
-              <li key={p.id} className="rounded-2xl bg-white p-4 ring-1 ring-ink-100">
+              <li key={p.id} className="panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-navy-900">
                     {t(`ui.payment.purpose.${p.purpose}`, { plan: p.plan && t(`ui.plans.${p.plan}.name`), project: p.projectName || '' })}

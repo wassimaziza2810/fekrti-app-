@@ -1,4 +1,7 @@
 {
+  "boot": {
+    "loading": "Loading"
+  },
   "common": {
     "login": "Log in",
     "signup": "Create account",

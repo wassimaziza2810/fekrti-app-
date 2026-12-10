@@ -100,7 +100,7 @@ function ConversationList({ convs, user, activeId, className }) {
   const { t } = useTranslation()
   return (
     <nav aria-label={t('shared.messages.listLabel')} className={`${className} card min-h-0 flex-col overflow-hidden`}>
-      <ul className="min-h-0 flex-1 divide-y divide-ink-100 overflow-y-auto">
+      <ul className="min-h-0 flex-1 divide-y divide-navy-900/15 overflow-y-auto">
         {convs.map((c) => {
           const active = c.id === activeId
           const name = otherName(c, user)
@@ -186,7 +186,7 @@ function Conversation({ id, user, onSent }) {
   const dayOf = (m) => formatDate(m.at, { day: 'numeric', month: 'long', year: 'numeric' })
   return (
     <div className="card flex min-h-[70dvh] flex-1 flex-col overflow-hidden md:min-h-0">
-      <header className="flex items-center gap-3 border-b border-ink-100 px-3 py-2.5 sm:px-4">
+      <header className="flex items-center gap-3 border-b border-navy-900/15 px-3 py-2.5 sm:px-4">
         <span className="md:hidden">
           <BackButton onClick={() => navigate('/messages')} iconOnly />
         </span>
@@ -212,11 +212,11 @@ function Conversation({ id, user, onSent }) {
             <li key={`${m.at}-${i}`}>
               {showDay && (
                 <p className="my-3 text-center">
-                  <span className="rounded-full bg-white px-3 py-1 text-xs text-ink-600 ring-1 ring-ink-100">{day}</span>
+                  <span className="rounded-full bg-white px-3 py-1 text-xs text-ink-600 ring-1 ring-navy-900/15">{day}</span>
                 </p>
               )}
               <motion.div initial={i === messages.length - 1 ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className={`flex ${me ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 sm:max-w-[70%] ${me ? 'rounded-ee-md bg-navy-900 text-white' : 'rounded-es-md bg-white text-ink-900 ring-1 ring-ink-100'}`}>
+                <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 sm:max-w-[70%] ${me ? 'rounded-ee-md bg-navy-900 text-white' : 'rounded-es-md bg-white text-ink-900 ring-1 ring-navy-900/15'}`}>
                   <p className="whitespace-pre-wrap break-words">{textOf(m)}</p>
                   <p className={`mt-0.5 text-end text-[11px] ${me ? 'text-navy-200' : 'text-ink-500'}`}>
                     <span className="sr-only">{me ? t('shared.messages.you') : name}, </span>
@@ -231,7 +231,7 @@ function Conversation({ id, user, onSent }) {
       </ol>
 
       <form
-        className="flex items-end gap-2 border-t border-ink-100 p-3"
+        className="flex items-end gap-2 border-t border-navy-900/15 p-3"
         onSubmit={(e) => {
           e.preventDefault()
           send()
@@ -284,8 +284,8 @@ function LockedRoom({ role }) {
   return (
     <section className="container-page py-8 md:py-12">
       <h1 className="text-2xl md:text-3xl">{t('pages.messages.title')}</h1>
-      <div className="relative mt-6 overflow-hidden rounded-3xl border border-ink-100 bg-white">
-        <ul aria-hidden="true" className="pointer-events-none select-none divide-y divide-ink-100 blur-[6px]">
+      <div className="relative mt-6 overflow-hidden rounded-3xl border border-navy-900/15 bg-white">
+        <ul aria-hidden="true" className="pointer-events-none select-none divide-y divide-navy-900/15 blur-[6px]">
           {[72, 54, 88, 63, 47].map((w, i) => (
             <li key={i} className="flex items-center gap-3 px-5 py-4">
               <span className={`h-12 w-12 shrink-0 rounded-full ${['bg-navy-100', 'bg-emerald-100', 'bg-sand-200', 'bg-terracotta-100', 'bg-gold-100'][i]}`} />
@@ -301,7 +301,7 @@ function LockedRoom({ role }) {
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="flex max-w-sm flex-col items-center rounded-3xl bg-white p-6 text-center shadow-xl shadow-navy-900/10 ring-1 ring-ink-100"
+            className="flex max-w-sm flex-col items-center rounded-3xl bg-white p-6 text-center shadow-xl shadow-navy-900/10 ring-1 ring-navy-900/15"
           >
             <motion.span
               initial={{ rotate: -12 }}

@@ -88,7 +88,7 @@ export default function Donut({ parts, format, summary, centerLabel, caption, he
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className={`border-b border-ink-100 last:border-0 ${active === i ? 'bg-navy-50' : ''}`}
+                className={`border-b border-navy-900/15 last:border-0 ${active === i ? 'bg-navy-50' : ''}`}
               >
                 <th scope="row" className="py-2 pe-2 text-start font-normal text-ink-800">
                   <span className="flex items-center gap-2">

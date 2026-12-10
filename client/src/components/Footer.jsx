@@ -11,11 +11,13 @@ const COLUMNS = [
 export default function Footer() {
   const { t } = useTranslation()
   return (
-    <footer className="on-dark bg-navy-950 text-navy-100">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="on-dark stage-royal relative text-navy-100">
+      <div aria-hidden="true" className="gold-rule w-full opacity-60" />
+      <div className="container-page relative grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="max-w-xs">
           <Logo light />
           <p className="mt-4 text-sm leading-relaxed text-navy-200">{t('footer.blurb')}</p>
+          <div aria-hidden="true" className="gold-rule mt-5 w-16 opacity-80" />
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.key} aria-label={t(`footer.${col.key}`)}>
@@ -30,8 +32,8 @@ export default function Footer() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <p className="container-page py-5 text-xs text-navy-300">© {new Date().getFullYear()} Fekrti · {t('footer.rights')}</p>
+      <div className="relative border-t border-gold-300/25">
+        <p className="container-page py-5 text-xs text-navy-300">© {new Date().getFullYear()} Fekrti · <span className="gold-text font-semibold">فكرتي</span> · {t('footer.rights')}</p>
       </div>
     </footer>
   )

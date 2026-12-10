@@ -7,7 +7,7 @@ const DAY = 86400000
 export function AgeChip({ since }) {
   const { t } = useTranslation()
   const hours = Math.max(0, (Date.now() - new Date(since)) / 3600000)
-  const [tone, Icon] = hours >= 96 ? ['bg-terracotta-100 text-terracotta-800', AlertTriangle] : hours >= 48 ? ['bg-gold-100 text-sand-900', Clock] : ['bg-ink-100 text-ink-700', Clock]
+  const [tone, Icon] = hours >= 96 ? ['bg-terracotta-100 text-terracotta-800', AlertTriangle] : hours >= 48 ? ['bg-gold-100 text-gold-900', Clock] : ['bg-ink-100 text-ink-700', Clock]
   const label = hours < 24 ? t('admin.room.age.hours', { count: Math.floor(hours) }) : t('admin.room.age.days', { count: Math.floor(hours / 24) })
   return (
     <span className={`pill shrink-0 tabular-nums ${tone}`} title={new Date(since).toLocaleString()}>
@@ -21,7 +21,7 @@ export const ageDays = (since) => Math.floor((Date.now() - new Date(since)) / DA
 const RNE = {
   not_checked: ['bg-ink-100 text-ink-700', CircleDashed],
   verified: ['bg-emerald-100 text-emerald-800', BadgeCheck],
-  mismatch: ['bg-gold-100 text-sand-900', AlertTriangle],
+  mismatch: ['bg-gold-100 text-gold-900', AlertTriangle],
   not_found: ['bg-terracotta-100 text-terracotta-800', XCircle],
   struck_off: ['bg-terracotta-100 text-terracotta-800', XCircle],
 }

@@ -21,9 +21,9 @@ function Front({ user, rating, onEdit, editRef }) {
   const { t } = useTranslation()
   const number = `FK-${String(user.id).padStart(6, '0')}`
   return (
-    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-sand-100 ring-1 ring-sand-200">
-      <Khatam className="pointer-events-none absolute -bottom-16 -end-16 h-72 w-72 text-sand-300/60" />
-      <div className="flex items-center justify-between gap-3 bg-navy-900 px-5 py-3 text-white">
+    <div className="relative flex h-full flex-col overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#fffdf6_0%,#fbf3df_52%,#f4e6c4_100%)] shadow-glass-3d ring-1 ring-navy-900/15">
+      <Khatam className="pointer-events-none absolute -bottom-16 -end-16 h-72 w-72 text-gold-300/60" />
+      <div className="flex items-center justify-between gap-3 bg-[linear-gradient(135deg,#16307e_0%,#122c97_45%,#071435_100%)] px-5 py-3 text-white shadow-[0_1px_0_0_rgb(247_193_60/0.5)_inset] ring-1 ring-inset ring-gold-300/30">
         <span className="flex items-center gap-2 font-semibold">
           <LogoMark className="h-7 w-7" light />
           {t('owner.passport.title')}
@@ -32,13 +32,13 @@ function Front({ user, rating, onEdit, editRef }) {
       </div>
       <div className="relative flex flex-1 flex-col gap-5 p-5 sm:flex-row sm:p-6">
         <div className="flex shrink-0 flex-col items-start gap-3">
-          <div className="rounded-2xl bg-white p-1.5 ring-1 ring-sand-200">
+          <div className="panel rounded-2xl p-1.5">
             <Avatar name={user.fullName} src={user.avatarUrl} size="xl" className="!rounded-xl" />
           </div>
           <PlanBadge plan={effectivePlan(user)} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-sand-800">{t('owner.passport.role')}</p>
+          <p className="text-sm text-gold-800">{t('owner.passport.role')}</p>
           <h2 className="mt-0.5 flex items-center gap-2 text-2xl md:text-3xl">
             <span className="truncate">{user.fullName}</span>
             {user.isVerified && <VerifiedBadge className="h-6 w-6 shrink-0" />}
@@ -67,7 +67,7 @@ function Front({ user, rating, onEdit, editRef }) {
             </div>
             <div>
               <dt className="sr-only">{t('owner.passport.verified')}</dt>
-              <dd className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${user.isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-ink-600 ring-1 ring-ink-100'}`}>
+              <dd className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${user.isVerified ? 'bg-emerald-100 text-emerald-800' : 'bg-white/70 text-ink-600 ring-1 ring-navy-900/15'}`}>
                 {user.isVerified ? <ShieldCheck className="h-4 w-4" aria-hidden /> : <ShieldAlert className="h-4 w-4" aria-hidden />}
                 {user.isVerified ? t('owner.passport.verified') : t('owner.passport.notVerified')}
               </dd>
@@ -75,8 +75,8 @@ function Front({ user, rating, onEdit, editRef }) {
           </dl>
         </div>
       </div>
-      <div className="relative flex items-center justify-between gap-3 border-t border-dashed border-sand-300 px-5 py-3">
-        <p className="truncate text-xs tracking-wider text-sand-700" aria-hidden="true">
+      <div className="relative flex items-center justify-between gap-3 border-t border-dashed border-gold-400/50 px-5 py-3">
+        <p className="truncate text-xs tracking-wider text-gold-700" aria-hidden="true">
           P&lt;TUN&lt;{user.fullName.toUpperCase().replace(/\s+/g, '<')}&lt;&lt;{number}
         </p>
         <button ref={editRef} type="button" onClick={onEdit} className="btn-outline shrink-0">
@@ -115,7 +115,7 @@ function Back({ user, onCancel, onSaved, active }) {
   const err = (name) => errors[name] && <p id={`pp-${name}-err`} className="field-error">{errors[name].message}</p>
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate className="flex h-full flex-col rounded-3xl bg-white p-5 ring-1 ring-sand-200 sm:p-6">
+    <form onSubmit={handleSubmit(submit)} noValidate className="flex h-full flex-col panel-lg p-5 sm:p-6">
       <h2 className="text-xl">{t('owner.passport.formTitle')}</h2>
       <div className="mt-4 grid flex-1 gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">

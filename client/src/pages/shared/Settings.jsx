@@ -90,7 +90,7 @@ function LanguageSection() {
               onClick={() => choose(lng)}
               lang={lng}
               dir={lng === 'ar' ? 'rtl' : 'ltr'}
-              className={`relative flex min-h-[88px] flex-col items-start justify-center rounded-2xl border-2 px-4 py-3 text-start transition-colors disabled:opacity-70 ${on ? 'border-navy-900 bg-navy-50' : 'border-ink-100 bg-white hover:border-navy-300'}`}
+              className={`relative flex min-h-[88px] flex-col items-start justify-center rounded-2xl border-2 px-4 py-3 text-start transition-colors disabled:opacity-70 ${on ? 'border-navy-900 bg-navy-50' : 'border-navy-900/15 bg-white hover:border-navy-300'}`}
             >
               <span className={`text-lg font-semibold text-navy-900 ${lng === 'ar' ? "font-['Cairo_Variable']" : ''}`}>{t(`lang.${lng}`)}</span>
               <span className="text-sm text-ink-600">{samples[lng]}</span>
@@ -206,7 +206,7 @@ function PlanSection({ user }) {
                   <th scope="col" className="py-2 text-start font-medium">{t('shared.settings.payments.status')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-ink-100">
+              <tbody className="divide-y divide-navy-900/15">
                 {payments.data.map((p) => (
                   <tr key={p.id}>
                     <td className="py-2 pe-3 tabular-nums">{formatDate(p.createdAt)}</td>
@@ -236,7 +236,7 @@ function AccountSection({ user }) {
         <input id="email" className="input bg-ink-50 text-ink-700" value={user.email} readOnly aria-describedby="email-hint" />
         <p id="email-hint" className="mt-1.5 text-sm text-ink-600">{t('shared.settings.account.emailHint')}</p>
       </div>
-      <div className="-mx-3 mt-4 divide-y divide-ink-100">
+      <div className="-mx-3 mt-4 divide-y divide-navy-900/15">
         <Link to="/settings/verification" className={row}>
           <span className="flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 text-navy-800" aria-hidden />

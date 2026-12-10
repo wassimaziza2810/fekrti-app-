@@ -14,7 +14,7 @@ import { FloatingHelp } from '../components/Contact'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../services/authService'
 
-const WORLD_BG = { owner: 'bg-sand-50', investor: 'bg-white', admin: 'bg-chrome-50' }
+const WORLD_BG = { owner: 'bg-[#f7f8ff]', investor: 'bg-[#f6f9ff]', admin: 'bg-[#f7f8ff]' }
 
 // NavLink ignores ?query and #hash, so the investor tabs (Radar / Search / Favorites) need their own match.
 function isItemActive(item, loc) {
@@ -44,7 +44,7 @@ function UserMenu() {
         <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
       </button>
       {open && (
-        <div role="menu" className="absolute end-0 top-12 z-50 w-60 rounded-2xl border border-white/60 bg-white/80 p-2 shadow-lift backdrop-blur-2xl">
+        <div role="menu" className="glass-3d absolute end-0 top-12 z-50 w-60 rounded-2xl p-2">
           <div className="border-b border-ink-100 px-3 pb-3 pt-1">
             <p className="truncate font-semibold text-navy-900">{user.fullName}</p>
             <p className="truncate text-sm text-ink-600">{user.email}</p>
@@ -76,14 +76,14 @@ export default function AppLayout() {
       <ScrollProgress />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">{t('common.skipToContent')}</a>
       <header className="sticky top-0 z-40 px-2 pt-2 sm:px-4 sm:pt-3">
-        <div className="mx-auto max-w-6xl rounded-2xl border border-white/80 bg-white/60 shadow-mirror backdrop-blur-2xl backdrop-saturate-150">
+        <div className="mx-auto max-w-6xl rounded-[1.4rem] border border-white/80 bg-white/75 shadow-glass-3d backdrop-blur-2xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-4">
           <Logo to={homeFor(role)} />
           <nav aria-label={t('common.mainNav')} className="hidden items-center gap-1 md:flex">
             {TOP_NAV[role].map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 ${isActive ? 'bg-gradient-to-r from-azure-600 to-azure-800 text-white shadow-glow-azure' : 'text-ink-700 hover:bg-azure-50 hover:text-azure-700'}`}>
+              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${isActive ? 'nav-pill nav-pill-active' : 'nav-pill'}`}>
                 {t(`nav.${l.key}`)}
-                {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-terracotta-600 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
+                {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
               </NavLink>
             ))}
           </nav>
@@ -104,7 +104,7 @@ export default function AppLayout() {
       </main>
       <FloatingHelp />
 
-      <nav aria-label={t('common.mobileNav')} className="fixed inset-x-2 bottom-2 z-40 rounded-3xl border border-white/60 bg-white/70 pb-[env(safe-area-inset-bottom)] shadow-lift backdrop-blur-2xl backdrop-saturate-150 md:hidden">
+      <nav aria-label={t('common.mobileNav')} className="fixed inset-x-2 bottom-2 z-40 rounded-3xl border border-white/80 pb-[env(safe-area-inset-bottom)] shadow-glass-3d backdrop-blur-2xl backdrop-saturate-150 md:hidden" style={{ background: 'linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(244 247 255 / 0.72))' }}>
         <ul className="flex h-16 items-stretch justify-around">
           {BOTTOM_NAV[role].map((item) => {
             const active = isItemActive(item, loc)
@@ -113,7 +113,7 @@ export default function AppLayout() {
               <li key={item.key} className="flex flex-1 justify-center">
                 <Link to={item.to} aria-current={active ? 'page' : undefined} className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-navy-900' : 'text-ink-500'}`}>
                   {item.primary ? (
-                    <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-azure-500 to-azure-700 text-white shadow-glow-azure ring-4 ring-white/80"><Icon className="h-6 w-6" aria-hidden /></span>
+                    <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-[linear-gradient(165deg,#ffe79a,#f7c13c_45%,#c48912)] text-gold-900 shadow-gold-glow ring-4 ring-white"><Icon className="h-6 w-6" aria-hidden /></span>
                   ) : (
                     <span className="relative"><Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : ''}`} aria-hidden />{item.badge && pending > 0 && <span className="absolute -end-2.5 -top-1.5 rounded-full bg-terracotta-600 px-1 text-[10px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}</span>
                   )}

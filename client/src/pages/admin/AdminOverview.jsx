@@ -85,7 +85,7 @@ export default function AdminOverview() {
           <motion.div key={tile.id} variants={{ hide: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.24 } } }}>
             <Link to={tile.to} className={`card flex h-full flex-col p-4 transition-colors hover:border-navy-200 sm:p-5 ${tile.alert ? 'border-terracotta-200 bg-terracotta-50' : ''}`}>
               <span className="flex items-center gap-1.5 text-sm text-ink-600">
-                {tile.alert && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-terracotta-600" aria-hidden />}
+                {tile.alert && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-gold-600" aria-hidden />}
                 {tile.label}
               </span>
               {tile.loading ? (
@@ -112,7 +112,7 @@ export default function AdminOverview() {
           </TodoGroup>
           <TodoGroup icon={Flag} title={t('admin.overview.todo.reports', { count: openReports.length })} all="/admin/reports" loading={reports.loading && !reports.data} empty={t('admin.overview.todo.reportsEmpty')}>
             {openReports.slice(0, 3).map((x) => (
-              <TodoItem key={x.id} to="/admin/reports" lead={x.project ? <ProjectLogo project={x.project} size="xs" /> : <Flag className="h-5 w-5 text-terracotta-600" aria-hidden />} title={x.project?.name || '—'} sub={t(`admin.reports.reasons.${x.reason}`, { defaultValue: pick(x.reason) })} />
+              <TodoItem key={x.id} to="/admin/reports" lead={x.project ? <ProjectLogo project={x.project} size="xs" /> : <Flag className="h-5 w-5 text-gold-600" aria-hidden />} title={x.project?.name || '—'} sub={t(`admin.reports.reasons.${x.reason}`, { defaultValue: pick(x.reason) })} />
             ))}
           </TodoGroup>
           <TodoGroup icon={UserCheck} title={t('admin.overview.todo.unverified', { count: unverified.length })} all="/admin/users" loading={users.loading && !users.data} empty={users.error ? t('admin.overview.apiOffline') : t('admin.overview.todo.unverifiedEmpty')}>

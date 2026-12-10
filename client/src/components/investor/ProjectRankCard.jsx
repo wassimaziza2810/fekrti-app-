@@ -33,7 +33,7 @@ export function RankWhy({ project }) {
   const parts = project.rankParts
   if (!parts) return null
   return (
-    <details className="rounded-lg bg-sand-50 px-3 py-2 text-xs text-ink-700 ring-1 ring-sand-200">
+    <details className="rounded-lg bg-sand-50 px-3 py-2 text-xs text-ink-700 ring-1 ring-navy-900/15">
       <summary className="cursor-pointer font-medium text-navy-900">{t('ui.ranking.why')}</summary>
       <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 tabular-nums">
         {['ratings', 'dossier', 'traction', 'activity'].map((k) => (

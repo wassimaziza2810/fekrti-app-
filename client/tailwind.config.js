@@ -4,45 +4,52 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 50: '#F2F5FB', 100: '#E3EAF5', 200: '#C3D1E8', 300: '#94ADD3', 400: '#5E82B8', 500: '#3B629E', 600: '#2A4F8A', 700: '#1B3F78', 800: '#13305E', 900: '#0C1E3C', 950: '#071428' },
+        // Royal ink: the deep blue that carries text and dark stages.
+        navy: { 50: '#F2F6FF', 100: '#E3EBFF', 200: '#C6D6FA', 300: '#9BB4EF', 400: '#6889E0', 500: '#3F62C9', 600: '#2A4BB0', 700: '#1E3A92', 800: '#16307E', 900: '#0C1F5C', 950: '#071435' },
         emerald: { 50: '#ECFBF4', 100: '#D2F5E6', 200: '#A6EACD', 300: '#6FD9AE', 400: '#2FC48A', 500: '#14A56F', 600: '#0B7F57', 700: '#0A6748', 800: '#0B523B', 900: '#0A4331', 950: '#04261C' },
-        sand: { 50: '#FBF7EF', 100: '#F5ECDA', 200: '#EBDCB9', 300: '#DEC690', 400: '#CFAC67', 500: '#BF9349', 600: '#A3773A', 700: '#835D31', 800: '#6C4C2D', 900: '#5A4028' },
+        // Champagne paper: the warm neutral that sits next to the gold, not against it.
+        sand: { 50: '#FFFCF3', 100: '#FBF3DF', 200: '#F4E6C4', 300: '#E8D3A1', 400: '#D9BA79', 500: '#C79F57', 600: '#A97F3E', 700: '#8A6432', 800: '#6E4F29', 900: '#5A4122' },
         terracotta: { 50: '#FCF2EE', 100: '#F8E0D6', 200: '#F0BFAC', 300: '#E5967A', 400: '#D8724F', 500: '#C2583C', 600: '#A8452C', 700: '#8B3826', 800: '#713024', 900: '#5D2A21' },
-        gold: { 50: '#FCF8EC', 100: '#F8EFD3', 200: '#F0DDA4', 300: '#E6C772', 400: '#D8B04A', 500: '#C2952E', 600: '#A07524', 700: '#7E5A1B', 800: '#5E4316' },
-        // 2026 palette: glacial paper neutrals with a cobalt → azure → ice system.
-        mist: { 50: '#FAFBFD', 100: '#F3F6FA', 200: '#E7EDF5', 300: '#D5DEEA', 400: '#BCC9DA' },
-        azure: { 50: '#EFF5FF', 100: '#DCEAFF', 200: '#BBD6FF', 300: '#8DBAFF', 400: '#5C96FF', 500: '#2F6BFF', 600: '#1F52E0', 700: '#1A3FB8', 800: '#16328F', 900: '#112466', 950: '#0A1640' },
+        // Metallic gold: champagne highlight -> coin -> bronze shadow.
+        gold: { 50: '#FFFBEB', 100: '#FFF3C4', 200: '#FFE79A', 300: '#FFD566', 400: '#F7C13C', 500: '#E6A81F', 600: '#C48912', 700: '#9C6A0F', 800: '#7A520F', 900: '#5C3E0E', shine: '#FFF8DD' },
+        // Electric cobalt: the primary action colour.
+        mist: { 50: '#F8FAFF', 100: '#F1F5FD', 200: '#E4EBF8', 300: '#CFDAEE', 400: '#B3C2DE' },
+        azure: { 50: '#EEF3FF', 100: '#DDE7FF', 200: '#BFD2FF', 300: '#93B4FF', 400: '#5F8CFF', 500: '#2F63FF', 600: '#1B47E8', 700: '#1436BE', 800: '#122C97', 900: '#0F2570', 950: '#081642' },
         ice: { 100: '#E0F7FF', 200: '#B8EEFF', 300: '#7FE1FF', 400: '#38CFFF', 500: '#00B8F0', 600: '#0093C4', 700: '#00739B' },
         ocean: { 50: '#EFF9FC', 100: '#D8F0F7', 200: '#A9DFEC', 300: '#6FC8DC', 400: '#33A8C4', 500: '#0F87A6', 600: '#0B6A85', 700: '#0B5E7A', 800: '#084A61', 900: '#06374A' },
         ink: { 50: '#F6F7F9', 100: '#ECEEF2', 200: '#D5D9E1', 300: '#B0B7C4', 400: '#858EA0', 500: '#646D80', 600: '#4A5263', 700: '#3A4150', 800: '#262B35', 900: '#13171F' },
-        // Mirror studio layer: brushed steel surfaces + iridescent accents.
         chrome: { 50: '#F8F9FB', 100: '#EFF1F6', 200: '#DFE4ED', 300: '#C6CDDA', 400: '#9AA4B7', 500: '#717C92', 600: '#525C70', 700: '#3C4557', 800: '#262E3D', 900: '#151C29', 950: '#080C14' },
         iris: { 300: '#A6ECFF', 400: '#6FD4FF', 500: '#7C6BFF', 600: '#A855F7', 700: '#D946EF' },
-        // Bright aurora accents: saturated, screen-friendly, used as gradients and glows.
         aurora: {
           50: '#F6F3FF', 100: '#EDE7FF', 200: '#DBD0FF', 300: '#BEA8FF', 400: '#9A7BFF', 500: '#6D3BFF', 600: '#5A21E6', 700: '#4A17C4',
-          blue: '#2563FF', cyan: '#00D4FF', lime: '#B6F500', coral: '#FF5C5C', pink: '#FF3DAE', sun: '#FFC53D',
+          blue: '#2F63FF', cyan: '#00D4FF', lime: '#B6F500', coral: '#FF5C5C', pink: '#FF3DAE', sun: '#F7C13C',
         },
       },
-      fontFamily: { sans: ['var(--font-sans)'] },
+      fontFamily: { sans: ['var(--font-sans)'], display: ['var(--font-display)'] },
       maxWidth: { prose: '70ch' },
       boxShadow: {
-        glass: '0 1px 0 0 rgb(255 255 255 / 0.7) inset, 0 10px 30px -12px rgb(12 30 60 / 0.18), 0 2px 6px -2px rgb(12 30 60 / 0.06)',
-        lift: '0 1px 0 0 rgb(255 255 255 / 0.8) inset, 0 28px 60px -20px rgb(12 30 60 / 0.35), 0 10px 20px -10px rgb(12 30 60 / 0.15)',
+        glass: '0 1px 0 0 rgb(255 255 255 / 0.75) inset, 0 10px 30px -14px rgb(12 31 92 / 0.22), 0 2px 6px -2px rgb(12 31 92 / 0.08)',
+        lift: '0 1px 0 0 rgb(255 255 255 / 0.8) inset, 0 28px 60px -22px rgb(12 31 92 / 0.4), 0 10px 20px -10px rgb(12 31 92 / 0.18)',
+        // Layered 3D glass: specular top, inner floor, cold drop, gold bounce.
+        'glass-3d':
+          '0 1px 0 0 rgb(255 255 255 / 0.95) inset, 0 -1px 0 0 rgb(12 31 92 / 0.07) inset, 0 2px 4px -2px rgb(12 31 92 / 0.1), 0 18px 44px -24px rgb(15 37 112 / 0.34), 0 48px 96px -56px rgb(15 37 112 / 0.42), 0 0 0 1px rgb(247 193 60 / 0.14)',
+        'gold-glow': '0 18px 48px -18px rgb(230 168 31 / 0.6), 0 0 24px -6px rgb(247 193 60 / 0.45)',
+        'gold-ring': '0 0 0 1px rgb(247 193 60 / 0.55), 0 0 0 5px rgb(247 193 60 / 0.14)',
+        depth: '0 1px 0 0 rgb(255 255 255 / 0.6) inset, 0 32px 70px -40px rgb(7 20 53 / 0.55), 0 10px 24px -16px rgb(7 20 53 / 0.35)',
         'glow-emerald': '0 10px 30px -8px rgb(20 165 111 / 0.55)',
         'glow-terracotta': '0 10px 30px -8px rgb(194 88 60 / 0.55)',
-        'glow-navy': '0 10px 30px -8px rgb(12 30 60 / 0.5)',
-        mirror: '0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 -1px 0 0 rgb(12 18 32 / 0.06) inset, 0 20px 44px -20px rgb(16 24 40 / 0.38), 0 2px 6px -2px rgb(16 24 40 / 0.08)',
-        'mirror-dark': '0 1px 0 0 rgb(255 255 255 / 0.18) inset, 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 34px 74px -28px rgb(0 0 0 / 0.8)',
-        halo: '0 0 0 1px rgb(124 107 255 / 0.35), 0 24px 64px -22px rgb(124 107 255 / 0.6)',
-        'halo-soft': '0 0 0 1px rgb(111 212 255 / 0.28), 0 18px 50px -20px rgb(111 212 255 / 0.45)',
-        'glow-violet': '0 18px 50px -16px rgb(109 59 255 / 0.55)',
+        'glow-navy': '0 10px 30px -8px rgb(12 31 92 / 0.55)',
+        mirror: '0 1px 0 0 rgb(255 255 255 / 0.92) inset, 0 -1px 0 0 rgb(12 31 92 / 0.06) inset, 0 22px 48px -24px rgb(15 37 112 / 0.38), 0 0 0 1px rgb(247 193 60 / 0.1), 0 2px 6px -2px rgb(15 37 112 / 0.08)',
+        'mirror-dark': '0 1px 0 0 rgb(255 255 255 / 0.16) inset, 0 0 0 1px rgb(247 193 60 / 0.18) inset, 0 34px 74px -28px rgb(0 0 0 / 0.8)',
+        halo: '0 0 0 1px rgb(27 71 232 / 0.32), 0 24px 64px -22px rgb(27 71 232 / 0.5)',
+        'halo-soft': '0 0 0 1px rgb(247 193 60 / 0.28), 0 18px 50px -20px rgb(247 193 60 / 0.32)',
+        'glow-violet': '0 18px 50px -16px rgb(109 59 255 / 0.5)',
         'glow-cyan': '0 18px 50px -16px rgb(0 212 255 / 0.5)',
         'glow-coral': '0 18px 50px -16px rgb(255 92 92 / 0.5)',
-        'glow-azure': '0 18px 50px -16px rgb(31 82 224 / 0.5)',
+        'glow-azure': '0 12px 30px -12px rgb(27 71 232 / 0.6)',
         'glow-ice': '0 18px 50px -16px rgb(0 147 196 / 0.4)',
         'glow-ocean': '0 18px 50px -16px rgb(11 94 122 / 0.45)',
-        'glow-mist': '0 18px 50px -16px rgb(188 201 218 / 0.5)',
+        'glow-mist': '0 18px 50px -16px rgb(179 194 222 / 0.5)',
       },
       backdropBlur: { xs: '2px' },
       keyframes: {
@@ -60,6 +67,9 @@ export default {
         gradientPan: { '0%,100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
         kineticUp: { '0%': { opacity: '0', transform: 'translateY(26px)', filter: 'blur(6px)' }, '100%': { opacity: '1', transform: 'translateY(0)', filter: 'blur(0)' } },
         borderSpin: { '0%': { transform: 'rotate(0deg)' }, '100%': { transform: 'rotate(360deg)' } },
+        goldSweep: { '0%': { backgroundPosition: '0% 50%' }, '100%': { backgroundPosition: '200% 50%' } },
+        halo: { '0%,100%': { opacity: '0.55', transform: 'scale(0.98)' }, '50%': { opacity: '0.9', transform: 'scale(1.04)' } },
+        riseIn: { '0%': { opacity: '0', transform: 'translateY(18px) scale(0.985)' }, '100%': { opacity: '1', transform: 'translateY(0) scale(1)' } },
       },
       animation: {
         pulsering: 'pulsering 1.6s ease-out infinite', shimmer: 'shimmer 1.4s infinite', drift: 'drift 22s ease-in-out infinite',
@@ -67,6 +77,7 @@ export default {
         'ring-spin': 'ringSpin 26s linear infinite', ticker: 'ticker 38s linear infinite', iridesce: 'iridesce 14s ease-in-out infinite',
         'chrome-sweep': 'chromeSweep 9s ease-in-out infinite', glint: 'glint 7s ease-in-out infinite',
         aurora: 'gradientPan 16s ease-in-out infinite', kinetic: 'kineticUp 0.7s cubic-bezier(0.2,0.7,0.2,1) both', 'border-spin': 'borderSpin 8s linear infinite',
+        'gold-sweep': 'goldSweep 6s linear infinite', halo: 'halo 7s ease-in-out infinite', rise: 'riseIn 0.55s cubic-bezier(0.2,0.7,0.2,1) both',
       },
     },
   },

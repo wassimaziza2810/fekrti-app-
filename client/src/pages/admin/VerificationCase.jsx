@@ -80,7 +80,7 @@ function ChecklistLine({ line, value, onChange }) {
   const { t } = useTranslation()
   const mark = value?.mark
   return (
-    <li className="rounded-xl bg-white p-3 ring-1 ring-ink-100">
+    <li className="panel rounded-xl p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-navy-900">{t(`admin.room.lines.${line.id}`)}</p>
@@ -329,7 +329,7 @@ export default function VerificationCase() {
           </section>
 
           {open ? (
-            <div className="sticky bottom-24 z-10 flex flex-wrap gap-2 rounded-2xl bg-white/90 p-3 shadow-lift ring-1 ring-ink-100 backdrop-blur md:bottom-4 [&>button]:min-w-[10rem] [&>button]:flex-1">
+            <div className="sticky bottom-24 z-10 flex flex-wrap gap-2 glass-3d rounded-2xl p-3 md:bottom-4 [&>button]:min-w-[10rem] [&>button]:flex-1">
               <button type="button" disabled={busy} onClick={() => decide(isProject ? 'approved' : 'verified')} className="btn-invest"><CircleCheck className="h-4 w-4" aria-hidden />{t('admin.room.approve')}</button>
               <button type="button" disabled={busy} onClick={() => (setNote(''), setDialog('changes'))} className="btn-outline"><PenLine className="h-4 w-4" aria-hidden />{t('admin.room.requestChanges')}</button>
               <button type="button" disabled={busy} onClick={() => (setNote(''), setDialog('reject'))} className="btn border border-terracotta-200 bg-white text-terracotta-700 hover:bg-terracotta-50"><CircleX className="h-4 w-4" aria-hidden />{t('admin.room.reject')}</button>
@@ -360,7 +360,7 @@ export default function VerificationCase() {
 
       <Modal open={!!dialog} onClose={() => setDialog(null)} title={t(dialog === 'reject' ? 'admin.room.rejectTitle' : 'admin.room.changesTitle')}>
         {dialog === 'changes' && (
-          <div className="mb-3 rounded-xl bg-gold-50 p-3 text-sm text-sand-900">
+          <div className="mb-3 rounded-xl bg-gold-50/80 p-3 text-sm text-navy-900 ring-1 ring-gold-300/70">
             {fields.length ? `${t('shared.verify.toFix')}: ${fields.map((f) => t(`shared.verify.fields.${f}`)).join(', ')}` : t('admin.room.pickLines')}
           </div>
         )}

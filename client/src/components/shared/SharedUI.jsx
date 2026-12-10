@@ -55,7 +55,7 @@ export function FilterTabs({ items, value, onChange, label }) {
             type="button"
             aria-selected={on}
             onClick={() => onChange(it.id)}
-            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${on ? 'bg-navy-900 text-white' : 'bg-white text-ink-700 ring-1 ring-ink-200 hover:ring-navy-300'}`}
+            className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${on ? 'bg-[linear-gradient(135deg,#1b47e8,#10244f)] text-white shadow-glow-azure' : 'bg-white/70 text-ink-700 ring-1 ring-white/90 backdrop-blur-md hover:ring-gold-300'}`}
           >
             {it.label}
             {it.count != null && <span className={`rounded-full px-2 py-0.5 text-xs tabular-nums ${on ? 'bg-white/15 text-white' : 'bg-ink-100 text-ink-700'}`}>{it.count}</span>}

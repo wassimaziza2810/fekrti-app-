@@ -41,7 +41,7 @@ export default function InvestorPlan({ user, showCards = true }) {
   const stat = (icon, label, value, used, max) => {
     const Icon = icon
     return (
-      <div className="rounded-2xl border border-ink-100 bg-white p-4">
+      <div className="rounded-2xl border border-navy-900/15 bg-white p-4">
         <dt className="flex items-center gap-2 text-sm text-ink-600">
           <Icon className="h-4 w-4 shrink-0 text-navy-800" aria-hidden />
           {label}
@@ -66,14 +66,14 @@ export default function InvestorPlan({ user, showCards = true }) {
       <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {stat(FolderSearch, t('investor.plan.projects'), t('investor.plan.projectsValue', { used: reached, max: plan.maxProjects ?? '∞' }), reached, plan.maxProjects)}
         {stat(Wallet, t('investor.plan.invested'), t('investor.plan.investedValue', { used: formatTND(invested), max: formatTND(plan.maxTotal) }), invested, plan.maxTotal)}
-        <div className="rounded-2xl border border-ink-100 bg-white p-4">
+        <div className="rounded-2xl border border-navy-900/15 bg-white p-4">
           <dt className="flex items-center gap-2 text-sm text-ink-600">
             <Percent className="h-4 w-4 shrink-0 text-navy-800" aria-hidden />
             {t('investor.plan.offers')}
           </dt>
           <dd className="mt-1 text-lg font-semibold tabular-nums text-navy-900">{plan.offersDiscount ? `−${plan.offersDiscount}%` : t('investor.plan.offersNone')}</dd>
         </div>
-        <div className="rounded-2xl border border-ink-100 bg-white p-4">
+        <div className="rounded-2xl border border-navy-900/15 bg-white p-4">
           <dt className="flex items-center gap-2 text-sm text-ink-600">
             <BadgeCheck className="h-4 w-4 shrink-0 text-navy-800" aria-hidden />
             {t('investor.plan.verification')}
