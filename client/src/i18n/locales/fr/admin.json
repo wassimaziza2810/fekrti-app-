@@ -9,7 +9,7 @@
   },
   "money": {
     "title": "Argent",
-    "intro": "Les fonds, les libérations, les remboursements et les revenus. Les cartes ne montrent que les 2 premiers et les 4 derniers chiffres.",
+    "intro": "Fonds, libérations, remboursements et revenus. Les cartes montrent seulement les 2 premiers chiffres.",
     "reserved": {
       "title": "Fonds réservés",
       "empty": "Aucun fonds réservé pour l'instant.",
@@ -32,13 +32,51 @@
         "done": "Libéré",
         "disputed": "Contesté",
         "closed": "Clôturé"
-      }
+      },
+      "next": {
+        "first": "1re tranche",
+        "second": "2e tranche"
+      },
+      "tickets": "{{count}} investissement(s)",
+      "approveFirst": "Approuver la 1re tranche",
+      "approveSecond": "Approuver la 2e tranche",
+      "approved": "Déblocage approuvé.",
+      "waitingUntil": "Possible à partir du {{date}}",
+      "notFunded": "Objectif pas encore atteint"
     },
     "refunds": {
+      "reference": "Référence du virement",
+      "referenceHint": "Référence du virement bancaire",
+      "proof": "Preuve du virement",
+      "proofHint": "Facultatif : un reçu bancaire (image ou PDF, 5 Mo max). Il reste privé.",
       "title": "Remboursements à vérifier",
       "text": "{{count}} remboursement(s) en attente, {{total}} au total.",
       "emptyTitle": "Aucun remboursement en attente",
       "emptyText": "Les remboursements automatiques apparaissent ici dès qu'un projet se termine sous 30 % de son objectif."
+    },
+    "payouts": {
+      "title": "Partage de revenus à payer",
+      "text": "Chaque mois déclaré crée un versement par investisseur. Marquez-le payé une fois le virement fait, avec sa référence et la preuve : l'investisseur reçoit alors un reçu.",
+      "filter": "Statut des versements",
+      "status": {
+        "due": "À payer",
+        "paid": "Payé"
+      },
+      "emptyTitle": "Aucun versement à payer",
+      "emptyPaidTitle": "Aucun versement payé",
+      "emptyText": "Les versements apparaissent dès qu'un porteur déclare un mois de revenus sur son projet.",
+      "dueTotal": "{{count}} versement(s) en attente, {{total}} au total.",
+      "paidTotal": "{{count}} versement(s) payé(s), {{total}} au total.",
+      "month": "Mois {{month}}",
+      "paidOn": "Payé le {{date}}",
+      "reference": "Référence du virement pour {{investor}}",
+      "referenceHint": "Référence du virement bancaire",
+      "proof": "Preuve du virement",
+      "proofHint": "Facultatif : un reçu bancaire (image ou PDF, 5 Mo max). Il reste privé.",
+      "markPaid": "Marquer comme payé",
+      "paid": "Versement marqué payé. L'investisseur peut télécharger le reçu.",
+      "receipt": "Reçu",
+      "viewProof": "Voir la preuve"
     },
     "revenue": {
       "title": "Revenus par mois",
@@ -51,7 +89,7 @@
     },
     "cards": {
       "title": "Cartes",
-      "text": "Deux premiers chiffres et statut seulement : le numéro complet n'est jamais conservé.",
+      "text": "Seuls les 2 premiers chiffres et le statut sont affichés : le numéro complet n'est jamais enregistré.",
       "empty": "Aucune carte enregistrée.",
       "expiry": "expire {{date}}",
       "brand": {
@@ -62,6 +100,25 @@
         "valid": "Valide",
         "expired": "Expirée",
         "unknown": "Sans date"
+      }
+    },
+    "declarations": {
+      "title": "Chiffre d'affaires déclaré",
+      "text": "Pièces justificatives des propriétaires. {{count}} déclaration(s) signalée(s) à vérifier.",
+      "empty": "Aucune déclaration pour le moment.",
+      "note": "Note (optionnel)",
+      "view": "Ouvrir la pièce",
+      "flag": "Signaler",
+      "clear": "Vérifiée",
+      "saved": "Déclaration mise à jour.",
+      "status": {
+        "normal": "Normale",
+        "flagged": "Signalée",
+        "cleared": "Vérifiée"
+      },
+      "reason": {
+        "large_change": "Variation de plus de 50 % sur un mois",
+        "manual": "Signalée par l'admin"
       }
     }
   },
@@ -115,7 +172,11 @@
     "statusChartText_one": "{{count}} projet sur la plateforme.",
     "statusChartText_other": "{{count}} projets sur la plateforme.",
     "sectorChart": "Projets par secteur",
-    "sectorChartText": "Tous statuts confondus. Survolez une barre pour voir le montant levé."
+    "sectorChartText": "Tous statuts confondus. Survolez une barre pour voir le montant levé.",
+    "refunds": "Remboursements",
+    "refundsSub": "{{pending}} à examiner · {{approved}} approuvés à payer",
+    "refundsLoading": "Demandes, paiements et soldes",
+    "refundsCta": "Ouvrir"
   },
   "users": {
     "intro": "Les comptes réels de la plateforme. Vérifiez une identité après contrôle des pièces.",
@@ -162,7 +223,19 @@
     "rulesNo": "Pas encore acceptée",
     "projects_one": "Son projet ({{count}})",
     "projects_other": "Ses projets ({{count}})",
-    "noProjects": "Aucun projet lancé pour l'instant."
+    "noProjects": "Aucun projet lancé pour l'instant.",
+    "reset": {
+      "title": "Réinitialisation du mot de passe",
+      "text": "Aucun e-mail n'est envoyé. Générez un lien à usage unique et remettez-le vous-même à cet utilisateur.",
+      "button": "Générer un lien de réinitialisation",
+      "busy": "Génération…",
+      "linkLabel": "Lien à usage unique",
+      "expires": "Sert une seule fois. Expire le {{date}}.",
+      "note": "Envoyez-le par votre canal habituel. Ce lien n'est affiché que maintenant.",
+      "hint": "Un nouveau lien annule tous les anciens liens de cet utilisateur.",
+      "copy": "Copier le lien",
+      "copied": "Copié"
+    }
   },
   "projects": {
     "intro": "Les projets en attente passent en premier, du plus ancien au plus récent.",
@@ -408,7 +481,8 @@
       "complete": "Contenu complet",
       "notMisleading": "Contenu non trompeur",
       "sectorAllowed": "Secteur autorisé",
-      "logo": "Logo correct"
+      "logo": "Logo correct",
+      "proof": "Preuve que le projet existe"
     },
     "approve": "Approuver",
     "requestChanges": "Demander des corrections",
@@ -450,9 +524,22 @@
       "payment_failed": "Paiement échoué",
       "refund_due": "Remboursement à effectuer",
       "refund_done": "Remboursement effectué"
+    },
+    "proofs": {
+      "title": "Preuve que le projet existe",
+      "received": "Reçue",
+      "missing": "Manquante",
+      "missingText": "Aucune preuve que le projet existe. Demandez-les avant d'approuver.",
+      "view": "Ouvrir",
+      "kind": {
+        "invoice": "Facture",
+        "quote": "Devis",
+        "photo": "Photo"
+      }
     }
   },
   "payments": {
+    "reference": "Référence du virement",
     "title": "Paiements",
     "intro": "Paiements par carte (démonstration) et remboursements de 50 % à effectuer à la main.",
     "filter": "Filtrer par statut",
@@ -558,5 +645,66 @@
       "maxPerProjectPct": "Plafond par projet (%)",
       "minInvestTnd": "Ticket minimum (TND)"
     }
+  },
+  "refunds": {
+    "title": "Remboursements",
+    "intro": "Toutes les demandes de remboursement des porteurs et des investisseurs. Approuvez ou refusez, payez par virement avec la référence et la preuve, et vérifiez le solde de chaque compte.",
+    "toReview": "À examiner",
+    "toPay": "Approuvés, à payer",
+    "paidLabel": "Payés",
+    "count": "{{count}} demande(s)",
+    "balancesTitle": "Solde par utilisateur",
+    "balancesText": "Ce que l'utilisateur a payé, moins ce que Fekrti a remboursé. Les demandes ouvertes sont à part.",
+    "balancesEmpty": "Aucun paiement ni remboursement pour l'instant.",
+    "colUser": "Utilisateur",
+    "colRole": "Compte",
+    "colPaid": "Payé",
+    "colRefunded": "Remboursé",
+    "colAsked": "Remboursement demandé",
+    "colBalance": "Solde",
+    "requestsTitle": "Demandes",
+    "filters": "Filtrer les demandes",
+    "all": "Toutes",
+    "emptyTitle": "Aucune demande",
+    "emptyText": "Les nouvelles demandes apparaissent ici.",
+    "amount": "Montant à rembourser",
+    "reason": "Motif",
+    "answer": "Réponse de l'équipe",
+    "paidOn": "Payé le {{date}}",
+    "note": "Message à l'utilisateur (facultatif)",
+    "approve": "Approuver",
+    "refuse": "Refuser",
+    "payHint": "Quand le virement est fait, saisissez sa référence et gardez une preuve. L'utilisateur reçoit alors un reçu et son solde change.",
+    "reference": "Référence du virement",
+    "proof": "Preuve du virement (facultatif)",
+    "markPaid": "Marquer payé",
+    "proofHint": "La preuve est privée : administrateurs seulement.",
+    "receipt": "Reçu",
+    "viewProof": "Preuve",
+    "done": "Demande mise à jour.",
+    "paidDone": "Remboursement marqué payé."
+  },
+  "adminRole": {
+    "principal": "Admin principal",
+    "verifier": "Admin vérificateur"
+  },
+  "cercle": {
+    "title": "Le Cercle",
+    "text": "Demandes et membres du Cercle. L'admin principal accepte 10 nouveaux membres par trimestre ; le membre paie ensuite 650 DT par an.",
+    "quarter": "{{approved}} / {{limit}} acceptés ce trimestre",
+    "full": "Quota du trimestre atteint : attendez le trimestre suivant.",
+    "empty": "Aucune demande pour l'instant.",
+    "status": {
+      "pending": "En attente",
+      "approved": "Acceptée, à payer",
+      "active": "Membre actif",
+      "rejected": "Refusée"
+    },
+    "approve": "Accepter",
+    "reject": "Refuser",
+    "until": "Membre actif jusqu'au {{date}}",
+    "requested": "Demande du {{date}}",
+    "approvedToast": "Demande acceptée. Le membre peut payer sa cotisation.",
+    "rejectedToast": "Demande refusée."
   }
 }

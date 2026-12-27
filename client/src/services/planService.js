@@ -93,7 +93,7 @@ export function feeFor(amountNeeded) {
   return { amount, fee: tier.feeMillimes / 1000, tier: FEE_TIERS.indexOf(tier), upToTnd: tier.upToTnd }
 }
 
-/** What the investor's plan allows right now (limits, offers discount, instant verification). */
+/** What the investor's plan allows right now (investment ceiling per project, total and project count). */
 export const investorLimits = (user) => planById(effectivePlan(user), 'investor')
 
 export const showsAds = (user) => user?.role === 'owner' && effectivePlan(user) === 'basic'

@@ -10,6 +10,13 @@ export function ProtectedRoute({ roles }) {
   return <Outlet />
 }
 
+// Phase 3: money, settings and insights are for the principal admin only (the server refuses the verifier too).
+export function PrincipalRoute() {
+  const { user } = useAuth()
+  if (user?.adminRole === 'verifier') return <Navigate to="/403" replace />
+  return <Outlet />
+}
+
 export function GuestRoute() {
   const { user } = useAuth()
   return user ? <Navigate to={homeFor(user.role)} replace /> : <Outlet />

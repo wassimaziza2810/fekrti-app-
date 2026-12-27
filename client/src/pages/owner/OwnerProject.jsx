@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ShieldOff, SearchX, Heart, Star, FileText, MapPin, Tag, CalendarDays, RotateCcw, Clock3, HandHeart, Lock } from 'lucide-react'
+import { ChevronLeft, ShieldOff, SearchX, Heart, Star, FileText, MapPin, Tag, CalendarDays, RotateCcw, Clock3, HandHeart, Lock, ShieldCheck, Upload, Trash2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
+import { readImage, readPdf } from '../../components/FileDrop'
 import { useAsync, Skeleton, EmptyState, ProgressBar, StarRating } from '../../components/ui'
 import ProjectLogo, { ProjectCover } from '../../components/ProjectLogo'
 import Avatar from '../../components/Avatar'
@@ -32,9 +34,15 @@ export default function OwnerProject() {
   const { id } = useParams()
   const { t } = useTranslation()
   const { user } = useAuth()
+  const toast = useToast()
   const project = useAsync(() => projectService.getById(id), [id])
   const interests = useAsync(() => interestService.forOwner(user.email).then((list) => list.filter((i) => i.projectId === id)), [id, user.email])
   const [editing, setEditing] = useState(false)
+  // Revenue share (terms + declarations): only for an approved project.
+  const share = useAsync(() => (project.data && ['approved', 'completed'].includes(project.data.status) ? projectService.shareTerms(id) : Promise.resolve(null)), [id, project.data?.status])
+  const [proofKind, setProofKind] = useState('invoice')
+  const [proofBusy, setProofBusy] = useState(false)
+  const [rev, setRev] = useState({ month: new Date().toISOString().slice(0, 7), revenue: '', file: null, busy: false })
   const p = project.data
   useDocumentTitle(p ? t('owner.titles.project', { name: p.name }) : t('owner.titles.atelier'))
 
@@ -73,6 +81,49 @@ export default function OwnerProject() {
   const pct = p.amountNeeded ? Math.round((p.amountRaised / p.amountNeeded) * 100) : 0
   const timeline = [...(p.investments || [])].sort((a, b) => new Date(b.date) - new Date(a.date))
   const stage = pick(referenceData.STAGES.find((s) => s.id === p.stage)?.label)
+  const proofEditable = ['draft', 'changes_requested', 'rejected'].includes(p.status)
+
+  const addProof = async (file) => {
+    setProofBusy(true)
+    try {
+      const dataUrl = file.type === 'application/pdf' ? await readPdf(file) : await readImage(file, 1600)
+      await projectService.addProof(p.id, { kind: proofKind, name: file.name, dataUrl })
+      toast(t('owner.project.proofAdded'), 'success')
+      project.reload()
+    } catch (err) {
+      toast(t(['PROOF_LIMIT', 'FILE_TOO_LARGE'].includes(err.code) ? `errors.${err.code}` : 'owner.project.proofFailed'), 'error')
+    } finally {
+      setProofBusy(false)
+    }
+  }
+
+  const removeProof = async (proofId) => {
+    setProofBusy(true)
+    try {
+      await projectService.removeProof(p.id, proofId)
+      project.reload()
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setProofBusy(false)
+    }
+  }
+
+  const declareRevenue = async (e) => {
+    e.preventDefault()
+    if (!rev.file) return toast(t('owner.project.revenue.docRequired'), 'error')
+    setRev((r) => ({ ...r, busy: true }))
+    try {
+      const out = await projectService.declareRevenue(p.id, { month: rev.month, revenue: Number(rev.revenue), document: rev.file })
+      toast(t(out.status === 'flagged' ? 'owner.project.revenue.flaggedToast' : 'owner.project.revenue.successToast'), 'success')
+      setRev((r) => ({ ...r, revenue: '', file: null, busy: false }))
+      project.reload()
+      share.reload()
+    } catch (err) {
+      toast(t(['DOCUMENT_REQUIRED', 'VALIDATION_ERROR', 'SHARE_ALREADY_DECLARED', 'FILE_TOO_LARGE'].includes(err.code) ? `errors.${err.code}` : 'owner.project.revenue.failed'), 'error')
+      setRev((r) => ({ ...r, busy: false }))
+    }
+  }
 
   return (
     <div className="pb-24 md:pb-12">
@@ -220,6 +271,106 @@ export default function OwnerProject() {
             <p className="text-sm text-ink-600">{t('owner.project.noInvestments')}</p>
           )}
         </Block>
+
+        <Block title={t('owner.project.proofs')} icon={ShieldCheck}>
+          {p.proofs?.length ? (
+            <ul className="space-y-2">
+              {p.proofs.map((pf) => (
+                <li key={pf.id} className="tile flex items-center gap-3 rounded-xl p-3">
+                  <FileText className="h-5 w-5 shrink-0 text-gold-600" aria-hidden />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold text-ink-500">{t(`owner.launch.funding.proofKinds.${pf.kind}`, { defaultValue: pf.kind })}</span>
+                    <span className="block truncate text-sm font-medium text-navy-900" dir="auto">{pf.name}</span>
+                  </span>
+                  {proofEditable && (
+                    <button type="button" disabled={proofBusy} onClick={() => removeProof(pf.id)} aria-label={t('owner.project.proofRemove', { name: pf.name })} className="icon-btn shrink-0 text-ink-600 hover:bg-terracotta-50 hover:text-terracotta-700">
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-600">{t('owner.project.noProofs')}</p>
+          )}
+          {proofEditable && (
+            <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+              <div>
+                <label htmlFor="op-proof-kind" className="label">{t('owner.launch.funding.proofKind')}</label>
+                <select id="op-proof-kind" value={proofKind} onChange={(e) => setProofKind(e.target.value)} className="input">
+                  {['invoice', 'quote', 'photo'].map((k) => <option key={k} value={k}>{t(`owner.launch.funding.proofKinds.${k}`)}</option>)}
+                </select>
+              </div>
+              <>
+                <label htmlFor="op-proof-file" className="btn-outline cursor-pointer">
+                  <Upload className="h-4 w-4" aria-hidden />
+                  {t('owner.launch.funding.proofAdd')}
+                </label>
+                <input
+                  id="op-proof-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="sr-only"
+                  disabled={proofBusy}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0]
+                    e.target.value = ''
+                    if (f) addProof(f)
+                  }}
+                />
+              </>
+            </div>
+          )}
+          <p className="mt-3 text-xs text-ink-500">{t('owner.project.proofsNote')}</p>
+        </Block>
+
+        {['approved', 'completed'].includes(p.status) && (
+          <Block title={t('owner.project.revenue.title')} icon={FileText} className="lg:col-span-3">
+            <p className="text-sm text-ink-600">{t('owner.project.revenue.text', { pct: share.data?.pct ?? p.revenueSharePct ?? '' })}</p>
+            <form onSubmit={declareRevenue} noValidate className="mt-4 grid gap-3 sm:grid-cols-[10rem_12rem_1fr_auto] sm:items-end">
+              <div>
+                <label htmlFor="rev-month" className="label">{t('owner.project.revenue.month')}</label>
+                <input id="rev-month" type="month" value={rev.month} onChange={(e) => setRev((r) => ({ ...r, month: e.target.value }))} className="input" required />
+              </div>
+              <div>
+                <label htmlFor="rev-amount" className="label">{t('owner.project.revenue.revenue')}</label>
+                <input id="rev-amount" type="number" inputMode="numeric" min={0} value={rev.revenue} onChange={(e) => setRev((r) => ({ ...r, revenue: e.target.value }))} className="input tabular-nums" required />
+              </div>
+              <div>
+                <label htmlFor="rev-doc" className="label">{t('owner.project.revenue.document')}</label>
+                <input
+                  id="rev-doc"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  onChange={(e) => setRev((r) => ({ ...r, file: e.target.files?.[0] || null }))}
+                  className="input py-2"
+                  required
+                />
+              </div>
+              <button type="submit" disabled={rev.busy} className="btn-owner justify-center">
+                <Upload className="h-4 w-4" aria-hidden />
+                {t(rev.busy ? 'owner.project.revenue.submitting' : 'owner.project.revenue.submit')}
+              </button>
+            </form>
+            <h3 className="mt-5 text-base">{t('owner.project.revenue.listTitle')}</h3>
+            {share.data?.declarations?.length ? (
+              <ul className="mt-2 space-y-2">
+                {share.data.declarations.map((d) => (
+                  <li key={d.id} className="tile flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 text-sm">
+                    <span className="font-semibold tabular-nums text-navy-900">{d.month}</span>
+                    <span className="tabular-nums">{formatTND(d.revenue)}</span>
+                    <span className="min-w-0 truncate text-ink-600" dir="auto">{d.documentName}</span>
+                    <span className={`pill ${d.status === 'flagged' ? 'bg-terracotta-50 text-terracotta-800' : d.status === 'cleared' ? 'bg-emerald-100 text-emerald-800' : 'bg-ink-100 text-ink-700'}`}>
+                      {t(`owner.project.revenue.status.${d.status}`, { defaultValue: d.status })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ink-600">{t('owner.project.revenue.empty')}</p>
+            )}
+          </Block>
+        )}
 
         <Block title={t('owner.project.documents')} icon={Lock}>
           {p.documents?.length ? (

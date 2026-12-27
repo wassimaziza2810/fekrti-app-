@@ -11,6 +11,7 @@ import ScrollProgress from '../components/ScrollProgress'
 import { BOTTOM_NAV, TOP_NAV } from '../components/navConfig'
 import { useAdminPending } from '../hooks/useAdminPending'
 import { FloatingHelp } from '../components/Contact'
+import RefundRequest from '../components/RefundRequest'
 import { useAuth } from '../context/AuthContext'
 import { homeFor } from '../services/authService'
 
@@ -64,6 +65,8 @@ export default function AppLayout() {
   const { user } = useAuth()
   const loc = useLocation()
   const role = user.role
+  // Phase 3: the verifier admin does not see the money / settings / insights links (the server refuses them too).
+  const topNav = (TOP_NAV[role] || []).filter((l) => !l.principalOnly || user.adminRole !== 'verifier')
 
   useEffect(() => {
     if (!loc.hash) { window.scrollTo(0, 0); return }
@@ -80,7 +83,7 @@ export default function AppLayout() {
         <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-4">
           <Logo to={homeFor(role)} />
           <nav aria-label={t('common.mainNav')} className="hidden items-center gap-1 md:flex">
-            {TOP_NAV[role].map((l) => (
+            {topNav.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${isActive ? 'nav-pill nav-pill-active' : 'nav-pill'}`}>
                 {t(`nav.${l.key}`)}
                 {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
@@ -103,6 +106,7 @@ export default function AppLayout() {
         </motion.div>
       </main>
       <FloatingHelp />
+      <RefundRequest />
 
       <nav aria-label={t('common.mobileNav')} className="fixed inset-x-2 bottom-2 z-40 rounded-3xl border border-white/80 pb-[env(safe-area-inset-bottom)] shadow-glass-3d backdrop-blur-2xl backdrop-saturate-150 md:hidden" style={{ background: 'linear-gradient(170deg, rgb(255 255 255 / 0.9), rgb(244 247 255 / 0.72))' }}>
         <ul className="flex h-16 items-stretch justify-around">

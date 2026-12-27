@@ -44,7 +44,7 @@
     },
     "plans": {
       "title": "Your plan",
-      "text": "More visibility in the ranking, and a bigger discount on your launches."
+      "text": "A lower commission on funds raised, more files in review at the same time and fuller statistics. A paid plan never changes your place in the ranking."
     },
     "contact": {
       "title": "Talk to the team",
@@ -261,8 +261,6 @@
   "myPlan": {
     "title": "My plan",
     "fee": "Your plan",
-    "feeOriginal": "Base price {{amount}}",
-    "feeDiscount": "Your discount −{{value}}%",
     "upgrade": "Upgrade my plan",
     "top": "You already have the most complete plan.",
     "modalTitle": "Choose a plan"
@@ -388,7 +386,17 @@
       "namePlaceholder": "Name",
       "rolePlaceholder": "Role",
       "addMember": "Add a member",
-      "removeMember": "Remove member {{n}}"
+      "removeMember": "Remove member {{n}}",
+      "proofTitle": "Proof that the project exists",
+      "proofHint": "Add 1 to 3 pieces (invoice, quote, photo). They stay private: only the admin sees them during the review.",
+      "proofKind": "Kind of proof",
+      "proofKinds": {
+        "invoice": "Invoice",
+        "quote": "Quote",
+        "photo": "Photo"
+      },
+      "proofAdd": "Add a proof",
+      "proofRemove": "Remove {{name}}"
     },
     "review": {
       "title": "Review and launch",
@@ -400,8 +408,6 @@
       "team": "Team",
       "teamOnlyYou": "Just you for now",
       "fee": "Launch fee",
-      "base": "Base price",
-      "discount": "{{plan}} discount",
       "total": "Total",
       "pay": "Payment coming soon",
       "payNote": "Card payment (demo for now).",
@@ -452,7 +458,33 @@
     "changesTitle": "The Fekrti team asks for changes",
     "inReviewNote": "Under moderation. The team is checking your file, usually in under 48 hours.",
     "draftTitle": "Draft project",
-    "unfundedNote": "The funding window ended with no confirmed investment. 50% of the fee is refunded to you."
+    "unfundedNote": "The funding window ended with no confirmed investment. 50% of the fee is refunded to you.",
+    "proofs": "Proof that the project exists",
+    "noProofs": "No proof added yet.",
+    "proofsNote": "These files stay private. Only the admin sees them during the review.",
+    "proofAdded": "Proof added.",
+    "proofFailed": "Could not add the proof. Check the file (image or PDF, 5 MB max).",
+    "proofRemove": "Remove {{name}}",
+    "revenue": {
+      "title": "Monthly revenue",
+      "text": "Declare each month's revenue with its supporting document. The investors' share is {{pct}}%.",
+      "month": "Month",
+      "revenue": "Revenue (TND)",
+      "document": "Supporting document (image or PDF)",
+      "submit": "Declare",
+      "submitting": "Sending…",
+      "docRequired": "Add the supporting document.",
+      "successToast": "Declaration saved.",
+      "flaggedToast": "Declaration saved. A large change was flagged for the admin.",
+      "failed": "Could not save the declaration.",
+      "listTitle": "Declarations",
+      "empty": "No declaration yet.",
+      "status": {
+        "normal": "Normal",
+        "flagged": "Flagged",
+        "cleared": "Cleared"
+      }
+    }
   },
   "invest": {
     "title": "Investments to confirm",

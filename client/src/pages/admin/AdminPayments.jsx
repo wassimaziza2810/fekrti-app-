@@ -17,10 +17,11 @@ export default function AdminPayments() {
   const [status, setStatus] = useState('refund_due')
   const list = useAsync(() => paymentService.list(status), [status])
   const [notes, setNotes] = useState({})
+  const [refs, setRefs] = useState({})
 
   const settle = async (p) => {
     try {
-      await paymentService.markRefunded(p.id, notes[p.id] || '')
+      await paymentService.markRefunded(p.id, { note: notes[p.id] || '', reference: refs[p.id] || '' })
       toast(t('admin.payments.refunded'), 'success')
       list.reload()
     } catch (err) {
@@ -50,7 +51,9 @@ export default function AdminPayments() {
               <li key={p.id} className="panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-navy-900">
-                    {t(`ui.payment.purpose.${p.purpose}`, { plan: p.plan && t(`ui.plans.${p.plan}.name`), project: p.projectName || '' })}
+                    {p.purpose === 'refund' && !p.refundOf
+                      ? t('shared.profile.refundReceived')
+                      : t(`ui.payment.purpose.${p.purpose}`, { plan: p.plan && t(`ui.plans.${p.plan}.name`), project: p.projectName || '' })}
                     <span className="ms-2 text-sm font-normal text-ink-600">{p.user?.name} · {p.user?.email}</span>
                   </p>
                   <span className="text-lg font-bold tabular-nums text-navy-900">{formatTND(tnd(p.amount), { decimals: 3 })}</span>
@@ -61,6 +64,10 @@ export default function AdminPayments() {
                 </p>
                 {p.status === 'refund_due' && (
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <label className="flex-1">
+                      <span className="sr-only">{t('admin.payments.reference')}</span>
+                      <input value={refs[p.id] || ''} onChange={(e) => setRefs((n) => ({ ...n, [p.id]: e.target.value }))} placeholder={t('admin.payments.reference')} className="input" />
+                    </label>
                     <label className="flex-1">
                       <span className="sr-only">{t('admin.payments.note')}</span>
                       <input value={notes[p.id] || ''} onChange={(e) => setNotes((n) => ({ ...n, [p.id]: e.target.value }))} placeholder={t('admin.payments.note')} className="input" />

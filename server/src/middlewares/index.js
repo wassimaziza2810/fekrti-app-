@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken'
 import { validationResult } from 'express-validator'
 import User from '../models/User.js'
+import { tokenIssuedBefore } from '../services/resetRules.js'
+import { canAdmin } from '../services/adminRoles.js'
 
 export class ApiError extends Error {
   constructor(status, code, fields) {
@@ -13,8 +15,9 @@ export async function requireAuth(req, _res, next) {
   const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
   if (!token) return next(new ApiError(401, 'UNAUTHORIZED'))
   let sub
+  let iat
   try {
-    ;({ sub } = jwt.verify(token, process.env.JWT_SECRET))
+    ;({ sub, iat } = jwt.verify(token, process.env.JWT_SECRET))
   } catch (err) {
     return next(new ApiError(401, err.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'INVALID_TOKEN'))
   }
@@ -25,6 +28,7 @@ export async function requireAuth(req, _res, next) {
     return next(err)
   }
   if (!req.user || req.user.deletedAt) return next(new ApiError(401, 'INVALID_TOKEN')) // deleted accounts lose every session
+  if (tokenIssuedBefore(iat, req.user.passwordChangedAt)) return next(new ApiError(401, 'INVALID_TOKEN')) // password reset closes old sessions
   next()
 }
 
@@ -35,6 +39,9 @@ export const optionalAuth = (req, res, next) => (req.headers.authorization ? req
 export const requireVerified = (req, _res, next) => (req.user?.isVerified ? next() : next(new ApiError(403, 'NOT_VERIFIED')))
 
 export const requireRole = (...roles) => (req, _res, next) => (roles.includes(req.user.role) ? next() : next(new ApiError(403, 'FORBIDDEN')))
+
+/** Admin role check (Phase 3): verifier or principal, per action (see services/adminRoles.js). */
+export const requireAdmin = (action) => (req, _res, next) => (req.user?.role === 'admin' && canAdmin(req.user.adminRole, action) ? next() : next(new ApiError(403, 'FORBIDDEN')))
 
 export function validate(req, _res, next) {
   const result = validationResult(req)

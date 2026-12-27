@@ -48,7 +48,8 @@
     "verifications": "Vérifications",
     "insights": "Statistiques",
     "money": "Argent",
-    "payments": "Paiements"
+    "payments": "Paiements",
+    "refunds": "Remboursements"
   },
   "footer": {
     "blurb": "Fekrti relie les porteurs de projets tunisiens aux investisseurs qui cherchent des idées fiables.",
@@ -104,7 +105,26 @@
     "SHARE_ALREADY_DECLARED": "Le chiffre d'affaires de ce mois est déjà déclaré.",
     "NO_FUNDED_TICKETS": "Aucun investissement confirmé : il n'y a rien à répartir ce mois-ci.",
     "RETRACTION_CLOSED": "Le délai de rétractation de 48 h est passé.",
-    "CONTEST_CLOSED": "Le délai de contestation de 72 h est passé."
+    "CONTEST_CLOSED": "Le délai de contestation de 72 h est passé.",
+    "REFUND_ALREADY_ASKED": "Vous avez déjà une demande de remboursement ouverte.",
+    "NOTHING_PAID": "Vous n'avez encore aucun paiement réussi.",
+    "REFUND_NOTHING_LEFT": "Vous avez déjà été remboursé en totalité. Il ne reste rien à rembourser.",
+    "PROOF_REQUIRED": "Ajoutez au moins une preuve que le projet existe (photo, devis ou facture).",
+    "PROOF_LIMIT": "3 preuves au maximum par projet.",
+    "DOCUMENT_REQUIRED": "Ajoutez le document qui justifie le chiffre d’affaires.",
+    "RELEASE_NOT_READY": "Ce déblocage n'est pas encore possible pour ce projet.",
+    "RELEASE_NOT_FUNDED": "Le projet n'est pas encore financé.",
+    "RISK_NOT_ACCEPTED": "Vous devez accepter l'avertissement de risque avant d'investir.",
+    "RESET_INVALID": "Ce lien de réinitialisation n'est pas valide ou a déjà servi.",
+    "RESET_EXPIRED": "Ce lien de réinitialisation a expiré. Demandez-en un nouveau à l'admin.",
+    "INVEST_CERCLE_MIN": "Montant trop bas pour un grand projet : {{min}} DT minimum.",
+    "CERCLE_EARLY": "Les grands projets ouvrent d'abord au Cercle pendant 48 h.",
+    "CERCLE_RESERVE": "20 % du grand projet reste réservé aux autres investisseurs.",
+    "CERCLE_REQUIREMENTS": "Votre compte ne remplit pas encore les conditions du Cercle.",
+    "CERCLE_ALREADY": "Votre demande est déjà envoyée ou approuvée.",
+    "CERCLE_ACTIVE": "Votre adhésion au Cercle est déjà active.",
+    "CERCLE_REQUIRED": "Le Cercle demande d'abord l'accord de l'admin.",
+    "CERCLE_FULL": "Le Cercle a déjà accepté 10 nouveaux membres ce trimestre."
   },
   "pages": {
     "landing": {
@@ -162,6 +182,10 @@
     "forgotPassword": {
       "title": "Mot de passe oublié",
       "desc": "Récupérez l'accès à votre compte."
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe",
+      "desc": "Choisissez un nouveau mot de passe avec votre lien."
     },
     "forbidden": {
       "title": "Accès refusé",
@@ -242,6 +266,14 @@
     "adminReports": {
       "title": "Signalements",
       "desc": "Traiter les signalements."
+    },
+    "profile": {
+      "title": "Mon profil",
+      "desc": "Vos informations et vos reçus."
+    },
+    "adminRefunds": {
+      "title": "Remboursements",
+      "desc": "Demandes, paiements et soldes des utilisateurs."
     }
   }
 }

@@ -192,20 +192,20 @@
   },
   "plan": {
     "title": "Your subscription",
-    "text": "Your plan sets how many projects you can reach, how much you can invest in total, and your offers discount.",
+    "text": "Your plan sets your investment ceiling: per project, in total and how many projects at a time.",
     "projects": "Projects reached",
     "projectsValue": "{{used}} / {{max}}",
     "invested": "Invested so far",
     "investedValue": "{{used}} of {{max}}",
-    "offers": "Offers discount",
-    "offersNone": "Not included",
     "verification": "Verification",
     "verificationStandard": "Standard review",
     "verificationPaid": "Instant for {{amount}}",
     "verificationFree": "Instant and free",
     "expires": "Active until {{date}}",
     "choose": "Choose a subscription",
-    "seePlans": "See the subscriptions"
+    "seePlans": "See the subscriptions",
+    "maxPerInvest": "Maximum per investment",
+    "maxPerInvestValue": "Up to {{amount}} per project"
   },
   "invest": {
     "title": "Record an investment",
@@ -254,7 +254,23 @@
     "fundHint": "The amount is charged to your card and held in reserve. You can withdraw within 48 hours.",
     "pay": "Pay by card",
     "paying": "Redirecting…",
-    "mine": "Your funding on this project"
+    "mine": "Your funding on this project",
+    "riskTitle": "Risk of loss",
+    "riskText": "Investing in a project carries a real risk: you can lose all or part of your money. Returns are not guaranteed.",
+    "riskCheck": "I have read the warning and I accept the risk of losing my money."
+  },
+  "payouts": {
+    "title": "Revenue share received",
+    "text": "Your part of each project's monthly revenue. Open a receipt to print it or save it as PDF.",
+    "month": "Month {{month}}",
+    "total": "Total received: {{total}}.",
+    "status": {
+      "due": "To be paid",
+      "paid": "Paid"
+    },
+    "receipt": "Receipt",
+    "emptyTitle": "No revenue share yet",
+    "emptyText": "Your share shows up here once the owner declares a month of revenue."
   },
   "room": {
     "title": "Message room",
@@ -288,5 +304,36 @@
     "sent": "Thank you! Your review will be published after the Fekrti team checks it.",
     "awaiting": "awaiting review",
     "rejected": "not published"
+  },
+  "cercle": {
+    "title": "The Circle",
+    "text": "The circle for big investors. Large projects (50,000 TND and more) open to the Circle first, and a share always stays for other investors.",
+    "requested": "Your request is sent. The admin will answer.",
+    "activeUntil": "Active member until {{date}}.",
+    "pendingText": "Request waiting for the admin.",
+    "approvedText": "Request approved. Pay the yearly fee to activate your membership.",
+    "join": "Ask to join the Circle",
+    "joinAgain": "Ask again",
+    "pay": "Pay {{amount}} and activate",
+    "renew": "Renew for {{amount}}",
+    "reason": {
+      "verified": "Verify your identity to ask for the Circle.",
+      "investments": "The Circle needs {{count}} confirmed investments.",
+      "months": "The Circle needs an account at least {{count}} months old."
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "active": "Active member",
+      "rejected": "Refused"
+    },
+    "values": {
+      "contribution": "{{amount}} per year",
+      "large": "Large projects from {{amount}}",
+      "ticket": "Minimum ticket {{amount}} on a large project",
+      "others": "{{pct}} % of each large project kept for others, from {{amount}}",
+      "early": "{{hours}} h early access on large projects",
+      "quarter": "{{count}} new members per quarter"
+    }
   }
 }

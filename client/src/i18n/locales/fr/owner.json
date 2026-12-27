@@ -44,7 +44,7 @@
     },
     "plans": {
       "title": "Votre offre",
-      "text": "Plus de visibilité dans le classement, et une remise plus forte sur vos lancements."
+      "text": "Une commission plus basse sur les fonds levés, plus de dossiers en revue en même temps et des statistiques plus fines. Une offre payée ne change jamais votre place au classement."
     },
     "contact": {
       "title": "Parlez à l'équipe",
@@ -261,8 +261,6 @@
   "myPlan": {
     "title": "Mon offre",
     "fee": "Votre abonnement",
-    "feeOriginal": "Prix de base {{amount}}",
-    "feeDiscount": "Votre remise −{{value}} %",
     "upgrade": "Améliorer mon offre",
     "top": "Vous profitez déjà de l'offre la plus complète.",
     "modalTitle": "Choisir une offre"
@@ -388,7 +386,17 @@
       "namePlaceholder": "Nom",
       "rolePlaceholder": "Rôle",
       "addMember": "Ajouter un membre",
-      "removeMember": "Retirer le membre {{n}}"
+      "removeMember": "Retirer le membre {{n}}",
+      "proofTitle": "Preuve que le projet existe",
+      "proofHint": "Ajoutez 1 à 3 pièces (facture, devis, photo). Elles restent privées : seul l'admin les voit pendant la vérification.",
+      "proofKind": "Type de pièce",
+      "proofKinds": {
+        "invoice": "Facture",
+        "quote": "Devis",
+        "photo": "Photo"
+      },
+      "proofAdd": "Ajouter une pièce",
+      "proofRemove": "Retirer {{name}}"
     },
     "review": {
       "title": "Vérifier et lancer",
@@ -400,8 +408,6 @@
       "team": "Équipe",
       "teamOnlyYou": "Vous seul pour l'instant",
       "fee": "Frais de lancement",
-      "base": "Prix de base",
-      "discount": "Remise {{plan}}",
       "total": "Total",
       "pay": "Paiement bientôt disponible",
       "payNote": "Paiement par carte bancaire (démonstration pour le moment).",
@@ -452,7 +458,33 @@
     "changesTitle": "L'équipe Fekrti demande des corrections",
     "inReviewNote": "En cours de modération. L'équipe vérifie votre dossier, souvent en moins de 48 h.",
     "draftTitle": "Projet en brouillon",
-    "unfundedNote": "Le délai de financement est écoulé sans investissement confirmé. 50 % des frais vous sont remboursés."
+    "unfundedNote": "Le délai de financement est écoulé sans investissement confirmé. 50 % des frais vous sont remboursés.",
+    "proofs": "Preuve que le projet existe",
+    "noProofs": "Aucune preuve ajoutée.",
+    "proofsNote": "Ces fichiers restent privés. Seul l'admin les voit pendant la vérification.",
+    "proofAdded": "Preuve ajoutée.",
+    "proofFailed": "Impossible d'ajouter la preuve. Vérifiez le fichier (image ou PDF, 5 Mo max).",
+    "proofRemove": "Retirer {{name}}",
+    "revenue": {
+      "title": "Chiffre d'affaires mensuel",
+      "text": "Déclarez le chiffre d'affaires de chaque mois avec sa pièce justificative. La part des investisseurs est de {{pct}} %.",
+      "month": "Mois",
+      "revenue": "Chiffre d'affaires (TND)",
+      "document": "Pièce justificative (image ou PDF)",
+      "submit": "Déclarer",
+      "submitting": "Envoi…",
+      "docRequired": "Ajoutez la pièce justificative.",
+      "successToast": "Déclaration enregistrée.",
+      "flaggedToast": "Déclaration enregistrée. Une forte variation a été signalée à l'admin.",
+      "failed": "Impossible d'enregistrer la déclaration.",
+      "listTitle": "Déclarations",
+      "empty": "Aucune déclaration pour le moment.",
+      "status": {
+        "normal": "Normale",
+        "flagged": "Signalée",
+        "cleared": "Vérifiée"
+      }
+    }
   },
   "invest": {
     "title": "Investissements à confirmer",

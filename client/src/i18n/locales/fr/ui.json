@@ -21,24 +21,16 @@
     },
     "pro": {
       "name": "Pro",
-      "pitch": "Pour être vu plus haut et inspirer confiance."
+      "pitch": "Pour une commission plus basse et plus de dossiers en revue."
     },
     "proplus": {
       "name": "Pro+",
-      "pitch": "Pour viser le Top 10 et profiter d'offres réservées."
+      "pitch": "Pour la commission la plus basse et des statistiques comparatives."
     },
     "features": {
-      "discount": "−{{value}} % sur les frais de lancement",
-      "ranking": "Visible jusqu'au Top {{value}}",
       "newsletter": "Newsletter par e-mail",
       "noAds": "Sans publicité",
-      "offers": "Offres spéciales",
-      "priorityReview": "Examen prioritaire de vos dossiers",
-      "projects": "Accès à {{value}} projets pour vos prises d'intérêt",
-      "maxInvest": "Jusqu'à {{amount}} investis au total",
-      "offersDiscount": "−{{value}} % sur les offres spéciales",
-      "instantPaid": "Vérification immédiate de votre dossier pour {{amount}}",
-      "instantFree": "Vérification immédiate gratuite",
+      "projects": "Jusqu'à {{value}} projets financés en même temps",
       "commission": "Commission de {{value}} % sur les fonds levés",
       "reviewSlots": "{{value}} dossiers en revue en même temps",
       "minInvest": "À partir de {{amount}} par investissement",
@@ -53,9 +45,18 @@
       }
     },
     "investor": {
-      "basic": { "name": "Découverte", "pitch": "Pour commencer à 100 DT, avec un plafond qui protège votre budget." },
-      "pro": { "name": "Actif", "pitch": "Jusqu'à 2 000 DT par projet et 10 projets à la fois." },
-      "proplus": { "name": "Pro", "pitch": "Jusqu'à 10 000 DT par projet, sans limite de projets." }
+      "basic": {
+        "name": "Découverte",
+        "pitch": "Pour commencer à 100 DT, avec un plafond qui protège votre budget."
+      },
+      "pro": {
+        "name": "Actif",
+        "pitch": "Jusqu'à 2 000 DT par projet et 10 projets à la fois."
+      },
+      "proplus": {
+        "name": "Pro",
+        "pitch": "Jusqu'à 10 000 DT par projet, sans limite de projets."
+      }
     },
     "free": "Gratuit",
     "month": "/ mois",
@@ -115,6 +116,7 @@
     "successTitle": "Paiement confirmé",
     "planActive": "Vous êtes maintenant en formule {{plan}} pour 30 jours.",
     "feePaid": "Les frais sont payés : votre projet passe en examen.",
+    "invested": "Votre investissement est payé et mis en réserve. Le porteur le confirme ensuite.",
     "verifiedNow": "Votre identité est vérifiée.",
     "continue": "Continuer",
     "failedTitle": "Paiement non abouti",
@@ -127,7 +129,9 @@
       "plan": "Formule {{plan}}",
       "projectFee": "Frais du projet {{project}}",
       "verification": "Vérification instantanée",
-      "refund": "Remboursement 50 % {{project}}"
+      "refund": "Remboursement 50 % {{project}}",
+      "investment": "Investissement dans {{project}}",
+      "investmentRefund": "Remboursement d'investissement {{project}}"
     },
     "status": {
       "pending": "En attente",
@@ -145,6 +149,7 @@
       "name": "Nom sur la carte",
       "number": "Numéro de carte",
       "expiry": "Expiration (MM/AA)",
+      "expiryPlaceholder": "MM/AA",
       "cvc": "CVC",
       "pay": "Payer {{amount}}",
       "paying": "Paiement…",

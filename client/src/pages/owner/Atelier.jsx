@@ -156,7 +156,7 @@ function Board({ projects, loading, onResubmit, onReload }) {
                             <p className="text-gold-900">{t('owner.board.identityPending')}</p>
                           </div>
                         )}
-                        {p.status === 'approved' && p.identityConfirmedAt && !p.feePaidAt && (
+                        {p.status === 'approved' && p.identityConfirmedAt && !p.feePaidAt && !p.publishedAt && (
                           <div className="mt-3 rounded-lg bg-emerald-50 p-2.5 text-sm ring-1 ring-emerald-200">
                             <p className="text-ink-700">{t('owner.board.feeDue')}</p>
                             <button type="button" onClick={() => paymentService.payProjectFee(p.id).catch(() => {})} className="btn-owner mt-2 min-h-[40px] w-full px-3">

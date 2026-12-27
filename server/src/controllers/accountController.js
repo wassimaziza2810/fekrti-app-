@@ -59,6 +59,8 @@ export async function deleteMine(req, res) {
   if (String(req.body.confirmEmail || '').trim().toLowerCase() !== me.email.toLowerCase()) throw new ApiError(422, 'VALIDATION_ERROR', { confirmEmail: 'confirmEmail' })
   const now = new Date()
   const docs = await IdentityDocument.findAll({ where: { userId: me.id } })
+  // Read the storage keys BEFORE the rows are cleared: after files = null the instances no longer list them.
+  const files = docs.flatMap((d) => Object.values(d.files || {}))
   await sequelize.transaction(async (transaction) => {
     await me.update({ deletedAt: now, anonymizeAfter: new Date(now.getTime() + 30 * DAY), isVerified: false }, { transaction })
     await Project.update({ status: 'withdrawn' }, { where: { ownerId: me.id, status: { [Op.ne]: 'withdrawn' } }, transaction })
@@ -70,7 +72,7 @@ export async function deleteMine(req, res) {
     for (const d of docs) await d.update({ files: null }, { transaction })
     await audit(me.id, 'account.deleted', 'user', me.id, { projects: 'withdrawn', conversationsClosed: open.length }, { transaction })
   })
-  for (const d of docs) for (const key of Object.values(d.files || {})) await storage.remove('private', key)
+  for (const key of files) await storage.remove('private', key)
   res.json({ ok: true })
 }
 

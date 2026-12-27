@@ -62,7 +62,7 @@
     },
     "plans": {
       "title": "A plan for every ambition",
-      "text": "Signing up is free. Pro and Pro+ give you more visibility and lower launch fees.",
+      "text": "Signing up is free. Pro and Pro+ lower the commission on funds raised and give more files in review at the same time. A paid plan never changes the ranking.",
       "more": "Compare plans in detail"
     },
     "trust": {
@@ -199,7 +199,7 @@
     ]
   },
   "pricing": {
-    "lead": "Signing up is free for everyone. Owners pick a visibility plan; investors take a subscription to reach projects.",
+    "lead": "Signing up is free for everyone. Owners pick a plan to lower their commission on funds raised; investors take a subscription to raise their investment ceiling.",
     "forOwners": "For project owners",
     "forInvestors": "For investors",
     "compareTitle": "Compare owner plans",
@@ -208,8 +208,6 @@
       "commission": "Commission on funds raised",
       "reviewSlots": "Files in review at the same time",
       "newsletter": "Email newsletter",
-      "discount": "Discount on launch fees",
-      "ranking": "Best rank in the ranking",
       "noAds": "No ads",
       "offers": "Special offers"
     },
@@ -217,26 +215,20 @@
     "yes": "Included",
     "no": "Not included",
     "investor": {
-      "lead": "An investor subscription sets how many projects you can reach, the total you may invest, and how fast your identity is verified.",
+      "lead": "An investor subscription sets your investment ceiling: per project, in total, and how many projects at a time.",
       "compareTitle": "Compare investor subscriptions",
       "rows": {
         "projects": "Projects at the same time",
         "maxPerInvest": "Maximum per investment",
         "maxTotal": "Total invested at a time",
         "alerts": "Alerts on new projects",
-        "analytics": "Portfolio analytics",
-        "maxInvest": "Maximum total investment",
-        "offersDiscount": "Discount on special offers",
-        "verification": "Identity verification",
-        "newsletter": "Email newsletter"
+        "analytics": "Portfolio analytics"
       },
-      "verificationPaid": "Instant for {{amount}}",
-      "verificationFree": "Instant and free",
-      "note": "The discount applies to the special offers reserved for investors. The investment cap counts every investment, project after project."
+      "note": "The per-project ceiling and the total ceiling count every investment, project after project."
     },
     "fee": {
       "title": "Launch fees",
-      "text": "Publishing a project costs a one-off launch fee: 0.01% of the amount asked, with a minimum of {{min}}, minus your plan's discount. Basic is free.",
+      "text": "Publishing a project costs a fixed launch fee: 50 DT up to 10 000 DT asked, 80 DT up to 50 000 DT, 120 DT beyond. The same amount for every plan.",
       "full": "Base price",
       "youPay": "You pay",
       "soonTitle": "Online payment coming soon",

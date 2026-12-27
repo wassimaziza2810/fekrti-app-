@@ -29,16 +29,25 @@ const ICONS = {
   conversationClosed: [MessageCircle, 'bg-ink-100 text-ink-600'],
   refundDue: [Hourglass, 'bg-gold-100 text-sand-900'],
   refundDone: [CircleCheck, 'bg-emerald-50 text-emerald-700'],
+  payoutPaid: [CircleCheck, 'bg-emerald-50 text-emerald-700'],
+  refundRequested: [Handshake, 'bg-gold-100 text-sand-900'],
+  refundDecided: [CircleCheck, 'bg-emerald-50 text-emerald-700'],
+  refundPaid: [CircleCheck, 'bg-emerald-50 text-emerald-700'],
   investmentRecorded: [Handshake, 'bg-emerald-50 text-emerald-700'],
   investmentConfirmed: [Handshake, 'bg-emerald-50 text-emerald-700'],
   ratingApproved: [Star, 'bg-gold-100 text-sand-900'],
   ratingRejected: [Star, 'bg-ink-100 text-ink-600'],
   planExpired: [Sparkles, 'bg-ink-100 text-ink-600'],
+  fundsReleased: [CircleCheck, 'bg-emerald-50 text-emerald-700'],
 }
 
 function linkFor(n, role) {
   if (n.type === 'newMessage') return '/messages'
   if (n.type === 'planChanged') return '/settings'
+  if (n.type === 'payoutPaid') return '/investor/profile#payouts'
+  if (n.type === 'refundRequested') return '/admin/money'
+  if (n.type === 'refundDecided') return '/profile'
+  if (n.type === 'refundPaid') return '/profile'
   if (n.type.startsWith('verification')) return '/settings/verification'
   if (n.type === 'welcome') return role === 'owner' ? '/owner/profile' : role === 'investor' ? '/investor' : '/admin'
   if (role === 'owner') return n.type === 'interestReceived' ? '/owner/profile#interets' : n.projectId ? `/owner/projects/${n.projectId}` : '/owner/profile'

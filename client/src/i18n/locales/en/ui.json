@@ -21,24 +21,16 @@
     },
     "pro": {
       "name": "Pro",
-      "pitch": "Rank higher and build trust."
+      "pitch": "For a lower commission and more files in review."
     },
     "proplus": {
       "name": "Pro+",
-      "pitch": "Aim for the Top 10 with exclusive offers."
+      "pitch": "For the lowest commission and comparison statistics."
     },
     "features": {
-      "discount": "{{value}}% off the launch fee",
-      "ranking": "Can appear up to the Top {{value}}",
       "newsletter": "Email newsletter",
       "noAds": "No ads",
-      "offers": "Special offers",
-      "priorityReview": "Priority review of your files",
-      "projects": "Access to {{value}} projects when you express interest",
-      "maxInvest": "Up to {{amount}} invested in total",
-      "offersDiscount": "{{value}}% off special offers",
-      "instantPaid": "Instant verification of your documents for {{amount}}",
-      "instantFree": "Free instant verification",
+      "projects": "Up to {{value}} projects funded at a time",
       "commission": "{{value}}% commission on funds raised",
       "reviewSlots": "{{value}} files in review at the same time",
       "minInvest": "From {{amount}} per investment",
@@ -53,9 +45,18 @@
       }
     },
     "investor": {
-      "basic": { "name": "Discovery", "pitch": "Start at 100 DT with a cap that protects your budget." },
-      "pro": { "name": "Active", "pitch": "Up to 2 000 DT per project and 10 projects at a time." },
-      "proplus": { "name": "Pro", "pitch": "Up to 10 000 DT per project, with no limit on projects." }
+      "basic": {
+        "name": "Discovery",
+        "pitch": "Start at 100 DT with a cap that protects your budget."
+      },
+      "pro": {
+        "name": "Active",
+        "pitch": "Up to 2 000 DT per project and 10 projects at a time."
+      },
+      "proplus": {
+        "name": "Pro",
+        "pitch": "Up to 10 000 DT per project, with no limit on projects."
+      }
     },
     "free": "Free",
     "month": "/ month",
@@ -115,6 +116,7 @@
     "successTitle": "Payment confirmed",
     "planActive": "You are now on {{plan}} for 30 days.",
     "feePaid": "The fee is paid: your project goes to review.",
+    "invested": "Your investment is paid and held as reserved. The owner confirms it next.",
     "verifiedNow": "Your identity is now verified.",
     "continue": "Continue",
     "failedTitle": "Payment not completed",
@@ -127,7 +129,9 @@
       "plan": "{{plan}} plan",
       "projectFee": "Project fee {{project}}",
       "verification": "Instant verification",
-      "refund": "50% refund {{project}}"
+      "refund": "50% refund {{project}}",
+      "investment": "Investment in {{project}}",
+      "investmentRefund": "Investment refund {{project}}"
     },
     "status": {
       "pending": "Pending",
@@ -145,6 +149,7 @@
       "name": "Name on card",
       "number": "Card number",
       "expiry": "Expiry (MM/YY)",
+      "expiryPlaceholder": "MM/YY",
       "cvc": "CVC",
       "pay": "Pay {{amount}}",
       "paying": "Paying…",

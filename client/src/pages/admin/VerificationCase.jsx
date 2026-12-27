@@ -63,11 +63,59 @@ function projectLines(c) {
     { section: 'rne', id: 'rneFormat', field: 'rne', values: [co.rne || p.rne], hint: RNE_OK.test(co.rne || p.rne || '') },
     { section: 'rne', id: 'rneUnique', field: 'rne', hint: true },
     { section: 'payment', id: 'feePaid', field: null, values: fee ? [formatTND(fee.amount / 1000), fee.providerPaymentId] : [], hint: Boolean(fee) },
+    // §5: the project must prove it exists (photo, quote or invoice) before it can be approved.
+    { section: 'content', id: 'proof', field: 'proof', values: (c.proofs || []).map((x) => `${x.name}`), hint: (c.proofs || []).length > 0 },
     { section: 'content', id: 'complete', field: 'pitch' },
     { section: 'content', id: 'notMisleading', field: 'pitch' },
     { section: 'content', id: 'sectorAllowed', field: 'sector' },
     { section: 'content', id: 'logo', field: 'logo' },
   ]
+}
+
+/** Proof that the project exists: listed with a button that opens the private file (audited, admin only). */
+function ProjectProofs({ proofs }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [busy, setBusy] = useState(null)
+  const open = async (row) => {
+    setBusy(row.id)
+    try {
+      const { url } = await roomService.proofUrl(row.id)
+      window.open(url, '_blank', 'noopener')
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <section className="card mt-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg">{t('admin.room.proofs.title')}</h2>
+        <span className={`pill ${proofs.length ? 'bg-emerald-100 text-emerald-800' : 'bg-terracotta-100 text-terracotta-800'}`}>
+          {t(proofs.length ? 'admin.room.proofs.received' : 'admin.room.proofs.missing')}
+        </span>
+      </div>
+      {proofs.length ? (
+        <ul className="mt-3 space-y-2">
+          {proofs.map((row) => (
+            <li key={row.id} className="tile flex flex-wrap items-center justify-between gap-2 rounded-xl p-3">
+              <span className="min-w-0">
+                <span className="block text-xs font-semibold text-ink-500">{t(`admin.room.proofs.kind.${row.kind}`, { defaultValue: row.kind })}</span>
+                <span className="block truncate text-sm text-navy-900" dir="auto">{row.name}</span>
+              </span>
+              <button type="button" disabled={busy === row.id} onClick={() => open(row)} className="btn-outline shrink-0">
+                <ExternalLink className="h-4 w-4" aria-hidden />
+                {t('admin.room.proofs.view')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm text-terracotta-800">{t('admin.room.proofs.missingText')}</p>
+      )}
+    </section>
+  )
 }
 
 const MARKS = [
@@ -247,6 +295,7 @@ export default function VerificationCase() {
               ))}
               <p className="text-sm text-ink-600">{formatTND(c.project.amountNeeded)} · {pick(sectorById(c.project.sector)?.label)} · {c.project.governorate}</p>
             </section>
+            <ProjectProofs proofs={c.proofs || []} />
             <section className="card mt-3 space-y-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg">{t('admin.room.identity.title')}</h2>

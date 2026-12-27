@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
-import { Save, Star, Briefcase, Lock, LockOpen, Send, MessagesSquare, ChevronRight, RotateCcw, ShieldAlert } from 'lucide-react'
+import { Save, Star, Briefcase, Lock, LockOpen, Send, MessagesSquare, ChevronRight, RotateCcw, ShieldAlert, ReceiptText } from 'lucide-react'
 import { useAsync, CardSkeletons, Skeleton, EmptyState, StarRating, Reveal } from '../../components/ui'
 import ProjectLogo from '../../components/ProjectLogo'
 import Avatar from '../../components/Avatar'
@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { userService } from '../../services/userService'
 import { investorService } from '../../services/investorService'
-import { paymentService } from '../../services/paymentService'
+import { paymentService, tnd } from '../../services/paymentService'
 import { messageService } from '../../services/interestService'
 import { referenceData } from '../../services/projectService'
 import { pick, formatTND, formatDate, timeAgo } from '../../services/format'
@@ -256,6 +256,47 @@ function Investments() {
   )
 }
 
+/** Revenue share received (step 3): what each month paid, with a receipt the investor can print. */
+function Payouts() {
+  const { t } = useTranslation()
+  const { data } = useAsync(() => paymentService.myPayouts(), [])
+  return (
+    <section id="payouts" aria-labelledby="payouts-title" className="scroll-mt-20">
+      <h2 id="payouts-title" className="text-2xl md:text-3xl">{t('investor.payouts.title')}</h2>
+      <p className="mt-1 mb-4 max-w-prose text-ink-600">{t('investor.payouts.text')}</p>
+      {!data ? (
+        <Skeleton className="h-24 w-full rounded-xl" />
+      ) : !data.payouts.length ? (
+        <EmptyState icon={ReceiptText} title={t('investor.payouts.emptyTitle')} text={t('investor.payouts.emptyText')} />
+      ) : (
+        <>
+          <p className="mb-3 text-sm text-ink-600">{t('investor.payouts.total', { total: formatTND(data.total) })}</p>
+          <ul className="divide-y divide-navy-900/15 overflow-hidden rounded-xl border border-navy-100 bg-white">
+            {data.payouts.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-navy-900">{p.projectName || '—'}</span>
+                  <span className="block text-xs text-ink-600">{t('investor.payouts.month', { month: p.month })}</span>
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="tabular-nums font-semibold text-navy-900">{formatTND(tnd(p.amount))}</span>
+                  <span className={`pill ${p.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-gold-100 text-sand-900'}`}>
+                    {t(`investor.payouts.status.${p.status}`)}
+                  </span>
+                  <Link to={`/receipts/payout/${p.id}`} className="btn-ghost">
+                    <ReceiptText className="h-4 w-4" aria-hidden />
+                    {t('investor.payouts.receipt')}
+                  </Link>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
 function Conversation({ id, user, onRead }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -431,6 +472,9 @@ export default function Portfolio() {
         <Reveal as="section" aria-labelledby="invest-title">
           <h2 id="invest-title" className="mb-4 text-2xl md:text-3xl">{t('investor.invest.title')}</h2>
           <Investments />
+        </Reveal>
+        <Reveal as="section" aria-labelledby="payouts-title">
+          <Payouts />
         </Reveal>
         <InvestorPlan user={user} showCards={false} />
         <MessageRoom />

@@ -80,7 +80,7 @@ export default function CardCheckout() {
         {field('name', t('ui.payment.card.name'), { autoComplete: 'off', onChange: (e) => set('name', e.target.value) })}
         {field('number', t('ui.payment.card.number'), { dir: 'ltr', inputMode: 'numeric', autoComplete: 'off', placeholder: '4242 4242 4242 4242', onChange: (e) => set('number', groups(e.target.value)) })}
         <div className="grid grid-cols-2 gap-4">
-          {field('expiry', t('ui.payment.card.expiry'), { dir: 'ltr', inputMode: 'numeric', autoComplete: 'off', placeholder: 'MM/AA', onChange: (e) => set('expiry', expiryMask(e.target.value)) })}
+          {field('expiry', t('ui.payment.card.expiry'), { dir: 'ltr', inputMode: 'numeric', autoComplete: 'off', placeholder: t('ui.payment.card.expiryPlaceholder'), onChange: (e) => set('expiry', expiryMask(e.target.value)) })}
           {field('cvc', t('ui.payment.card.cvc'), { dir: 'ltr', inputMode: 'numeric', autoComplete: 'off', maxLength: 3, placeholder: '123', onChange: (e) => set('cvc', e.target.value.replace(/\D/g, '').slice(0, 3)) })}
         </div>
         <button type="submit" disabled={busy || payment?.status !== 'pending'} className="btn-owner h-12">

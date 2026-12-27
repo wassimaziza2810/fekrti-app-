@@ -26,7 +26,7 @@ const PROJECT_NOTE = { submitted: 'projectSubmitted', in_review: 'projectInRevie
 const ADMIN_DECISIONS = ['approved', 'changes_requested', 'rejected']
 
 /** Project fields the admin can flag, and that the owner may then change. */
-export const PROJECT_FIELDS = ['name', 'tagline', 'pitch', 'problem', 'solution', 'useOfFunds', 'amountNeeded', 'sector', 'governorate', 'stage', 'logo', 'rne', 'legalName', 'legalForm', 'matriculeFiscal', 'address', 'creationDate', 'managerName', 'activity']
+export const PROJECT_FIELDS = ['name', 'tagline', 'pitch', 'problem', 'solution', 'useOfFunds', 'amountNeeded', 'sector', 'governorate', 'stage', 'logo', 'rne', 'legalName', 'legalForm', 'matriculeFiscal', 'address', 'creationDate', 'managerName', 'activity', 'proof']
 
 export async function moveProject(project, to, { actor = null, note = '', requestedChanges = null, checklist = null, transaction } = {}) {
   const from = project.status

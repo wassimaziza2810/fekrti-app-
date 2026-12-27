@@ -9,6 +9,7 @@ import { userService } from '../../services/userService'
 import api from '../../services/api'
 import { LANGS } from '../../i18n'
 import PlanCards from '../../components/Plans'
+import CercleCard from '../../components/investor/CercleCard'
 import { VerifiedBadge, useAsync } from '../../components/ui'
 import { usePlanSelect } from '../../components/owner/usePlanSelect'
 import { paymentService, tnd } from '../../services/paymentService'
@@ -191,6 +192,7 @@ function PlanSection({ user }) {
           <p className="mt-2 rounded-xl bg-sand-100 px-4 py-3 text-sm text-sand-900">
             {user.planExpiresAt && user.subscriptionPlan !== 'basic' ? t('shared.settings.plan.until', { date: formatDate(user.planExpiresAt) }) : t('shared.settings.plan.howPaid')}
           </p>
+          {user.role === 'investor' && <CercleCard />}
         </>
       )}
       {payments.data?.length > 0 && (

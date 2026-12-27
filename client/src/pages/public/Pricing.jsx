@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, Minus, RotateCcw, CreditCard } from 'lucide-react'
 import PlanCards, { PlanBadge } from '../../components/Plans'
 import { usePageTitle } from '../../components/public/shared'
-import { PLANS, INVESTOR_PLANS, FUNDING_WINDOW_DAYS } from '../../services/planService'
+import { PLANS, INVESTOR_PLANS } from '../../services/planService'
 import FeeReceipt from '../../components/FeeReceipt'
 
 const EXAMPLE = 300000 // TND asked, for the worked example

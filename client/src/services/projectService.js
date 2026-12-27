@@ -21,6 +21,15 @@ function matches(p, { sector, q, place }) {
 }
 const active = (list, filters = {}) => list.filter((p) => p.status === 'approved' && matches(p, filters))
 
+/** "data:<type>;base64,..." -> Blob (proof files are only held in memory before the upload). */
+function blobFromDataUrl(dataUrl) {
+  const [head, b64] = dataUrl.split(',')
+  const type = head.slice(5, head.indexOf(';'))
+  const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0))
+  return new Blob([bytes], { type })
+}
+const PROOF_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }
+
 export const referenceData = { SECTORS, GOVERNORATES, STAGES }
 
 /**
@@ -63,6 +72,28 @@ export const projectService = {
 
   /** Rejected -> edit & resubmit: back to pending with the edited fields. */
   resubmit: (id, patch) => api.patch(`/projects/${encodeURIComponent(id)}`, patch).then(() => (invalidateProjects(), true)),
+
+  /** Proof that the project exists (kind = photo | quote | invoice). dataUrl = image or PDF in memory. */
+  addProof(projectId, { kind, name, dataUrl }) {
+    const form = new FormData()
+    form.append('kind', kind)
+    const blob = blobFromDataUrl(dataUrl)
+    form.append('proof', blob, name || `proof.${PROOF_EXT[blob.type] || 'bin'}`)
+    return api.post(`/projects/${encodeURIComponent(projectId)}/proofs`, form).then((r) => (invalidateProjects(), r.data.proof))
+  },
+  removeProof: (projectId, proofId) =>
+    api.delete(`/projects/${encodeURIComponent(projectId)}/proofs/${proofId}`).then(() => (invalidateProjects(), true)),
+
+  /** Monthly revenue declaration with its supporting document (multipart). */
+  declareRevenue(projectId, { month, revenue, document }) {
+    const form = new FormData()
+    form.append('month', month)
+    form.append('revenue', String(revenue))
+    if (document) form.append('document', document)
+    return api.post(`/projects/${encodeURIComponent(projectId)}/revenue`, form).then((r) => (invalidateProjects(), r.data))
+  },
+  /** Revenue-share terms, past declarations and what each ticket still has to receive. */
+  shareTerms: (projectId) => api.get(`/projects/${encodeURIComponent(projectId)}/share`).then((r) => r.data),
 
   // Launch pad autosave (per user, this browser only). Identity images are never saved.
   getDraft: () => store.user('launchDraft', null),

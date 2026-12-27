@@ -9,7 +9,7 @@
   },
   "money": {
     "title": "Money",
-    "intro": "Funds, releases, refunds and revenue. Cards show only the first 2 and last 4 digits.",
+    "intro": "Funds, releases, refunds and revenue. Cards show the first 2 digits only.",
     "reserved": {
       "title": "Reserved funds",
       "empty": "No funds reserved yet.",
@@ -32,13 +32,51 @@
         "done": "Released",
         "disputed": "Contested",
         "closed": "Closed"
-      }
+      },
+      "next": {
+        "first": "First stage",
+        "second": "Second stage"
+      },
+      "tickets": "{{count}} investment(s)",
+      "approveFirst": "Approve first release",
+      "approveSecond": "Approve second release",
+      "approved": "Release approved.",
+      "waitingUntil": "Possible from {{date}}",
+      "notFunded": "Objective not reached yet"
     },
     "refunds": {
+      "reference": "Transfer reference",
+      "referenceHint": "Bank transfer reference",
+      "proof": "Proof of transfer",
+      "proofHint": "Optional: a bank receipt (image or PDF, 5 MB max). It stays private.",
       "title": "Refunds to verify",
       "text": "{{count}} refund(s) waiting, {{total}} in total.",
       "emptyTitle": "No refund waiting",
       "emptyText": "Automatic refunds show up here as soon as a project ends under 30% of its objective."
+    },
+    "payouts": {
+      "title": "Revenue share to pay",
+      "text": "Each declared month creates a payout per investor. Mark it paid once the bank transfer is done, with its reference and the proof: the investor then gets a receipt.",
+      "filter": "Payout status",
+      "status": {
+        "due": "To pay",
+        "paid": "Paid"
+      },
+      "emptyTitle": "No payout to pay",
+      "emptyPaidTitle": "No payout paid yet",
+      "emptyText": "Payouts appear here as soon as an owner declares a month of revenue on its project.",
+      "dueTotal": "{{count}} payout(s) waiting, {{total}} in total.",
+      "paidTotal": "{{count}} payout(s) paid, {{total}} in total.",
+      "month": "Month {{month}}",
+      "paidOn": "Paid on {{date}}",
+      "reference": "Transfer reference for {{investor}}",
+      "referenceHint": "Bank transfer reference",
+      "proof": "Proof of transfer",
+      "proofHint": "Optional: a bank receipt (image or PDF, 5 MB max). It stays private.",
+      "markPaid": "Mark as paid",
+      "paid": "Payout marked as paid. The investor can now download the receipt.",
+      "receipt": "Receipt",
+      "viewProof": "View proof"
     },
     "revenue": {
       "title": "Revenue by month",
@@ -51,7 +89,7 @@
     },
     "cards": {
       "title": "Cards",
-      "text": "First two digits and status only: the full number is never stored.",
+      "text": "Only the first 2 digits and the status are shown: the full number is never stored.",
       "empty": "No card saved.",
       "expiry": "expires {{date}}",
       "brand": {
@@ -62,6 +100,25 @@
         "valid": "Valid",
         "expired": "Expired",
         "unknown": "No date"
+      }
+    },
+    "declarations": {
+      "title": "Declared revenue",
+      "text": "Owners' supporting documents. {{count}} flagged declaration(s) to check.",
+      "empty": "No declaration yet.",
+      "note": "Note (optional)",
+      "view": "Open document",
+      "flag": "Flag",
+      "clear": "Clear",
+      "saved": "Declaration updated.",
+      "status": {
+        "normal": "Normal",
+        "flagged": "Flagged",
+        "cleared": "Cleared"
+      },
+      "reason": {
+        "large_change": "Change of more than 50% in one month",
+        "manual": "Flagged by the admin"
       }
     }
   },
@@ -115,7 +172,11 @@
     "statusChartText_one": "{{count}} project on the platform.",
     "statusChartText_other": "{{count}} projects on the platform.",
     "sectorChart": "Projects by sector",
-    "sectorChartText": "All statuses. Hover a bar to see the amount raised."
+    "sectorChartText": "All statuses. Hover a bar to see the amount raised.",
+    "refunds": "Refunds",
+    "refundsSub": "{{pending}} to review · {{approved}} approved to pay",
+    "refundsLoading": "Open refunds, payments and balances",
+    "refundsCta": "Open refunds"
   },
   "users": {
     "intro": "The platform's real accounts. Verify an identity once the documents are checked.",
@@ -162,7 +223,19 @@
     "rulesNo": "Not accepted yet",
     "projects_one": "Their project ({{count}})",
     "projects_other": "Their projects ({{count}})",
-    "noProjects": "No projects launched yet."
+    "noProjects": "No projects launched yet.",
+    "reset": {
+      "title": "Password reset",
+      "text": "No email is sent. Generate a one-time link and give it to this user yourself.",
+      "button": "Generate a reset link",
+      "busy": "Generating…",
+      "linkLabel": "One-time link",
+      "expires": "Works once. Expires on {{date}}.",
+      "note": "Send it through your usual channel. This link is shown only now.",
+      "hint": "A new link cancels every older link of this user.",
+      "copy": "Copy link",
+      "copied": "Copied"
+    }
   },
   "projects": {
     "intro": "Pending projects come first, oldest to newest.",
@@ -408,7 +481,8 @@
       "complete": "Content complete",
       "notMisleading": "Content not misleading",
       "sectorAllowed": "Allowed sector",
-      "logo": "Logo fine"
+      "logo": "Logo fine",
+      "proof": "Proof that the project exists"
     },
     "approve": "Approve",
     "requestChanges": "Request changes",
@@ -450,9 +524,22 @@
       "payment_failed": "Payment failed",
       "refund_due": "Refund due",
       "refund_done": "Refund done"
+    },
+    "proofs": {
+      "title": "Proof that the project exists",
+      "received": "Received",
+      "missing": "Missing",
+      "missingText": "No proof that the project exists. Ask for them before approving.",
+      "view": "Open",
+      "kind": {
+        "invoice": "Invoice",
+        "quote": "Quote",
+        "photo": "Photo"
+      }
     }
   },
   "payments": {
+    "reference": "Transfer reference",
     "title": "Payments",
     "intro": "Card payments (demo) and 50% refunds to settle by hand.",
     "filter": "Filter by status",
@@ -558,5 +645,66 @@
       "maxPerProjectPct": "Cap per project (%)",
       "minInvestTnd": "Minimum ticket (TND)"
     }
+  },
+  "refunds": {
+    "title": "Refunds",
+    "intro": "Every refund demand from project owners and investors. Approve or refuse it, pay it by bank transfer with the reference and the proof, and check each account's money balance.",
+    "toReview": "To review",
+    "toPay": "Approved, to pay",
+    "paidLabel": "Paid",
+    "count": "{{count}} request(s)",
+    "balancesTitle": "Money balance per user",
+    "balancesText": "What the user paid, minus what Fekrti refunded. Open demands are shown apart.",
+    "balancesEmpty": "No payment or refund yet.",
+    "colUser": "User",
+    "colRole": "Account",
+    "colPaid": "Paid",
+    "colRefunded": "Refunded",
+    "colAsked": "Refund asked",
+    "colBalance": "Balance",
+    "requestsTitle": "Requests",
+    "filters": "Filter requests",
+    "all": "All",
+    "emptyTitle": "No request",
+    "emptyText": "New demands appear here.",
+    "amount": "Amount to refund",
+    "reason": "Reason",
+    "answer": "Answer from the team",
+    "paidOn": "Paid on {{date}}",
+    "note": "Message to the user (optional)",
+    "approve": "Approve",
+    "refuse": "Refuse",
+    "payHint": "Once the bank transfer is done, write its reference and keep a proof. The user then gets a receipt and their balance changes.",
+    "reference": "Transfer reference",
+    "proof": "Proof of transfer (optional)",
+    "markPaid": "Mark as paid",
+    "proofHint": "The proof is private: admins only.",
+    "receipt": "Receipt",
+    "viewProof": "Proof",
+    "done": "Request updated.",
+    "paidDone": "Refund marked as paid."
+  },
+  "adminRole": {
+    "principal": "Principal admin",
+    "verifier": "Verifier admin"
+  },
+  "cercle": {
+    "title": "The Circle",
+    "text": "Circle requests and members. The principal admin accepts 10 new members per quarter; the member then pays 650 TND per year.",
+    "quarter": "{{approved}} / {{limit}} approved this quarter",
+    "full": "Quarter quota reached: wait for the next quarter.",
+    "empty": "No request yet.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved, to pay",
+      "active": "Active member",
+      "rejected": "Refused"
+    },
+    "approve": "Approve",
+    "reject": "Refuse",
+    "until": "Active member until {{date}}",
+    "requested": "Requested on {{date}}",
+    "approvedToast": "Request approved. The member can pay the yearly fee.",
+    "rejectedToast": "Request refused."
   }
 }

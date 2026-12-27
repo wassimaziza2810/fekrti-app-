@@ -66,12 +66,17 @@
       "ratingRejected": "Your rating of {{project}} was not published.",
       "refundDue": "A 50% refund of the {{project}} fee is on its way.",
       "refundDone": "The {{project}} fee refund is done.",
+      "payoutPaid": "{{project}} paid you {{amount}} TND as a revenue share.",
       "planExpired": "Your plan ended: you are back on Basic.",
       "investmentRecorded": "{{actor}} recorded an investment in {{project}}. Confirm it.",
       "investmentConfirmed": "{{actor}} confirmed your investment in {{project}}.",
       "payoutDue": "{{project}} paid you {{amount}} TND as a revenue share.",
       "conversationClosed": "The conversation about {{project}} is closed: {{actor}}’s account was deleted.",
-      "projectInReview": "{{project}} is being reviewed by the Fekrti team."
+      "projectInReview": "{{project}} is being reviewed by the Fekrti team.",
+      "refundRequested": "{{actor}} · a user asks for a refund.",
+      "refundDecided": "Fekrti answered your refund request.",
+      "refundPaid": "Fekrti paid your refund. The receipt is in your profile.",
+      "fundsReleased": "Funds released"
     }
   },
   "settings": {
@@ -103,9 +108,7 @@
       "title": "Plan",
       "text": "Switch plans any time; the change is immediate.",
       "saved": "You're now on the {{plan}} plan.",
-      "paymentSoon": "Online payment is coming soon. For now, switching plans is free.",
-      "investorNote": "Investor accounts have no subscription: Radar access is included.",
-      "investorText": "Your subscription sets the projects you can reach, the total you may invest, your offers discount and how fast you are verified.",
+      "investorText": "Your subscription sets your investment ceiling: per project and in total.",
       "adminNote": "Admin accounts have no plan.",
       "until": "Plan active until {{date}}.",
       "howPaid": "Pro and Pro+ are paid monthly by card. The plan changes as soon as the payment is accepted."
@@ -124,6 +127,41 @@
       "amount": "Amount",
       "status": "Status"
     }
+  },
+  "receipt": {
+    "title": "Receipt",
+    "tagline": "Project funding platform, Tunisia",
+    "back": "Back",
+    "print": "Print or save as PDF",
+    "number": "Receipt number",
+    "issued": "Issued on",
+    "beneficiary": "Beneficiary",
+    "email": "Email",
+    "project": "Project",
+    "month": "Revenue month",
+    "what": "For",
+    "kind": {
+      "payout": "Revenue share",
+      "refund": "Refund"
+    },
+    "status": {
+      "due": "To be paid",
+      "paid": "Paid",
+      "missed": "Missed"
+    },
+    "paidOn": "Paid on",
+    "notPaidYet": "Not paid yet",
+    "statusLabel": "Status",
+    "reference": "Transfer reference",
+    "methodLabel": "Method",
+    "method": "Bank transfer",
+    "methodCard": "Card payment (demo)",
+    "amountPaid": "Amount paid",
+    "note": "This receipt is issued by Fekrti for the settlement of a revenue share. Keep it as proof of payment.",
+    "paymentNote": "This receipt is issued by Fekrti for a payment made on the platform. Keep it as proof of payment.",
+    "foot": "Fekrti — fekrti.tn",
+    "missingTitle": "Receipt not found",
+    "missingText": "This receipt does not exist or is not yours."
   },
   "verification": {
     "intro": "A verified account builds trust with investors and owners alike.",
@@ -219,7 +257,8 @@
       "address": "Registered address",
       "creationDate": "Creation date",
       "managerName": "Manager name",
-      "activity": "Activity"
+      "activity": "Activity",
+      "proof": "Proof that the project exists"
     },
     "fixCta": "Fix my documents",
     "restartCta": "Send new documents",
@@ -261,5 +300,62 @@
     "deleteConfirm": "Delete for good",
     "emailMismatch": "The email does not match your account.",
     "deleted": "Your account is deleted. Goodbye."
-  }
+  },
+  "profile": {
+    "intro": "Your information and every receipt in one place.",
+    "email": "Email",
+    "phone": "Phone",
+    "noPhone": "Not given",
+    "governorate": "Governorate",
+    "plan": "Plan",
+    "memberSince": "Member since",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "roleLabel": {
+      "owner": "Project owner",
+      "investor": "Investor"
+    },
+    "openAtelier": "My Atelier",
+    "openPortfolio": "My portfolio",
+    "settings": "Account settings",
+    "receiptsTitle": "My receipts",
+    "receiptsText": "Every successful payment has a receipt you can print or save as PDF.",
+    "emptyTitle": "No receipt yet",
+    "emptyText": "Your receipts appear here after your first payment.",
+    "receipt": "Receipt",
+    "paid": "Paid",
+    "payoutsTitle": "Revenue share receipts",
+    "refundsTitle": "My refund requests",
+    "refundReceived": "Refund received"
+  },
+  "refund": {
+    "button": "Ask for a refund",
+    "title": "Refund request",
+    "intro": "The amount below is what you can still get back. You cannot change it.",
+    "amountPaid": "Amount you can get back",
+    "amountHint": "Read-only: your payments recorded by Fekrti, minus what was already refunded.",
+    "alreadyRefunded": "Already refunded: {{amount}}",
+    "allRefunded": "You have already been refunded in full. Nothing is left to refund.",
+    "name": "Name",
+    "email": "Email",
+    "account": "Account type",
+    "reason": "Why do you ask for this refund?",
+    "reasonHint": "Write 10 to 1000 characters. The Fekrti team reads it.",
+    "submit": "Send the request",
+    "sending": "Sending…",
+    "success": "Your refund request is sent.",
+    "close": "Close",
+    "pending": "A request is already open. The Fekrti team will answer it.",
+    "askedOn": "Asked on {{date}}",
+    "note": "Answer from the team",
+    "nothingPaid": "You have no successful payment yet, so there is nothing to refund.",
+    "error": "The request could not be loaded.",
+    "status": {
+      "pending": "Waiting for review",
+      "approved": "Approved",
+      "rejected": "Refused",
+      "paid": "Paid"
+    }
+  },
+  "loading": "Loading…"
 }

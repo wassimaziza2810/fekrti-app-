@@ -66,12 +66,17 @@
       "ratingRejected": "Votre note sur {{project}} n'a pas été publiée.",
       "refundDue": "Un remboursement de 50 % des frais de {{project}} est en cours.",
       "refundDone": "Le remboursement des frais de {{project}} est effectué.",
+      "payoutPaid": "{{project}} vous a versé {{amount}} DT au titre du partage de revenus.",
       "planExpired": "Votre formule est terminée : vous êtes repassé en Basic.",
       "investmentRecorded": "{{actor}} a enregistré un investissement dans {{project}}. Confirmez-le.",
       "investmentConfirmed": "{{actor}} a confirmé votre investissement dans {{project}}.",
       "payoutDue": "{{project}} vous a versé {{amount}} DT au titre du partage de revenus.",
       "conversationClosed": "La conversation sur {{project}} est fermée : le compte de {{actor}} a été supprimé.",
-      "projectInReview": "{{project}} est en cours d’examen par l’équipe Fekrti."
+      "projectInReview": "{{project}} est en cours d’examen par l’équipe Fekrti.",
+      "refundRequested": "{{actor}} · un utilisateur demande un remboursement.",
+      "refundDecided": "Fekrti a répondu à votre demande de remboursement.",
+      "refundPaid": "Fekrti a payé votre remboursement. Le reçu est dans votre profil.",
+      "fundsReleased": "Fonds débloqués"
     }
   },
   "settings": {
@@ -103,9 +108,7 @@
       "title": "Offre",
       "text": "Changez d'offre à tout moment ; le changement est immédiat.",
       "saved": "Vous êtes passé à l'offre {{plan}}.",
-      "paymentSoon": "Le paiement en ligne arrive bientôt. Pour l'instant, le changement d'offre est gratuit.",
-      "investorNote": "Les comptes investisseurs n'ont pas d'abonnement : l'accès au Radar est inclus.",
-      "investorText": "Votre abonnement fixe les projets accessibles, le total investi, les remises et la vérification.",
+      "investorText": "Votre abonnement fixe votre plafond d'investissement : par projet et au total.",
       "adminNote": "Les comptes administrateurs n'ont pas d'offre.",
       "until": "Formule active jusqu’au {{date}}.",
       "howPaid": "Pro et Pro+ se paient par mois par carte. La formule change dès que le paiement est accepté."
@@ -124,6 +127,41 @@
       "amount": "Montant",
       "status": "Statut"
     }
+  },
+  "receipt": {
+    "title": "Reçu",
+    "tagline": "Plateforme de financement de projets, Tunisie",
+    "back": "Retour",
+    "print": "Imprimer ou enregistrer en PDF",
+    "number": "Numéro de reçu",
+    "issued": "Émis le",
+    "beneficiary": "Bénéficiaire",
+    "email": "E-mail",
+    "project": "Projet",
+    "month": "Mois des revenus",
+    "what": "Objet",
+    "kind": {
+      "payout": "Partage de revenus",
+      "refund": "Remboursement"
+    },
+    "status": {
+      "due": "À payer",
+      "paid": "Payé",
+      "missed": "Non payé"
+    },
+    "paidOn": "Payé le",
+    "notPaidYet": "Pas encore payé",
+    "statusLabel": "Statut",
+    "reference": "Référence du virement",
+    "methodLabel": "Moyen",
+    "method": "Virement bancaire",
+    "methodCard": "Paiement par carte (démo)",
+    "amountPaid": "Montant payé",
+    "note": "Ce reçu est émis par Fekrti pour le règlement d'un partage de revenus. Conservez-le comme preuve de paiement.",
+    "paymentNote": "Ce reçu est émis par Fekrti pour un paiement effectué sur la plateforme. Conservez-le comme preuve de paiement.",
+    "foot": "Fekrti — fekrti.tn",
+    "missingTitle": "Reçu introuvable",
+    "missingText": "Ce reçu n'existe pas ou ne vous appartient pas."
   },
   "verification": {
     "intro": "Un compte vérifié inspire confiance aux investisseurs comme aux porteurs.",
@@ -219,7 +257,8 @@
       "address": "Adresse du siège",
       "creationDate": "Date de création",
       "managerName": "Nom du gérant",
-      "activity": "Activité"
+      "activity": "Activité",
+      "proof": "Preuve d'existence du projet"
     },
     "fixCta": "Corriger mes pièces",
     "restartCta": "Envoyer de nouvelles pièces",
@@ -261,5 +300,62 @@
     "deleteConfirm": "Supprimer définitivement",
     "emailMismatch": "L'e-mail ne correspond pas à votre compte.",
     "deleted": "Votre compte est supprimé. Au revoir."
-  }
+  },
+  "profile": {
+    "intro": "Vos informations et tous vos reçus au même endroit.",
+    "email": "E-mail",
+    "phone": "Téléphone",
+    "noPhone": "Non renseigné",
+    "governorate": "Gouvernorat",
+    "plan": "Offre",
+    "memberSince": "Membre depuis",
+    "verified": "Vérifié",
+    "notVerified": "Non vérifié",
+    "roleLabel": {
+      "owner": "Porteur de projet",
+      "investor": "Investisseur"
+    },
+    "openAtelier": "Mon Atelier",
+    "openPortfolio": "Mon portefeuille",
+    "settings": "Paramètres du compte",
+    "receiptsTitle": "Mes reçus",
+    "receiptsText": "Chaque paiement réussi donne un reçu à imprimer ou à enregistrer en PDF.",
+    "emptyTitle": "Aucun reçu",
+    "emptyText": "Vos reçus apparaissent ici après votre premier paiement.",
+    "receipt": "Reçu",
+    "paid": "Payé",
+    "payoutsTitle": "Reçus de part de revenus",
+    "refundsTitle": "Mes demandes de remboursement",
+    "refundReceived": "Remboursement reçu"
+  },
+  "refund": {
+    "button": "Demander un remboursement",
+    "title": "Demande de remboursement",
+    "intro": "Le montant ci-dessous est ce que vous pouvez encore récupérer. Vous ne pouvez pas le changer.",
+    "amountPaid": "Montant à rembourser",
+    "amountHint": "Lecture seule : vos paiements enregistrés par Fekrti, moins ce qui a déjà été remboursé.",
+    "alreadyRefunded": "Déjà remboursé : {{amount}}",
+    "allRefunded": "Vous avez déjà été remboursé en totalité. Il ne reste rien à rembourser.",
+    "name": "Nom",
+    "email": "E-mail",
+    "account": "Type de compte",
+    "reason": "Pourquoi demandez-vous ce remboursement ?",
+    "reasonHint": "Écrivez de 10 à 1000 caractères. L'équipe Fekrti le lit.",
+    "submit": "Envoyer la demande",
+    "sending": "Envoi…",
+    "success": "Votre demande de remboursement est envoyée.",
+    "close": "Fermer",
+    "pending": "Une demande est déjà ouverte. L'équipe Fekrti va y répondre.",
+    "askedOn": "Demandé le {{date}}",
+    "note": "Réponse de l'équipe",
+    "nothingPaid": "Vous n'avez encore aucun paiement réussi, donc rien à rembourser.",
+    "error": "La demande n'a pas pu être chargée.",
+    "status": {
+      "pending": "En attente",
+      "approved": "Approuvée",
+      "rejected": "Refusée",
+      "paid": "Payé"
+    }
+  },
+  "loading": "Chargement…"
 }

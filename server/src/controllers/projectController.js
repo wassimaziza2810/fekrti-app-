@@ -1,5 +1,5 @@
 import { ApiError } from '../middlewares/index.js'
-import { Project, Like, Report, Rating, Investment, InvestorProfile, User, IdentityDocument, ProjectIdentity } from '../models/index.js'
+import { Project, Like, Report, Rating, Investment, InvestorProfile, User, IdentityDocument, ProjectIdentity, ProjectProof } from '../models/index.js'
 import { loadProjects, PUBLIC_PROJECT, ratingStats, projectsById } from '../services/views.js'
 import { notify, audit, track } from '../services/record.js'
 import { storage } from '../services/storage.js'
@@ -9,6 +9,7 @@ import { sequelize, Company, Verification } from '../models/index.js'
 import { moveProject, PROJECT_FIELDS } from '../services/workflow.js'
 import { ownerPlan } from '../services/pricing.js'
 import { SHARE_DEFAULT_PCT, isValidSharePct } from '../services/share.js'
+import { MAX_PROOFS, PROOF_KINDS, proofView, removeProjectProofFile, saveProjectProofFile } from '../services/proofs.js'
 
 /** Logo data URL from the Launch pad -> public file key (null when absent). */
 async function saveLogo(dataUrl) {
@@ -89,6 +90,8 @@ export async function submit(req, res) {
   // with the project file (same review, two recorded decisions).
   const doc = await IdentityDocument.findOne({ where: { userId: req.user.id }, order: [['id', 'DESC']] })
   if (!doc) throw new ApiError(422, 'IDENTITY_REQUIRED', { identity: 'required' })
+  // §5: the project must prove it exists (photo, quote or invoice) before the review starts.
+  if (!(await ProjectProof.count({ where: { projectId: p.id } }))) throw new ApiError(422, 'PROOF_REQUIRED', { proof: 'required' })
   const [identity] = await ProjectIdentity.findOrCreate({ where: { projectId: p.id }, defaults: { identityDocumentId: doc.id } })
   if (identity.status === 'pending' && identity.identityDocumentId !== doc.id) await identity.update({ identityDocumentId: doc.id })
   await moveProject(p, 'submitted', { actor: req.user })
@@ -105,6 +108,7 @@ const COMPANY_KEYS = ['legalName', 'legalForm', 'matriculeFiscal', 'address', 'c
 export async function resubmit(req, res) {
   const p = await ownedProject(req)
   if (!['changes_requested', 'rejected'].includes(p.status)) throw new ApiError(409, 'INVALID_TRANSITION')
+  if (!(await ProjectProof.count({ where: { projectId: p.id } }))) throw new ApiError(422, 'PROOF_REQUIRED', { proof: 'required' })
   let allowed = PROJECT_FIELDS
   if (p.status === 'changes_requested') {
     const v = await Verification.findOne({ where: { subjectType: 'project', subjectId: p.id }, order: [['id', 'DESC']] })
@@ -138,6 +142,33 @@ export async function resubmit(req, res) {
     await p.update(patch, { transaction })
     await moveProject(p, 'submitted', { actor: req.user, transaction })
   })
+  res.json({ ok: true })
+}
+
+// ---- proof that the project exists: private files, added before submission (or while fixing flagged fields) ----
+const PROOF_STATUSES = ['draft', 'changes_requested', 'rejected']
+
+/** POST /projects/:id/proofs (multipart: kind, proof). */
+export async function addProof(req, res) {
+  const p = await ownedProject(req)
+  if (!PROOF_STATUSES.includes(p.status)) throw new ApiError(409, 'INVALID_TRANSITION')
+  if (!PROOF_KINDS.includes(req.body.kind)) throw new ApiError(422, 'VALIDATION_ERROR', { kind: 'proofKind' })
+  if ((await ProjectProof.count({ where: { projectId: p.id } })) >= MAX_PROOFS) throw new ApiError(409, 'PROOF_LIMIT', { max: MAX_PROOFS })
+  const saved = await saveProjectProofFile(req.file, req.body.kind)
+  const row = await ProjectProof.create({ projectId: p.id, kind: req.body.kind, name: saved.name, key: saved.key, uploadedBy: req.user.id })
+  await audit(req.user.id, 'project.proof_added', 'project', p.id, { proofId: row.id, kind: row.kind })
+  res.status(201).json({ proof: proofView(row) })
+}
+
+/** DELETE /projects/:id/proofs/:proofId */
+export async function removeProof(req, res) {
+  const p = await ownedProject(req)
+  if (!PROOF_STATUSES.includes(p.status)) throw new ApiError(409, 'INVALID_TRANSITION')
+  const row = await ProjectProof.findOne({ where: { id: req.params.proofId, projectId: p.id } })
+  if (!row) throw new ApiError(404, 'NOT_FOUND')
+  await row.destroy()
+  await removeProjectProofFile(row.key)
+  await audit(req.user.id, 'project.proof_removed', 'project', p.id, { proofId: row.id, kind: row.kind })
   res.json({ ok: true })
 }
 

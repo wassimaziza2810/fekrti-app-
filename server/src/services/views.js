@@ -1,8 +1,9 @@
 // Builds the JSON shapes the client services already used in v2 (same field names), from DB rows.
 import { Op, fn, col } from 'sequelize'
-import { Project, User, InvestorProfile, Like, Rating, Investment, Company, Verification } from '../models/index.js'
+import { Project, User, InvestorProfile, Like, Rating, Investment, Company, Verification, ProjectProof } from '../models/index.js'
 import { effectivePlan } from './pricing.js'
 import { rankScore } from './ranking.js'
+import { proofView } from './proofs.js'
 
 const API_PUBLIC_URL = (process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 5000}/api`).replace(/\/$/, '')
 export const logoUrl = (key) => `${API_PUBLIC_URL}/logos/${key}`
@@ -47,12 +48,14 @@ export async function serializeProjects(rows, viewer) {
   ])
   // Owner/admin extras: the company details and the latest admin decision (flagged fields to fix).
   const ownIds = rows.filter((p) => viewer && (viewer.role === 'admin' || viewer.id === p.ownerId)).map((p) => p.id)
-  const [companies, decisions] = ownIds.length
+  const [companies, decisions, proofs] = ownIds.length
     ? await Promise.all([
         Company.findAll({ where: { id: rows.filter((p) => ownIds.includes(p.id) && p.companyId).map((p) => p.companyId) }, raw: true }),
         Verification.findAll({ where: { subjectType: 'project', subjectId: ownIds }, order: [['id', 'DESC']], raw: true }),
+        // Proof that the project exists: only the owner and the admin see the list (never a storage key).
+        ProjectProof.findAll({ where: { projectId: ownIds }, order: [['id', 'ASC']], raw: true }),
       ])
-    : [[], []]
+    : [[], [], []]
   const likes = Object.fromEntries(likeCounts.map((r) => [r.projectId, Number(r.n)]))
   const liked = new Set(myLikes.map((l) => l.projectId))
   return rows.map((p) => {
@@ -87,6 +90,7 @@ export async function serializeProjects(rows, viewer) {
       likes: (p.likesBase || 0) + (likes[p.id] || 0) - (liked.has(p.id) ? 1 : 0), liked: liked.has(p.id), ratings: histogram, ratingAvg: stats.average, ratingCount: stats.count, myRating, myRatingStatus, myComment,
       investments: inv,
       ...(own && {
+        proofs: proofs.filter((x) => x.projectId === p.id).map(proofView),
         company: (({ legalName, legalForm, rne, matriculeFiscal, address, governorate, creationDate, managerName, activity, rneStatus }) => ({ legalName, legalForm, rne, matriculeFiscal, address, governorate, creationDate, managerName, activity, rneStatus }))(companies.find((c) => c.id === p.companyId) || {}),
         review: (({ status, decisionNote, requestedChanges, decidedAt } = {}) => (status ? { status, note: decisionNote, requestedChanges: requestedChanges || [], at: decidedAt } : null))(decisions.find((d) => d.subjectId === p.id)),
       }),

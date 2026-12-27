@@ -19,3 +19,23 @@ export function canDispute(investment, now = Date.now()) {
 
 /** The commission is taken once, on the first release, from the frozen percentage (§7). */
 export const commissionOn = (raisedMillimes, commissionPct) => Math.round((Number(raisedMillimes) * Number(commissionPct || 0)) / 100)
+
+const SECOND_HALF_MS = DELAYS.secondHalfDays * 86400000
+
+/**
+ * Stage 1 (first half) is ready to be approved by the admin when the objective is reached and the last
+ * reservation is older than the contest window (no new money is coming in).
+ */
+export function firstReleaseReady({ raised = 0, objective = 0, lastReservedAt = null }, now = Date.now()) {
+  const t = now instanceof Date ? now.getTime() : Number(now)
+  if (!Number(objective) || Number(raised) < Number(objective)) return false
+  if (!lastReservedAt) return true
+  return t - new Date(lastReservedAt).getTime() >= CONTEST_MS
+}
+
+/** Stage 2 (second half) is ready when the first release was at least DELAYS.secondHalfDays ago. */
+export function secondReleaseReady({ firstReleaseAt = null }, now = Date.now()) {
+  const t = now instanceof Date ? now.getTime() : Number(now)
+  if (!firstReleaseAt) return false
+  return t - new Date(firstReleaseAt).getTime() >= SECOND_HALF_MS
+}

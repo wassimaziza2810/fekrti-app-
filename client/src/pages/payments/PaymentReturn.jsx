@@ -6,6 +6,7 @@ import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { paymentService } from '../../services/paymentService'
 import { usePageTitle } from '../../components/public/shared'
+import PaymentShine from '../../components/PaymentShine'
 
 /**
  * After the card checkout: asks the server for the payment status, then shows exactly one state —
@@ -39,9 +40,10 @@ export default function PaymentReturn() {
   }, [pid, updateUser])
 
   const p = state.payment
-  const back = p?.purpose === 'plan' ? '/settings#plan' : p?.purpose === 'verification' ? '/settings/verification' : '/owner/profile#projets'
+  const back = p?.purpose === 'plan' ? '/settings#plan' : p?.purpose === 'verification' ? '/settings/verification' : p?.purpose === 'investment' ? '/investor/profile' : p?.purpose === 'refund' ? '/profile' : '/owner/profile#projets'
   return (
     <div className="container-page max-w-xl py-12 md:py-20">
+      <PaymentShine active={state.phase === 'success'} />
       <section className="card p-6 text-start md:p-8" aria-live="polite">
         {state.phase === 'verifying' && (
           <div className="flex items-center gap-3">
@@ -55,7 +57,7 @@ export default function PaymentReturn() {
               <CircleCheck className="h-8 w-8" aria-hidden />
             </motion.span>
             <h1 className="mt-4 text-2xl md:text-3xl">{t('ui.payment.successTitle')}</h1>
-            <p className="mt-2 text-ink-700">{p.purpose === 'plan' ? t('ui.payment.planActive', { plan: t(`ui.plans.${p.plan}.name`) }) : p.purpose === 'verification' ? t('ui.payment.verifiedNow') : t('ui.payment.feePaid')}</p>
+            <p className="mt-2 text-ink-700">{p.purpose === 'plan' ? t('ui.payment.planActive', { plan: t(`ui.plans.${p.plan}.name`) }) : p.purpose === 'verification' ? t('ui.payment.verifiedNow') : p.purpose === 'investment' ? t('ui.payment.invested') : t('ui.payment.feePaid')}</p>
             <Link to={back} className="btn-primary mt-6">{t('ui.payment.continue')}</Link>
           </>
         )}

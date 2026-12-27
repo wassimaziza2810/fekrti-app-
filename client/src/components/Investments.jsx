@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, Clock, CreditCard, HandCoins } from 'lucide-react'
+import { BadgeCheck, Clock, CreditCard, HandCoins, TriangleAlert } from 'lucide-react'
 import { useAsync, Modal } from './ui'
 import { useToast } from '../context/ToastContext'
 import { paymentService } from '../services/paymentService'
@@ -26,10 +26,16 @@ export function FundModal({ open, onClose, project }) {
   const toast = useToast()
   const mine = useAsync(() => paymentService.investments().then((l) => l.filter((i) => i.projectId === project.id)), [project.id, open])
   const [amount, setAmount] = useState('')
+  const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
+  const close = () => {
+    setAccepted(false)
+    onClose()
+  }
 
   const submit = async (e) => {
     e.preventDefault()
+    if (!accepted) return
     if (!(Number(amount) >= 100)) return toast(t('investor.invest.amountError'), 'error')
     setBusy(true)
     try {
@@ -42,16 +48,24 @@ export function FundModal({ open, onClose, project }) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title={t('investor.invest.fundTitle', { name: project.name })}>
+    <Modal open={open} onClose={close} title={t('investor.invest.fundTitle', { name: project.name })}>
       <form onSubmit={submit} noValidate className="space-y-4">
         <p className="text-sm text-ink-600">{t('investor.invest.fundHint')}</p>
+        <div className="rounded-xl border border-terracotta-200 bg-terracotta-50 p-4 text-sm text-terracotta-900" role="note">
+          <p className="flex items-start gap-2 font-semibold"><TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t('investor.invest.riskTitle')}</p>
+          <p className="mt-1">{t('investor.invest.riskText')}</p>
+        </div>
         <div>
           <label htmlFor="inv-amount" className="label">{t('investor.invest.amount')}</label>
           <input id="inv-amount" type="number" inputMode="numeric" min={100} value={amount} onChange={(e) => setAmount(e.target.value)} className="input tabular-nums" />
         </div>
+        <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-navy-900/15 p-3 has-[:checked]:border-navy-700 has-[:checked]:bg-navy-50">
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-1 h-4 w-4 accent-navy-700" />
+          <span className="text-sm text-navy-900">{t('investor.invest.riskCheck')}</span>
+        </label>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onClose} className="btn-ghost">{t('investor.cancel')}</button>
-          <button type="submit" disabled={busy} className="btn-invest">
+          <button type="button" onClick={close} className="btn-ghost">{t('investor.cancel')}</button>
+          <button type="submit" disabled={busy || !accepted} className="btn-invest">
             <CreditCard className="h-4 w-4" aria-hidden />
             {busy ? t('investor.invest.paying') : t('investor.invest.pay')}
           </button>

@@ -1,12 +1,14 @@
 // Admin Verification Room (brief v3 §4): queue, cases, decisions with a checklist, RNE status, rating moderation, RNE conflicts.
 import { Op } from 'sequelize'
 import { ApiError } from '../middlewares/index.js'
-import { sequelize, User, Project, Company, IdentityDocument, InvestorProfile, Rating, RneConflict, AuditLog, Payment, ProjectIdentity } from '../models/index.js'
+import { sequelize, User, Project, Company, IdentityDocument, InvestorProfile, Rating, RneConflict, AuditLog, Payment, ProjectIdentity, ProjectProof } from '../models/index.js'
 import { moveProject, moveUser } from '../services/workflow.js'
 import { audit, notify, track } from '../services/record.js'
 import { loadProjects } from '../services/views.js'
 import { lookup } from '../services/rneService.js'
 import { effectivePlan } from '../services/pricing.js'
+import { CONTENT_TYPES, storage } from '../services/storage.js'
+import { proofView } from '../services/proofs.js'
 
 const DAY = 86400000
 const PRIORITY = { proplus: 0, pro: 1, basic: 2 }
@@ -120,13 +122,14 @@ export async function projectCase(req, res) {
   if (p.status === 'submitted') await moveProject(p, 'in_review', { actor: req.user })
   const [project] = await loadProjects(req.user, { id: p.id })
   const owner = await User.findByPk(p.ownerId)
-  const [doc, company, payments, projectIdentity, lastDossier] = await Promise.all([
+  const [doc, company, payments, projectIdentity, lastDossier, proofs] = await Promise.all([
     IdentityDocument.findOne({ where: { userId: p.ownerId }, order: [['id', 'DESC']] }),
     p.companyId ? Company.findByPk(p.companyId) : null,
     Payment.findAll({ where: { projectId: p.id }, order: [['id', 'DESC']], raw: true }),
     ProjectIdentity.findOne({ where: { projectId: p.id } }),
     // §9: the four criteria live in the append-only journal, the total in projects.dossierScore.
     AuditLog.findOne({ where: { action: 'project.dossier', subjectType: 'project', subjectId: String(p.id) }, order: [['id', 'DESC']], raw: true }),
+    ProjectProof.findAll({ where: { projectId: p.id }, order: [['id', 'ASC']], raw: true }),
   ])
   res.json({
     project,
@@ -136,6 +139,7 @@ export async function projectCase(req, res) {
     dossier: p.dossierScore,
     dossierParts: lastDossier?.meta || null,
     company: companyView(company),
+    proofs: proofs.map(proofView),
     payments: payments.map((x) => ({ id: x.id, purpose: x.purpose, amount: x.amount, status: x.status, providerPaymentId: x.providerPaymentId, createdAt: x.createdAt })),
     rneLookup: company ? await lookup(company.rne) : null,
     history: await history([['project', p.id], ...(company ? [['company', company.id]] : [])]),
@@ -158,9 +162,11 @@ export async function decideProject(req, res) {
   if (!p) throw new ApiError(404, 'NOT_FOUND')
   const { status, note = '', requestedChanges = null, checklist = null } = req.body
   if (!checklistOk(checklist)) throw new ApiError(422, 'VALIDATION_ERROR', { checklist: 'checklist' })
-  // §5: approving the file confirms the project identity, so the owner's document must be on file.
+  // §5: approving the file confirms the project identity (the owner's document must be on file) and the proof
+  // that the project exists (photo, quote or invoice).
   const doc = status === 'approved' ? await IdentityDocument.findOne({ where: { userId: p.ownerId }, order: [['id', 'DESC']] }) : null
   if (status === 'approved' && !doc) throw new ApiError(409, 'IDENTITY_REQUIRED')
+  if (status === 'approved' && !(await ProjectProof.count({ where: { projectId: p.id } }))) throw new ApiError(422, 'PROOF_REQUIRED', { proof: 'required' })
   await sequelize.transaction(async (transaction) => {
     await moveProject(p, status, { actor: req.user, note, requestedChanges, checklist, transaction })
     const decision = { note: note.trim() || null, reviewedBy: req.user.id, reviewedAt: new Date() }
@@ -177,6 +183,26 @@ export async function decideProject(req, res) {
 /** §9: the project-file quality grid, 0-25 per criterion, summed into projects.dossierScore (0-100). */
 export const DOSSIER_CRITERIA = ['clarity', 'market', 'figures', 'team']
 export const DOSSIER_STATUSES = ['submitted', 'in_review', 'approved']
+
+/** GET /admin/proofs/:id — private proof file, admin only, audited, never cached. */
+export async function proofFile(req, res) {
+  const row = await ProjectProof.findByPk(req.params.id)
+  if (!row) throw new ApiError(404, 'NOT_FOUND')
+  let buffer
+  try {
+    buffer = await storage.read('private', row.key)
+  } catch {
+    throw new ApiError(404, 'NOT_FOUND')
+  }
+  await audit(req.user.id, 'proof.viewed', 'project', row.projectId, { proofId: row.id, kind: row.kind })
+  res.set({
+    'Content-Type': CONTENT_TYPES[row.key.split('.').pop()],
+    'Content-Disposition': 'inline',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex',
+  })
+  res.send(buffer)
+}
 
 export async function setDossier(req, res) {
   const p = await Project.findByPk(req.params.id)

@@ -5,10 +5,12 @@ import {
   PLAN_PRICES,
   INVESTOR_PLANS,
   FEE_TIERS,
+  MIN_INVEST_TND,
   effectivePlan,
   investorLimits,
   projectFee,
   ownerPlan,
+  commissionFor,
 } from '../src/services/pricing.js'
 
 const daysFromNow = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000)
@@ -61,4 +63,16 @@ test('investorLimits and ownerPlan follow the effective plan', () => {
   assert.equal(expired.maxPerInvest, 500)
   assert.equal(ownerPlan({ subscriptionPlan: 'proplus', planExpiresAt: daysFromNow(5) }).commissionPct, 1)
   assert.equal(ownerPlan({}).commissionPct, 3)
+})
+
+test('minimum investment is 100 TND', () => {
+  assert.equal(MIN_INVEST_TND, 100)
+})
+
+test('commission uses the frozen percentage, otherwise the owner plan in force', () => {
+  assert.equal(commissionFor({ commissionPct: 2 }, 1000).millimes, 20000)
+  assert.equal(commissionFor({ owner: { subscriptionPlan: 'proplus', planExpiresAt: daysFromNow(5) } }, 1000).millimes, 10000)
+  assert.equal(commissionFor({ owner: {} }, 1000).millimes, 30000)
+  // an expired paid plan falls back to the Basic 3 %
+  assert.equal(commissionFor({ owner: { subscriptionPlan: 'pro', planExpiresAt: daysFromNow(-1) } }, 1000).millimes, 30000)
 })

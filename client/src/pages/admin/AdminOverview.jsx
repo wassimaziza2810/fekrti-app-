@@ -2,10 +2,11 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { AlertTriangle, ChevronRight, Flag, FolderClock, Inbox, UserCheck } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Flag, FolderClock, HandCoins, Inbox, UserCheck } from 'lucide-react'
 import { adminService } from '../../services/userService'
 import { projectService, referenceData, statusGroup } from '../../services/projectService'
 import { adminDataService } from '../../services/adminDataService'
+import { refundService } from '../../services/refundService'
 import { formatCompactTND, formatNumber, pick, timeAgo } from '../../services/format'
 import { useAsync, Skeleton } from '../../components/ui'
 import ProjectLogo from '../../components/ProjectLogo'
@@ -21,6 +22,7 @@ export default function AdminOverview() {
   const projects = useAsync(() => projectService.listAll(), [])
   const reports = useAsync(() => adminDataService.reports(), [])
   const dash = useAsync(() => adminService.dashboard(), [])
+  const refunds = useAsync(() => refundService.list(''), [])
 
   const p = projects.data || []
   const u = users.data || []
@@ -100,6 +102,25 @@ export default function AdminOverview() {
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Full refunds button: the queue, the payment and each user's balance live on one page. */}
+      <Link to="/admin/refunds" className="card mt-3 flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:border-navy-200 sm:p-5">
+        <span className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-100 text-sand-900">
+            <HandCoins className="h-5 w-5" aria-hidden />
+          </span>
+          <span>
+            <span className="block font-semibold text-navy-900">{t('admin.overview.refunds')}</span>
+            <span className="block text-sm text-ink-600">
+              {refunds.data ? t('admin.overview.refundsSub', { pending: refunds.data.totals.pending, approved: refunds.data.totals.approved }) : t('admin.overview.refundsLoading')}
+            </span>
+          </span>
+        </span>
+        <span className="flex items-center gap-1 text-sm font-medium text-navy-700">
+          {t('admin.overview.refundsCta')}
+          <ChevronRight className="h-4 w-4 flip-x" aria-hidden />
+        </span>
+      </Link>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-12">
         <section aria-labelledby="todo-title" className="card p-5 sm:p-6 lg:col-span-5 lg:row-span-2">

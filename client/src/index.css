@@ -594,6 +594,55 @@ main :is(a, button):is(.rounded-2xl, .rounded-3xl):hover {
   .boot-haze, .boot-sheen, .boot-glow, .boot-mark, .boot-dots i { animation: none; }
 }
 
+/* ---------------------------------------------------------------------------
+ * Payment shine: a gold bulb switches on over the blurred page when a payment
+ * is confirmed (owner or investor). See components/PaymentShine.jsx.
+ * ------------------------------------------------------------------------ */
+.shine-screen {
+  position: fixed; inset: 0; z-index: 130;
+  display: grid; place-items: center;
+  background: radial-gradient(64% 64% at 50% 46%, rgb(7 20 53 / 0.16), rgb(7 20 53 / 0.4));
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  animation: shine-in 300ms ease-out both;
+}
+.shine-screen-out { animation: shine-out 600ms ease-in both; }
+.shine-halo {
+  position: absolute; width: min(76vw, 30rem); aspect-ratio: 1 / 1; border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 251 230 / 0.92) 0%, rgb(247 193 60 / 0.55) 34%, rgb(247 193 60 / 0.16) 58%, transparent 72%);
+  filter: blur(24px);
+  animation: shine-halo 2400ms cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+.shine-bulb {
+  position: relative; width: min(52vw, 12rem); height: auto;
+  filter: drop-shadow(0 24px 60px rgb(247 193 60 / 0.55)) drop-shadow(0 0 26px rgb(255 243 196 / 0.65));
+  animation: shine-bulb 900ms cubic-bezier(0.2, 0.85, 0.24, 1) both;
+}
+.shine-rays { transform-origin: 100px 92px; animation: shine-rays 1400ms cubic-bezier(0.16, 0.8, 0.3, 1) both; }
+.shine-gloss { animation: shine-gloss 1400ms ease-out both; }
+@keyframes shine-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shine-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes shine-halo {
+  0% { opacity: 0; transform: scale(0.55); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.85; transform: scale(1.22); }
+}
+@keyframes shine-bulb {
+  0% { opacity: 0; transform: scale(0.82) translateY(10px); }
+  55% { opacity: 1; transform: scale(1.04) translateY(0); }
+  75% { transform: scale(0.99); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes shine-rays {
+  0% { opacity: 0; transform: rotate(-24deg) scale(0.62); }
+  55% { opacity: 1; }
+  100% { opacity: 0.85; transform: rotate(0deg) scale(1); }
+}
+@keyframes shine-gloss { 0% { opacity: 0; } 40% { opacity: 0.9; } 100% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) {
+  .shine-halo, .shine-bulb, .shine-rays, .shine-gloss { animation: none; }
+}
+
 /* Motion-graphics ticker. */
 .ticker-mask { mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent); }
 .ticker-track { animation: ticker 38s linear infinite; }

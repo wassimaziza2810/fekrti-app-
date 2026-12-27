@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { AuthProvider } from './context/AuthContext'
-import { GuestRoute, ProtectedRoute } from './components/RouteGuards'
+import { GuestRoute, PrincipalRoute, ProtectedRoute } from './components/RouteGuards'
 import BootScreen from './components/BootScreen'
 import PublicLayout from './layouts/PublicLayout'
 import AppLayout from './layouts/AppLayout'
@@ -21,6 +21,7 @@ const SignupRole = lazy(() => import('./pages/auth/SignupRole'))
 const SignupForm = lazy(() => import('./pages/auth/SignupForm'))
 const Login = lazy(() => import('./pages/auth/Login'))
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
 const OwnerHome = lazy(() => import('./pages/owner/OwnerHome'))
 const Atelier = lazy(() => import('./pages/owner/Atelier'))
 const LaunchPad = lazy(() => import('./pages/owner/LaunchPad'))
@@ -32,6 +33,8 @@ const Messages = lazy(() => import('./pages/shared/Messages'))
 const Notifications = lazy(() => import('./pages/shared/Notifications'))
 const Settings = lazy(() => import('./pages/shared/Settings'))
 const Verification = lazy(() => import('./pages/shared/Verification'))
+const Receipt = lazy(() => import('./pages/shared/Receipt'))
+const Profile = lazy(() => import('./pages/shared/Profile'))
 const AdminOverview = lazy(() => import('./pages/admin/AdminOverview'))
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'))
 const AdminUser = lazy(() => import('./pages/admin/AdminUser'))
@@ -43,6 +46,7 @@ const VerificationCase = lazy(() => import('./pages/admin/VerificationCase'))
 const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'))
 const AdminInsights = lazy(() => import('./pages/admin/AdminInsights'))
 const AdminMoney = lazy(() => import('./pages/admin/AdminMoney'))
+const AdminRefunds = lazy(() => import('./pages/admin/AdminRefunds'))
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
 const PaymentReturn = lazy(() => import('./pages/payments/PaymentReturn'))
 const CardCheckout = lazy(() => import('./pages/payments/CardCheckout'))
@@ -83,6 +87,7 @@ export default function App() {
                 <Route path="/legal/terms" element={<LegalPage doc="terms" />} />
                 <Route path="/legal/privacy" element={<LegalPage doc="privacy" />} />
                 <Route path="/legal/risk" element={<LegalPage doc="risk" />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
                 <Route element={<GuestRoute />}>
                   <Route path="/signup" element={<SignupRole />} />
                   <Route path="/signup/owner" element={<SignupForm role="owner" key="owner" />} />
@@ -112,6 +117,8 @@ export default function App() {
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/settings/verification" element={<Verification />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/receipts/:kind/:id" element={<Receipt />} />
                   <Route path="/payments/return" element={<PaymentReturn />} />
                   <Route path="/payments/checkout" element={<CardCheckout />} />
                   <Route element={<ProtectedRoute roles={['admin']} />}>
@@ -123,10 +130,13 @@ export default function App() {
                     <Route path="/admin/reports" element={<AdminReports />} />
                     <Route path="/admin/verifications" element={<VerificationRoom />} />
                     <Route path="/admin/verifications/:kind/:id" element={<VerificationCase />} />
-                    <Route path="/admin/payments" element={<AdminPayments />} />
-                    <Route path="/admin/insights" element={<AdminInsights />} />
-                    <Route path="/admin/money" element={<AdminMoney />} />
-                    <Route path="/admin/settings" element={<AdminSettings />} />
+                    <Route element={<PrincipalRoute />}>
+                      <Route path="/admin/payments" element={<AdminPayments />} />
+                      <Route path="/admin/insights" element={<AdminInsights />} />
+                      <Route path="/admin/money" element={<AdminMoney />} />
+                      <Route path="/admin/refunds" element={<AdminRefunds />} />
+                      <Route path="/admin/settings" element={<AdminSettings />} />
+                    </Route>
                   </Route>
                 </Route>
               </Route>

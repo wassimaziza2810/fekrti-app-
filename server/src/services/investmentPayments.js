@@ -1,11 +1,9 @@
-// Money movements of a paid investment (§8): refunds, the two releases, and the commission taken on the first one.
-import { Op } from 'sequelize'
-import { Investment, Payment, Project } from '../models/index.js'
-import { DELAYS } from './pricing.js'
-import { commissionOn } from './investmentWindows.js'
-import { audit } from './record.js'
-
-const DAY = 86400000
+// Money movements of a paid investment (§8): refunds, the two releases approved by the admin, and the commission
+// taken once on the first release.
+import { ApiError } from '../middlewares/index.js'
+import { sequelize, Investment, Payment, Project } from '../models/index.js'
+import { commissionOn, firstReleaseReady, secondReleaseReady } from './investmentWindows.js'
+import { audit, notify } from './record.js'
 
 /** Simulated refund: a refund row pointing at the original payment, never a real money movement here. */
 export async function refundInvestment(investment, { status = 'cancelled', reason = null, transaction } = {}) {
@@ -34,41 +32,51 @@ export async function refundReserved(projectId, { transaction } = {}) {
 }
 
 /**
- * First release when the objective is reached and the 72 h contest window is over, then the second half after
- * DELAYS.secondHalfDays. The commission is charged exactly once, on the first release.
+ * Staged release, approved by the admin (one stage per call):
+ *  - 'first': every confirmed reserved ticket goes to released_1, once the objective is reached and the contest
+ *    window after the last reservation is over. The commission is charged exactly once here.
+ *  - 'second': every released_1 ticket goes to released_2, once DELAYS.secondHalfDays have passed since the first
+ *    release. A contested ticket stays disputed and is never released.
  */
-export async function releaseProjectFunds(project, now = new Date()) {
-  const funded = ['reserved', 'released_1', 'released_2']
-  const raised = Number(await Investment.sum('amount', { where: { projectId: project.id, status: funded, confirmedByOwner: true, confirmedByInvestor: true } })) || 0
-  if (!raised || raised < Number(project.amountNeeded || 0)) return 0
-
-  let released = 0
-  const last = await Investment.max('updatedAt', { where: { projectId: project.id, status: 'reserved' } })
-  const quiet = !last || now - new Date(last).getTime() >= DELAYS.contestHours * 3600000
-  if (quiet) {
-    const rows = await Investment.findAll({ where: { projectId: project.id, status: 'reserved', confirmedByOwner: true, confirmedByInvestor: true } })
-    for (const inv of rows) {
-      await inv.update({ status: 'released_1', firstReleaseAt: now })
-      released += 1
+export async function approveProjectRelease(projectId, stage, { actor = null, now = new Date() } = {}) {
+  return sequelize.transaction(async (transaction) => {
+    const project = await Project.findByPk(projectId, { transaction, lock: transaction.LOCK.UPDATE })
+    if (!project || project.status !== 'approved') throw new ApiError(409, 'INVALID_TRANSITION')
+    if (stage === 'first') {
+      const reserved = await Investment.findAll({
+        where: { projectId: project.id, status: 'reserved', confirmedByOwner: true, confirmedByInvestor: true },
+        order: [['id', 'ASC']], transaction,
+      })
+      if (!reserved.length) throw new ApiError(409, 'RELEASE_NOT_READY')
+      const raised = Number(await Investment.sum('amount', {
+        where: { projectId: project.id, status: ['reserved', 'released_1', 'released_2'], confirmedByOwner: true, confirmedByInvestor: true },
+        transaction,
+      })) || 0
+      const lastReservedAt = reserved.reduce((m, r) => Math.max(m, new Date(r.updatedAt).getTime()), 0)
+      if (!firstReleaseReady({ raised, objective: project.amountNeeded, lastReservedAt: lastReservedAt ? new Date(lastReservedAt) : null }, now)) {
+        throw new ApiError(409, 'RELEASE_NOT_READY')
+      }
+      for (const inv of reserved) await inv.update({ status: 'released_1', firstReleaseAt: now }, { transaction })
+      if (!project.commissionChargedAt) {
+        const millimes = commissionOn(raised, project.commissionPct)
+        await project.update({ commissionChargedAt: now, commissionMillimes: millimes }, { transaction })
+        await audit(actor?.id ?? null, 'commission.charged', 'project', project.id, { amount: millimes, raised }, { transaction })
+      }
+      await audit(actor?.id ?? null, 'release.first', 'project', project.id, { tickets: reserved.length, raised }, { transaction })
+      await notify(project.ownerId, 'fundsReleased', { projectId: project.id, meta: { stage: 'first', count: reserved.length } }, { transaction })
+      return { stage: 'first', released: reserved.length }
     }
-    if (released && !project.commissionChargedAt) {
-      await project.update({ commissionChargedAt: now, commissionMillimes: commissionOn(raised, project.commissionPct) })
-      await audit(null, 'commission.charged', 'project', project.id, { amount: commissionOn(raised, project.commissionPct), raised })
+    if (stage === 'second') {
+      const rows = await Investment.findAll({ where: { projectId: project.id, status: 'released_1' }, order: [['id', 'ASC']], transaction })
+      const firstAt = rows.reduce((m, r) => Math.max(m, r.firstReleaseAt ? new Date(r.firstReleaseAt).getTime() : 0), 0)
+      if (!rows.length || !secondReleaseReady({ firstReleaseAt: firstAt ? new Date(firstAt) : null }, now)) {
+        throw new ApiError(409, 'RELEASE_NOT_READY')
+      }
+      for (const inv of rows) await inv.update({ status: 'released_2', secondReleaseAt: now }, { transaction })
+      await audit(actor?.id ?? null, 'release.second', 'project', project.id, { tickets: rows.length }, { transaction })
+      await notify(project.ownerId, 'fundsReleased', { projectId: project.id, meta: { stage: 'second', count: rows.length } }, { transaction })
+      return { stage: 'second', released: rows.length }
     }
-  }
-
-  const old = await Investment.findAll({ where: { projectId: project.id, status: 'released_1', firstReleaseAt: { [Op.lte]: new Date(now.getTime() - DELAYS.secondHalfDays * DAY) } } })
-  for (const inv of old) {
-    await inv.update({ status: 'released_2', secondReleaseAt: now })
-    released += 1
-  }
-  return released
-}
-
-/** Daily sweep over funded projects (jobs.js). */
-export async function releaseAllFunds(now = new Date()) {
-  const projects = await Project.findAll({ where: { status: 'approved' } })
-  let n = 0
-  for (const p of projects) n += await releaseProjectFunds(p, now)
-  return n
+    throw new ApiError(422, 'VALIDATION_ERROR', { stage: 'stage' })
+  })
 }

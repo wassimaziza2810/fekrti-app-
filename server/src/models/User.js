@@ -22,6 +22,8 @@ const User = sequelize.define(
     heardFrom: { type: DataTypes.STRING(20) }, // optional sign-up question (insights)
     deletedAt: { type: DataTypes.DATE }, // soft delete: login refused from then on
     anonymizeAfter: { type: DataTypes.DATE }, // personal data replaced by the daily job after this date
+    passwordChangedAt: { type: DataTypes.DATE }, // a password reset closes the sessions opened before this date
+    adminRole: { type: DataTypes.STRING(12) }, // admins only: principal | verifier (Phase 3)
   },
   { tableName: 'users' },
 )

@@ -1,8 +1,7 @@
 # Fekrti / فكرتي — project conventions
 
 Platform connecting Tunisian project owners (porteurs) with investors.
-Briefs: `docs/briefs/v2-brief.md` (the app) + `docs/briefs/v3-update.md` (trust, verification, payments; change request on top of v2).
-Decisions: `docs/adr-001-stack.md`, `adr-002-mysql-and-private-storage.md`, `adr-003-flouci-payments.md`. Phases 1–8, stop after each for "continue".
+Deployment: `docs/DEPLOY_CHECKLIST.md`. The earlier brief and ADR documents are not in this repository; README.md sums up what the code does.
 
 ## Layout
 - `client/` React + Vite (JavaScript, no TS). Netlify base dir. `src/`:
@@ -42,5 +41,5 @@ Decisions: `docs/adr-001-stack.md`, `adr-002-mysql-and-private-storage.md`, `adr
 ## Run
 - MySQL: local server, data dir `%LOCALAPPDATA%\fekrti-mysql\data`. Start:
   `& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe" --datadir="$env:LOCALAPPDATA\fekrti-mysql\data" --console`
-- `npm --prefix server run migrate` (schema) · `npm --prefix server run seed` (demo data, resets it) · `npm --prefix server run dev` (port 5000)
+- `npm --prefix server run migrate` (schema) · `npm --prefix server run seed` (demo data, resets it — never on a DB with data to keep; blocked in production without `SEED_ALLOW_PRODUCTION=yes`) · `npm --prefix server run dev` (port 5000)
 - `npm --prefix client run dev` (port 5173) · `npm --prefix client run build`

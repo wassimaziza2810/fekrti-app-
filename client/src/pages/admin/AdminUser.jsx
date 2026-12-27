@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, FolderOpen, UserX } from 'lucide-react'
+import { Check, ChevronRight, Copy, FolderOpen, KeyRound, UserX } from 'lucide-react'
 import api from '../../services/api'
+import { adminService } from '../../services/userService'
+import { useToast } from '../../context/ToastContext'
 import { projectService } from '../../services/projectService'
 import { formatCompactTND, formatDate } from '../../services/format'
 import { useAsync, Skeleton, EmptyState, VerifiedBadge } from '../../components/ui'
@@ -40,6 +43,9 @@ export default function AdminUser() {
                   </h1>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <RolePill role={user.role} />
+                    {user.role === 'admin' && (
+                      <span className="pill bg-ink-100 text-ink-800">{t(`admin.adminRole.${user.adminRole || 'principal'}`)}</span>
+                    )}
                     {user.role === 'owner' && <PlanBadge plan={user.subscriptionPlan || 'basic'} />}
                   </div>
                 </div>
@@ -62,11 +68,75 @@ export default function AdminUser() {
                 ))}
               </dl>
             </section>
+            {user.role !== 'admin' && !user.deletedAt && <PasswordResetLink user={user} />}
             {user.role === 'owner' && <OwnerProjects email={user.email} />}
           </>
         )}
       </div>
     </div>
+  )
+}
+
+/** Phase 4: no mail service. The admin generates a one-time link (1 hour) and gives it to the user by hand. */
+function PasswordResetLink({ user }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const [link, setLink] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState(false)
+
+  async function generate() {
+    setBusy(true)
+    setCopied(false)
+    try {
+      setLink(await adminService.resetLink(user.id))
+    } catch (err) {
+      toast(t(`errors.${err.code || 'SERVER_ERROR'}`), 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link.url)
+      setCopied(true)
+    } catch {
+      toast(t('errors.SERVER_ERROR'), 'error')
+    }
+  }
+
+  return (
+    <section aria-labelledby="reset-title" className="card mt-5 p-5 sm:p-6">
+      <div className="flex items-start gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
+          <KeyRound className="h-5 w-5" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h2 id="reset-title" className="text-lg">{t('admin.user.reset.title')}</h2>
+          <p className="mt-0.5 text-sm text-ink-600">{t('admin.user.reset.text')}</p>
+        </div>
+      </div>
+      <button type="button" onClick={generate} disabled={busy} className="btn-outline mt-4">
+        <KeyRound className="h-4 w-4" aria-hidden />
+        {busy ? t('admin.user.reset.busy') : t('admin.user.reset.button')}
+      </button>
+      {link && (
+        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <label htmlFor="reset-link" className="label">{t('admin.user.reset.linkLabel')}</label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input id="reset-link" readOnly value={link.url} onFocus={(e) => e.target.select()} className="input font-mono text-xs" lang="en" dir="ltr" />
+            <button type="button" onClick={copy} className="btn-primary shrink-0">
+              {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+              {copied ? t('admin.user.reset.copied') : t('admin.user.reset.copy')}
+            </button>
+          </div>
+          <p className="mt-2 text-sm text-ink-700">{t('admin.user.reset.expires', { date: formatDate(link.expiresAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) })}</p>
+          <p className="mt-1 text-sm text-ink-700">{t('admin.user.reset.note')}</p>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-ink-600">{t('admin.user.reset.hint')}</p>
+    </section>
   )
 }
 

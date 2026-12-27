@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BadgeCheck, FolderSearch, Percent, Wallet } from 'lucide-react'
+import { BadgeCheck, Coins, FolderSearch, Wallet } from 'lucide-react'
 import PlanCards, { PlanBadge } from '../Plans'
 import { usePlanSelect } from '../owner/usePlanSelect'
 import { effectivePlan, investorLimits } from '../../services/planService'
@@ -19,8 +19,8 @@ function Usage({ used, max }) {
 }
 
 /**
- * The investor's subscription: what the current plan allows (projects reached, total invested, offers discount,
- * verification) and the three plans to switch. Shown on the investor home and in the portfolio.
+ * The investor's subscription: what the current plan allows (projects reached, total invested, ceiling per
+ * investment, verification) and the three plans to switch. Shown on the investor home and in the portfolio.
  */
 export default function InvestorPlan({ user, showCards = true }) {
   const { t } = useTranslation()
@@ -68,10 +68,10 @@ export default function InvestorPlan({ user, showCards = true }) {
         {stat(Wallet, t('investor.plan.invested'), t('investor.plan.investedValue', { used: formatTND(invested), max: formatTND(plan.maxTotal) }), invested, plan.maxTotal)}
         <div className="rounded-2xl border border-navy-900/15 bg-white p-4">
           <dt className="flex items-center gap-2 text-sm text-ink-600">
-            <Percent className="h-4 w-4 shrink-0 text-navy-800" aria-hidden />
-            {t('investor.plan.offers')}
+            <Coins className="h-4 w-4 shrink-0 text-navy-800" aria-hidden />
+            {t('investor.plan.maxPerInvest')}
           </dt>
-          <dd className="mt-1 text-lg font-semibold tabular-nums text-navy-900">{plan.offersDiscount ? `−${plan.offersDiscount}%` : t('investor.plan.offersNone')}</dd>
+          <dd className="mt-1 text-lg font-semibold tabular-nums text-navy-900">{t('investor.plan.maxPerInvestValue', { amount: formatTND(plan.maxPerInvest) })}</dd>
         </div>
         <div className="rounded-2xl border border-navy-900/15 bg-white p-4">
           <dt className="flex items-center gap-2 text-sm text-ink-600">

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import {
-  Rocket, ScrollText, IdCard, BookUser, Upload, Trash2, ShieldCheck, Info, Check, ChevronLeft, ChevronRight, Plus, X, CreditCard, PenLine, CloudCheck, Landmark, Clock3, FileText, LoaderCircle, CircleAlert,
+  Rocket, ScrollText, IdCard, BookUser, Upload, Trash2, ShieldCheck, Info, Check, ChevronLeft, ChevronRight, Plus, X, CreditCard, PenLine, CloudCheck, Landmark, Clock3, LoaderCircle, CircleAlert,
 } from 'lucide-react'
 import tw from '../../../tailwind.config.js'
 import { useAuth } from '../../context/AuthContext'
@@ -13,7 +13,7 @@ import ProjectLogo from '../../components/ProjectLogo'
 import { governorateLabel, sectorLabel, useDocumentTitle } from '../../components/owner/kit'
 import { projectService, referenceData } from '../../services/projectService'
 import { verificationService } from '../../services/verificationService'
-import FileDrop, { readImage } from '../../components/FileDrop'
+import FileDrop, { readImage, readPdf } from '../../components/FileDrop'
 import FeeReceipt from '../../components/FeeReceipt'
 import { effectivePlan } from '../../services/planService'
 import { formatTND, pick } from '../../services/format'
@@ -24,16 +24,18 @@ const STEP_FIELDS = {
   1: ['cinFront', 'cinBack', 'passport', 'documentNumber', 'fullNameOnId', 'birthDate', 'expiryDate'],
   2: ['rne', 'legalName', 'legalForm', 'matriculeFiscal', 'creationDate', 'logoDataUrl'],
   3: ['name', 'sector', 'governorate', 'pitch', 'problem', 'solution'],
-  4: ['amountNeeded', 'useOfFunds', 'stage'],
+  4: ['amountNeeded', 'useOfFunds', 'stage', 'proofs'],
   5: [],
 }
+const PROOF_KINDS = ['invoice', 'quote', 'photo']
+const MAX_PROOFS = 3
 const ID_FIELDS = ['documentNumber', 'fullNameOnId', 'birthDate', 'expiryDate']
 const COMPANY_FIELDS = ['legalName', 'legalForm', 'matriculeFiscal', 'address', 'creationDate', 'managerName', 'activity']
 const LEGAL_FORMS = ['sarl', 'suarl', 'sa', 'snc', 'sole', 'other']
 const EMPTY = {
   idType: 'cin', cinFront: null, cinBack: null, passport: null, documentNumber: '', fullNameOnId: '', birthDate: '', expiryDate: '',
   rne: '', legalName: '', legalForm: '', matriculeFiscal: '', address: '', creationDate: '', managerName: '', activity: '',
-  logoDataUrl: null, name: '', sector: '', governorate: '', pitch: '', problem: '', solution: '', amountNeeded: '', useOfFunds: '', stage: '', team: [],
+  logoDataUrl: null, name: '', sector: '', governorate: '', pitch: '', problem: '', solution: '', amountNeeded: '', useOfFunds: '', stage: '', team: [], proofs: [],
 }
 const NO_ID = { cinFront: null, cinBack: null, passport: null, documentNumber: '', birthDate: '', expiryDate: '' }
 const RNE_EXAMPLE = '0000120H'
@@ -83,6 +85,8 @@ function validate(d, t, { idDone, rneTaken }) {
     else if (len > max) e[k] = t('owner.errors.maxLength', { count: max })
   }
   for (const k of ['sector', 'governorate', 'stage']) if (!d[k]) e[k] = t('owner.errors.choose')
+  // §5: at least one proof that the project exists (photo, quote or invoice) before the review starts.
+  if (!Array.isArray(d.proofs) || !d.proofs.length) e.proofs = t('owner.errors.required')
   const amount = Number(d.amountNeeded)
   if (!d.amountNeeded) e.amountNeeded = t('owner.errors.required')
   else if (!(amount >= 1000 && amount <= 10000000)) e.amountNeeded = t('owner.errors.amount')
@@ -177,6 +181,8 @@ export default function LaunchPad() {
   const [saved, setSaved] = useState(null) // 'ok' | 'partial'
   const [launching, setLaunching] = useState(false)
   const [launched, setLaunched] = useState(null)
+  const [proofKind, setProofKind] = useState('invoice')
+  const [proofError, setProofError] = useState(null)
   const headingRef = useRef(null)
   const done = useRef(false)
 
@@ -195,12 +201,12 @@ export default function LaunchPad() {
     if (done.current) return
     const id = setTimeout(() => {
       try {
-        // ID photos and ID numbers stay in memory only: never persisted in localStorage.
-        projectService.saveDraft({ ...draft, ...NO_ID })
+        // ID photos, ID numbers and proof files stay in memory only: never persisted in localStorage.
+        projectService.saveDraft({ ...draft, ...NO_ID, proofs: [] })
         setSaved('ok')
       } catch {
         try {
-          projectService.saveDraft({ ...draft, ...NO_ID, logoDataUrl: null })
+          projectService.saveDraft({ ...draft, ...NO_ID, proofs: [], logoDataUrl: null })
         } catch {
           /* storage unavailable: keep the draft in memory */
         }
@@ -236,6 +242,8 @@ export default function LaunchPad() {
       const payload = Object.fromEntries(fields.map((k) => [k, draft[k]]))
       const company = Object.fromEntries(COMPANY_FIELDS.map((k) => [k, draft[k] || undefined]))
       const project = await projectService.launch({ ...payload, company, team: draft.team.filter((m) => m.name.trim()) })
+      // 2b. Proof that the project exists: private files, uploaded one by one after the draft exists.
+      for (const proof of draft.proofs) await projectService.addProof(project.id, proof)
       done.current = true
       projectService.clearDraft()
       setLaunched(project)
@@ -526,6 +534,60 @@ export default function LaunchPad() {
           {err('stage')}
         </fieldset>
         <fieldset>
+          <legend className="label">{t('owner.launch.funding.proofTitle')}</legend>
+          <p className="-mt-1 mb-3 text-xs text-ink-500">{t('owner.launch.funding.proofHint')}</p>
+          <ul className="space-y-2">
+            {(draft.proofs || []).map((pf, i) => (
+              <li key={`${pf.name}-${i}`} className="flex items-center justify-between gap-2 panel p-3">
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-ink-500">{t(`owner.launch.funding.proofKinds.${pf.kind}`)}</span>
+                  <span className="block truncate text-sm text-navy-900" dir="auto">{pf.name}</span>
+                </span>
+                <button type="button" onClick={() => set('proofs', draft.proofs.filter((_, j) => j !== i))} aria-label={t('owner.launch.funding.proofRemove', { name: pf.name })} className="icon-btn shrink-0 text-ink-600 hover:bg-terracotta-50 hover:text-terracotta-700">
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {(draft.proofs || []).length < MAX_PROOFS && (
+            <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+              <div>
+                <label htmlFor="lp-proof-kind" className="label">{t('owner.launch.funding.proofKind')}</label>
+                <select id="lp-proof-kind" value={proofKind} onChange={(e) => setProofKind(e.target.value)} className="input">
+                  {PROOF_KINDS.map((k) => <option key={k} value={k}>{t(`owner.launch.funding.proofKinds.${k}`)}</option>)}
+                </select>
+              </div>
+              <>
+                <label htmlFor="lp-proof-file" className="btn-outline cursor-pointer">
+                  <Upload className="h-4 w-4" aria-hidden />
+                  {t('owner.launch.funding.proofAdd')}
+                </label>
+                <input
+                  id="lp-proof-file"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (!file) return
+                    try {
+                      const dataUrl = file.type === 'application/pdf' ? await readPdf(file) : await readImage(file, 1600)
+                      set('proofs', [...(draft.proofs || []), { kind: proofKind, name: file.name, dataUrl }])
+                      setProofError(null)
+                      touch('proofs')
+                    } catch {
+                      setProofError(t('owner.errors.file'))
+                    }
+                  }}
+                />
+              </>
+            </div>
+          )}
+          {proofError && <p className="field-error" role="alert">{proofError}</p>}
+          {err('proofs')}
+        </fieldset>
+        <fieldset>
           <legend className="label">{t('owner.launch.funding.team')}</legend>
           <p className="-mt-1 mb-3 text-xs text-ink-500">{t('owner.launch.funding.teamHint')}</p>
           <ul className="space-y-2">
@@ -556,7 +618,7 @@ export default function LaunchPad() {
     [1, idDone ? [[t('owner.launch.identity.type'), t('owner.launch.review.idReceived')]] : [[t('owner.launch.identity.type'), draft.idType === 'cin' ? t('owner.launch.review.idCin') : t('owner.launch.review.idPassport')], [t('owner.launch.identity.number'), <span key="num" dir="ltr" className="tabular-nums">{draft.documentNumber}</span>], [t('owner.launch.identity.nameOnId'), draft.fullNameOnId]]],
     [2, [[t('owner.launch.company.rne'), <span key="rne" dir="ltr" className="tabular-nums">{draft.rne}</span>], [t('owner.launch.company.legalName'), draft.legalName], [t('owner.launch.company.legalForm'), draft.legalForm && t(`owner.launch.company.forms.${draft.legalForm}`)], [t('owner.launch.company.matricule'), draft.matriculeFiscal && <span key="mf" dir="ltr">{draft.matriculeFiscal}</span>], [t('owner.launch.company.manager'), draft.managerName], [t('owner.launch.company.logo'), draft.logoDataUrl ? <ProjectLogo key="logo" project={previewProject} size="xs" /> : '—']]],
     [3, [[t('owner.launch.project.name'), draft.name], [t('owner.launch.project.sector'), draft.sector && sectorLabel(draft.sector)], [t('owner.launch.project.governorate'), draft.governorate && governorateLabel(draft.governorate)], [t('owner.launch.project.pitch'), draft.pitch], [t('owner.launch.project.problem'), draft.problem], [t('owner.launch.project.solution'), draft.solution]]],
-    [4, [[t('owner.launch.funding.amount'), Number(draft.amountNeeded) ? formatTND(Number(draft.amountNeeded)) : '—'], [t('owner.launch.funding.useOfFunds'), draft.useOfFunds], [t('owner.launch.funding.stage'), pick(referenceData.STAGES.find((s) => s.id === draft.stage)?.label)], [t('owner.launch.review.team'), draft.team.filter((m) => m.name.trim()).map((m) => `${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ') || t('owner.launch.review.teamOnlyYou')]]],
+    [4, [[t('owner.launch.funding.amount'), Number(draft.amountNeeded) ? formatTND(Number(draft.amountNeeded)) : '—'], [t('owner.launch.funding.useOfFunds'), draft.useOfFunds], [t('owner.launch.funding.stage'), pick(referenceData.STAGES.find((s) => s.id === draft.stage)?.label)], [t('owner.launch.funding.proofTitle'), (draft.proofs || []).map((pf) => `${t(`owner.launch.funding.proofKinds.${pf.kind}`)} — ${pf.name}`).join(', ')], [t('owner.launch.review.team'), draft.team.filter((m) => m.name.trim()).map((m) => `${m.name}${m.role ? ` (${m.role})` : ''}`).join(', ') || t('owner.launch.review.teamOnlyYou')]]],
   ]
 
   body[5] = (

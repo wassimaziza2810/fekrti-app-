@@ -48,7 +48,8 @@
     "verifications": "Verifications",
     "insights": "Insights",
     "money": "Money",
-    "payments": "Payments"
+    "payments": "Payments",
+    "refunds": "Refunds"
   },
   "footer": {
     "blurb": "Fekrti connects Tunisian project owners with investors looking for reliable ideas.",
@@ -104,7 +105,26 @@
     "SHARE_ALREADY_DECLARED": "This month's revenue has already been declared.",
     "NO_FUNDED_TICKETS": "No confirmed investment yet, so there is nothing to share this month.",
     "RETRACTION_CLOSED": "The 48 h retraction window has closed.",
-    "CONTEST_CLOSED": "The 72 h contest window has closed."
+    "CONTEST_CLOSED": "The 72 h contest window has closed.",
+    "REFUND_ALREADY_ASKED": "You already have an open refund request.",
+    "NOTHING_PAID": "You have no successful payment yet.",
+    "REFUND_NOTHING_LEFT": "You have already been refunded in full. There is nothing left to refund.",
+    "PROOF_REQUIRED": "Add at least one proof that the project exists (photo, quote or invoice).",
+    "PROOF_LIMIT": "3 proofs at most per project.",
+    "DOCUMENT_REQUIRED": "Add the document that supports the revenue.",
+    "RELEASE_NOT_READY": "This release is not possible yet for this project.",
+    "RELEASE_NOT_FUNDED": "The project is not funded yet.",
+    "RISK_NOT_ACCEPTED": "You must accept the risk warning before investing.",
+    "RESET_INVALID": "This reset link is not valid or was already used.",
+    "RESET_EXPIRED": "This reset link has expired. Ask the admin for a new one.",
+    "INVEST_CERCLE_MIN": "Amount too low for a large project: {{min}} TND minimum.",
+    "CERCLE_EARLY": "Large projects open to the Circle first, for 48 hours.",
+    "CERCLE_RESERVE": "20 % of the large project stays reserved for other investors.",
+    "CERCLE_REQUIREMENTS": "Your account does not meet the Circle conditions yet.",
+    "CERCLE_ALREADY": "Your request is already sent or approved.",
+    "CERCLE_ACTIVE": "Your Circle membership is already active.",
+    "CERCLE_REQUIRED": "The Circle needs the admin approval first.",
+    "CERCLE_FULL": "The Circle already accepted 10 new members this quarter."
   },
   "pages": {
     "landing": {
@@ -162,6 +182,10 @@
     "forgotPassword": {
       "title": "Forgot password",
       "desc": "Get back into your account."
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "desc": "Set a new password with your one-time link."
     },
     "forbidden": {
       "title": "Access denied",
@@ -242,6 +266,14 @@
     "adminReports": {
       "title": "Reports",
       "desc": "Handle reports."
+    },
+    "profile": {
+      "title": "My profile",
+      "desc": "Your information and your receipts."
+    },
+    "adminRefunds": {
+      "title": "Refunds",
+      "desc": "Requests, payments and user balances."
     }
   }
 }

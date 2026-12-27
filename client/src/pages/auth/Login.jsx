@@ -21,7 +21,7 @@ const DEMO = [
 ]
 
 export default function Login() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { signIn } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
@@ -37,7 +37,9 @@ export default function Login() {
     try {
       const user = await authService.login(email.trim(), password)
       signIn(user)
-      toast(t('auth.login.welcomeBack', { name: user.fullName.split(' ')[0] }), 'success')
+      // The welcome toast uses the account's own language, not the login page's current one.
+      const welcome = i18n.getFixedT(user.preferredLanguage || i18n.language)('auth.login.welcomeBack', { name: user.fullName.split(' ')[0] })
+      toast(welcome, 'success')
       const from = location.state?.from || ''
       const home = homeFor(user.role)
       // Only go back to the requested page if this role may open it; otherwise land on the role's home.

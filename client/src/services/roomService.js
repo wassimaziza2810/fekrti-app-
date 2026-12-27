@@ -14,4 +14,6 @@ export const roomService = {
   setConflict: (id, status, note) => api.patch(`/admin/rne-conflicts/${id}`, { status, note }).then(() => true),
   /** ID file as an object URL (admin token required; nothing is cached). Revoke it when done. */
   fileUrl: (fileId) => api.get(`/admin/files/${fileId}`, { responseType: 'blob' }).then((r) => ({ url: URL.createObjectURL(r.data), type: r.data.type })),
+  /** Proof that the project exists (private PDF or image, admin token required). Revoke the URL when done. */
+  proofUrl: (proofId) => api.get(`/admin/proofs/${proofId}`, { responseType: 'blob' }).then((r) => ({ url: URL.createObjectURL(r.data), type: r.data.type })),
 }

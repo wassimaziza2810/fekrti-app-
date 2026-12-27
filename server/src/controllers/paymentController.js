@@ -1,6 +1,6 @@
 // Payments (plans, fixed launch fee, refunds) with demo cards, and investments (limits from §1).
 import { ApiError } from '../middlewares/index.js'
-import { sequelize, Payment, PaymentCard, Project, User, Interest, Investment, IdentityDocument } from '../models/index.js'
+import { sequelize, Payment, PaymentCard, Project, User, Interest, Investment, IdentityDocument, CercleMembership } from '../models/index.js'
 import crypto from 'node:crypto'
 import { charge } from '../services/cardService.js'
 import {
@@ -12,6 +12,8 @@ import {
 import { checkInvestment, investmentStats } from '../services/investmentRules.js'
 import { verifyNow } from '../services/instantVerification.js'
 import { moveProject } from '../services/workflow.js'
+import { saveProof } from '../services/settlements.js'
+import { membershipActive, oneYearFrom } from '../services/cercleRules.js'
 import { audit, notify, track } from '../services/record.js'
 
 const view = (p) => ({ id: p.id, purpose: p.purpose, amount: p.amount, currency: p.currency, status: p.status, plan: p.plan, projectId: p.projectId, refundOf: p.refundOf, createdAt: p.createdAt, updatedAt: p.updatedAt })
@@ -65,12 +67,20 @@ export async function create(req, res) {
     const doc = await IdentityDocument.findOne({ where: { userId: me.id }, order: [['id', 'DESC']] })
     if (!doc || doc.status === 'verified') throw new ApiError(409, 'INVALID_TRANSITION')
     amount = plan.verificationFee
+  } else if (purpose === 'cercle') {
+    // The Circle (Phase 3): 650 TND per year, paid only once the principal admin approved the request
+    // (or to renew a membership whose year is over).
+    if (me.role !== 'investor') throw new ApiError(403, 'FORBIDDEN')
+    const m = await CercleMembership.findOne({ where: { userId: me.id } })
+    if (!m || !['approved', 'active'].includes(m.status)) throw new ApiError(403, 'CERCLE_REQUIRED')
+    if (membershipActive(m)) throw new ApiError(409, 'CERCLE_ACTIVE')
+    amount = CERCLE.contributionMillimes
   } else {
     // Fixed launch fee (§5, §6): only once the project is approved, never before — a refused project costs nothing.
     project = await Project.findByPk(projectId)
     if (!project || project.ownerId !== me.id) throw new ApiError(404, 'NOT_FOUND')
     if (project.status !== 'approved') throw new ApiError(409, 'INVALID_TRANSITION')
-    if (project.feePaidAt) throw new ApiError(409, 'ALREADY_PAID')
+    if (project.feePaidAt || project.publishedAt) throw new ApiError(409, 'ALREADY_PAID')
     if (await Payment.findOne({ where: { projectId: project.id, purpose: 'projectFee', status: 'success' } })) throw new ApiError(409, 'ALREADY_PAID')
     amount = projectFee(project.amountNeeded).feeMillimes
   }
@@ -109,13 +119,24 @@ async function finalize(paymentId, result) {
         await project.update({ feePaidAt: now, publishedAt: now, fundingDeadline: new Date(now.getTime() + DELAYS.collectionDays * 86400000) }, { transaction })
         await audit(user.id, 'project.published', 'project', project.id, { fee: p.amount }, { transaction })
       }
+    } else if (p.purpose === 'cercle') {
+      // The yearly contribution activates the membership (or adds one more year to it).
+      const m = await CercleMembership.findOne({ where: { userId: p.userId }, transaction, lock: transaction.LOCK.UPDATE })
+      if (m && ['approved', 'active'].includes(m.status)) {
+        const now = new Date()
+        const from = membershipActive(m, now) ? new Date(m.expiresAt) : now
+        const expiresAt = oneYearFrom(from)
+        await m.update({ status: 'active', startsAt: m.startsAt && from > now ? m.startsAt : now, expiresAt, paymentId: p.id }, { transaction })
+        await audit(user.id, 'cercle.activated', 'cercle_membership', m.id, { expiresAt }, { transaction })
+      }
     } else if (p.purpose === 'investment') {
       // §8: the card was charged, the money is held as "reserved" (owner confirmation still needed to count).
       const existing = await Investment.findOne({ where: { paymentId: p.id }, transaction })
       if (!existing) {
         const investment = await Investment.create(
           {
-            projectId: p.projectId, investorId: p.userId, amount: p.amount, date: new Date(), status: 'reserved',
+            // Investments are stored in dinars (p.amount is in millimes).
+            projectId: p.projectId, investorId: p.userId, amount: Math.round(p.amount / 1000), date: new Date(), status: 'reserved',
             paymentId: p.id, confirmedByInvestor: true, confirmedByOwner: false,
           },
           { transaction },
@@ -185,12 +206,20 @@ export async function adminList(req, res) {
 }
 
 export async function markRefunded(req, res) {
+  const proofKey = await saveProof(req.file)
+  const reference = String(req.body.reference || '').trim() || null
   await sequelize.transaction(async (transaction) => {
     const refund = await Payment.findByPk(req.params.id, { transaction, lock: transaction.LOCK.UPDATE })
     if (!refund || refund.purpose !== 'refund' || refund.status !== 'refund_due') throw new ApiError(409, 'INVALID_TRANSITION')
-    await refund.update({ status: 'refunded', rawVerify: { ...(refund.rawVerify || {}), settledBy: req.user.id, note: req.body.note || null } }, { transaction })
+    await refund.update(
+      {
+        status: 'refunded', settledAt: new Date(), settlementRef: reference, proofKey: proofKey || refund.proofKey,
+        rawVerify: { ...(refund.rawVerify || {}), settledBy: req.user.id, note: req.body.note || null },
+      },
+      { transaction },
+    )
     await Payment.update({ status: 'partially_refunded' }, { where: { id: refund.refundOf }, transaction })
-    await audit(req.user.id, 'refund.done', 'payment', refund.id, { amount: refund.amount, note: req.body.note || null }, { transaction })
+    await audit(req.user.id, 'refund.done', 'payment', refund.id, { amount: refund.amount, reference, proof: !!proofKey, note: req.body.note || null }, { transaction })
     await notify(refund.userId, 'refundDone', { projectId: refund.projectId, meta: { amount: refund.amount } }, { transaction })
   })
   res.json({ ok: true })

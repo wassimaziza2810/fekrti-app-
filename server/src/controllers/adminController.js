@@ -2,6 +2,7 @@ import { Op } from 'sequelize'
 import User from '../models/User.js'
 import { ApiError } from '../middlewares/index.js'
 import { moveUser } from '../services/workflow.js'
+import { createResetLink } from '../services/passwordReset.js'
 
 export async function listUsers(req, res) {
   const { role, q } = req.query
@@ -17,6 +18,13 @@ export async function getUser(req, res) {
   const user = await User.findByPk(req.params.id)
   if (!user) throw new ApiError(404, 'NOT_FOUND')
   res.json({ user })
+}
+
+/** Admin: one-time password reset link for a user (no mail service; the admin gives the link by hand). */
+export async function passwordResetLink(req, res) {
+  const user = await User.findByPk(req.params.id)
+  if (!user || user.deletedAt) throw new ApiError(404, 'NOT_FOUND')
+  res.status(201).json(await createResetLink(user, req.user.id))
 }
 
 export async function verifyUser(req, res) {
