@@ -1,4 +1,4 @@
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { motion, useScroll, useSpring } from 'motion/react'
 
 /** Aurora scroll rail: shows reading progress across the top of every layout. */
 export default function ScrollProgress() {

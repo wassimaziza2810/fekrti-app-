@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { LayoutGroup, motion } from 'framer-motion'
+import { LayoutGroup, motion } from 'motion/react'
 import {
   IdCard, ScrollText, FolderKanban, Trophy, Star, HandHeart, MessagesSquare, Gem,
   ShieldCheck, UserRound, FileCheck2, Lock, Handshake, Scale, Flag, CheckCircle2, Rocket, RotateCcw, Check, ArrowUpCircle, MessageCircle, PenLine, CreditCard } from 'lucide-react'

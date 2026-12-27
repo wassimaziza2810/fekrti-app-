@@ -19,7 +19,7 @@ Deployment: `docs/DEPLOY_CHECKLIST.md`. The earlier brief and ADR documents are 
 - **API errors** return `{ code }` (e.g. `EMAIL_TAKEN`); the client shows `t('errors.<code>')`.
 - **RTL:** logical utilities only (`ms- me- ps- pe- start- end- text-start`). Directional icons get `flip-x`.
 - **Colors:** Tailwind tokens only (`navy`, `emerald`, `sand`, `terracotta`, `gold`, `ink`). No raw hex in components.
-- **Motion:** framer-motion, 150–300ms, exit faster than enter; `MotionConfig reducedMotion="user"` is global.
+- **Motion:** Motion (`motion/react`, motion.dev), 150–300ms, exit faster than enter; `MotionConfig reducedMotion="user"` is global. Shared helpers live in `client/src/components/MotionKit.jsx` (`CountUp`, `StaggerGroup`, `StaggerItem`).
 - **Icons:** lucide-react only, `aria-hidden` when decorative, `aria-label` on icon-only buttons. No emoji icons.
 - Tap targets ≥ 44px (`.btn`, `.icon-btn`, `.input` already enforce it).
 - Mark simplifications with a `ponytail:` comment (`ponytail: <limit>, <upgrade path>`).

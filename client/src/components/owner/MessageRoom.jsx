@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { Lock, LockOpen, MessageCircle } from 'lucide-react'
 import Avatar from '../Avatar'
 import { Skeleton } from '../ui'

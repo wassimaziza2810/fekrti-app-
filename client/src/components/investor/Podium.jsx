@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import ProjectLogo from '../ProjectLogo'
 import { LikeButton } from '../ui'
 import { pick } from '../../services/format'

@@ -6,7 +6,7 @@ Arabic for legal, RNE and payment content), fully right-to-left in Arabic.
 
 | | |
 |---|---|
-| Frontend | React 19 + Vite (JavaScript), React Router 6, Tailwind 3, framer-motion, react-i18next, react-hook-form, axios, lucide-react |
+| Frontend | React 19 + Vite (JavaScript), React Router 6, Tailwind 3, Motion (motion/react), react-i18next, react-hook-form, axios, lucide-react |
 | Backend | Node.js + Express + Sequelize (migrations) + MySQL 8, bcrypt, JWT, express-validator, helmet, cors, express-rate-limit, multer |
 | Deploy | Railway (API + MySQL + Volume) and Netlify (web app): [`docs/DEPLOY_CHECKLIST.md`](docs/DEPLOY_CHECKLIST.md) |
 | Design system | [`design-system/fekrti/MASTER.md`](design-system/fekrti/MASTER.md) + page overrides in `design-system/fekrti/pages/` |

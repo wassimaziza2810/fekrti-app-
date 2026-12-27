@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { PenLine, MapPin, CalendarDays, ShieldCheck, ShieldAlert, Star } from 'lucide-react'
 import Avatar from '../Avatar'
 import { LogoMark } from '../Logo'

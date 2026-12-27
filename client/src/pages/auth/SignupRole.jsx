@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { ArrowRight, Check, Hammer, Radar } from 'lucide-react'
 import { usePageTitle } from '../../components/public/shared'
 

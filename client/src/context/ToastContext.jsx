@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { CheckCircle2, Info, AlertTriangle, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 

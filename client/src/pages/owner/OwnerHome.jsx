@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { animate, useReducedMotion } from 'framer-motion'
+import { animate, useReducedMotion } from 'motion/react'
 import { Rocket, Hammer, FolderOpen, Megaphone } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useLaunchGate } from '../../components/owner/useLaunchGate'

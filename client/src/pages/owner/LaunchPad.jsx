@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import confetti from 'canvas-confetti'
 import {
   Rocket, ScrollText, IdCard, BookUser, Upload, Trash2, ShieldCheck, Info, Check, ChevronLeft, ChevronRight, Plus, X, CreditCard, PenLine, CloudCheck, Landmark, Clock3, LoaderCircle, CircleAlert,

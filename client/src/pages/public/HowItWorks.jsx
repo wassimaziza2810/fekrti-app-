@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Hammer, Radar } from 'lucide-react'
 import { Reveal } from '../../components/ui'
 import { usePageTitle } from '../../components/public/shared'

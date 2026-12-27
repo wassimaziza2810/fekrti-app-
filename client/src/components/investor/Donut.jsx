@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 
 // Categorical order, validated with the dataviz validator on white (lightness, chroma, normal-vision pass;
 // CVD worst adjacent 6.9 = floor band, so identity also rides on the 2px gaps and the always-visible legend table).

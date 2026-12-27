@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { Mail, Phone, MessageCircle, LifeBuoy, X } from 'lucide-react'
 
 // Brand glyphs are not in lucide; small inline SVG marks keep us emoji-free.

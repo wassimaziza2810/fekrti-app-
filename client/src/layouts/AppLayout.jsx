@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Bell, LogOut, Settings, ShieldCheck } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import Logo from '../components/Logo'
 import LanguageSwitcher from '../components/LanguageSwitcher'
 import Avatar from '../components/Avatar'
@@ -84,9 +84,26 @@ export default function AppLayout() {
           <Logo to={homeFor(role)} />
           <nav aria-label={t('common.mainNav')} className="hidden items-center gap-1 md:flex">
             {topNav.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${isActive ? 'nav-pill nav-pill-active' : 'nav-pill'}`}>
-                {t(`nav.${l.key}`)}
-                {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.end}
+                className={({ isActive }) => `${isActive ? 'nav-pill relative isolate text-white hover:bg-transparent hover:text-white' : 'nav-pill'}`}
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-pill"
+                        aria-hidden="true"
+                        className="nav-pill-active absolute inset-0 -z-10 rounded-full"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    )}
+                    {t(`nav.${l.key}`)}
+                    {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -115,11 +132,14 @@ export default function AppLayout() {
             const Icon = item.icon
             return (
               <li key={item.key} className="flex flex-1 justify-center">
-                <Link to={item.to} aria-current={active ? 'page' : undefined} className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-navy-900' : 'text-ink-500'}`}>
+                <Link to={item.to} aria-current={active ? 'page' : undefined} className={`relative flex min-w-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${active ? 'text-navy-900' : 'text-ink-500'}`}>
+                  {active && !item.primary && (
+                    <motion.span layoutId="bottom-nav-dot" aria-hidden="true" className="absolute top-1.5 h-1 w-6 rounded-full bg-gradient-to-r from-azure-500 to-azure-700" transition={{ type: 'spring', stiffness: 420, damping: 32 }} />
+                  )}
                   {item.primary ? (
-                    <span className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-[linear-gradient(165deg,#ffe79a,#f7c13c_45%,#c48912)] text-gold-900 shadow-gold-glow ring-4 ring-white"><Icon className="h-6 w-6" aria-hidden /></span>
+                    <motion.span whileTap={{ scale: 0.92 }} className="-mt-6 flex h-12 w-12 items-center justify-center rounded-full bg-[linear-gradient(165deg,#ffe79a,#f7c13c_45%,#c48912)] text-gold-900 shadow-gold-glow ring-4 ring-white"><Icon className="h-6 w-6" aria-hidden /></motion.span>
                   ) : (
-                    <span className="relative"><Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : ''}`} aria-hidden />{item.badge && pending > 0 && <span className="absolute -end-2.5 -top-1.5 rounded-full bg-terracotta-600 px-1 text-[10px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}</span>
+                    <motion.span whileTap={{ scale: 0.86 }} className="relative"><Icon className={`h-5 w-5 ${active ? 'stroke-[2.4]' : ''}`} aria-hidden />{item.badge && pending > 0 && <span className="absolute -end-2.5 -top-1.5 rounded-full bg-terracotta-600 px-1 text-[10px] font-bold tabular-nums text-white" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}</motion.span>
                   )}
                   {t(`nav.${item.key}`)}
                 </Link>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
+import { motion } from 'motion/react'
 import { AlertTriangle, ChevronRight, Flag, FolderClock, HandCoins, Inbox, UserCheck } from 'lucide-react'
 import { adminService } from '../../services/userService'
 import { projectService, referenceData, statusGroup } from '../../services/projectService'
@@ -9,6 +9,7 @@ import { adminDataService } from '../../services/adminDataService'
 import { refundService } from '../../services/refundService'
 import { formatCompactTND, formatNumber, pick, timeAgo } from '../../services/format'
 import { useAsync, Skeleton } from '../../components/ui'
+import { CountUp } from '../../components/MotionKit'
 import ProjectLogo from '../../components/ProjectLogo'
 import Avatar from '../../components/Avatar'
 import { ErrorState, PageHead, useTitle } from '../../components/shared/SharedUI'
@@ -50,7 +51,7 @@ export default function AdminOverview() {
     {
       id: 'todo', to: '/admin/verifications',
       label: t('admin.dashboard.todo'),
-      value: d ? formatNumber(d.todo.total) : '—',
+      value: d ? <CountUp value={d.todo.total} format={formatNumber} /> : '—',
       sub: d ? (d.overdue.total ? t('admin.dashboard.todoOverdue', { count: d.overdue.total }) : t('admin.dashboard.todoSub', { identities: d.todo.identities, projects: d.todo.projects, ratings: d.todo.ratings })) : dash.error ? t('admin.dashboard.apiOffline') : '',
       alert: Boolean(d?.overdue.total),
       loading: dashLoading,
@@ -58,21 +59,21 @@ export default function AdminOverview() {
     {
       id: 'reserved', to: '/admin/payments',
       label: t('admin.dashboard.reserved'),
-      value: d ? formatCompactTND(d.reserved.total) : '—',
+      value: d ? <CountUp value={d.reserved.total} format={formatCompactTND} /> : '—',
       sub: d ? t('admin.dashboard.reservedSub', { count: d.reserved.projects }) : '',
       loading: dashLoading,
     },
     {
       id: 'revenue', to: '/admin/payments',
       label: t('admin.dashboard.revenue'),
-      value: d ? formatCompactTND(d.revenue.net) : '—',
+      value: d ? <CountUp value={d.revenue.net} format={formatCompactTND} /> : '—',
       sub: d ? t('admin.dashboard.revenueSub', { plans: formatCompactTND(d.revenue.plans), fees: formatCompactTND(d.revenue.fees), commissions: formatCompactTND(d.revenue.commissions) }) : '',
       loading: dashLoading,
     },
     {
       id: 'reports', to: '/admin/reports',
       label: t('admin.dashboard.reports'),
-      value: d ? formatNumber(d.reports.open) : '—',
+      value: d ? <CountUp value={d.reports.open} format={formatNumber} /> : '—',
       sub: d ? t('admin.dashboard.reportsSub', { count: d.todo.conflicts }) : '',
       loading: dashLoading,
     },

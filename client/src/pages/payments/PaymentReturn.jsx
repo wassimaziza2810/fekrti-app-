@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'motion/react'
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { paymentService } from '../../services/paymentService'

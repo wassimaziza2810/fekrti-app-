@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleDollarSign, Clock, Lock } from 'lucide-react'
 import { useAsync, Skeleton } from '../ui'
+import { StaggerGroup, StaggerItem } from '../MotionKit'
 import { useToast } from '../../context/ToastContext'
 import { paymentService } from '../../services/paymentService'
 import { formatDate, formatTND } from '../../services/format'
@@ -54,14 +55,18 @@ export default function CercleCard() {
         {t('investor.cercle.title')}
       </h3>
       <p className="mt-1 text-sm text-ink-700">{t('investor.cercle.text')}</p>
-      <ul className="mt-3 grid gap-1.5 text-sm text-ink-800 sm:grid-cols-2">
-        <li>{t('investor.cercle.values.contribution', { amount: formatTND(values.contributionTnd) })}</li>
-        <li>{t('investor.cercle.values.large', { amount: formatTND(values.envergureMinTnd) })}</li>
-        <li>{t('investor.cercle.values.ticket', { amount: formatTND(values.minTicketEnvergure) })}</li>
-        <li>{t('investor.cercle.values.others', { pct: values.othersSharePct, amount: formatTND(values.othersMinTicket) })}</li>
-        <li>{t('investor.cercle.values.early', { hours: values.earlyAccessHours })}</li>
-        <li>{t('investor.cercle.values.quarter', { count: values.newPerQuarter })}</li>
-      </ul>
+      <StaggerGroup as="ul" className="mt-3 grid gap-1.5 text-sm text-ink-800 sm:grid-cols-2">
+        {[
+          t('investor.cercle.values.contribution', { amount: formatTND(values.contributionTnd) }),
+          t('investor.cercle.values.large', { amount: formatTND(values.envergureMinTnd) }),
+          t('investor.cercle.values.ticket', { amount: formatTND(values.minTicketEnvergure) }),
+          t('investor.cercle.values.others', { pct: values.othersSharePct, amount: formatTND(values.othersMinTicket) }),
+          t('investor.cercle.values.early', { hours: values.earlyAccessHours }),
+          t('investor.cercle.values.quarter', { count: values.newPerQuarter }),
+        ].map((line) => (
+          <StaggerItem as="li" key={line}>{line}</StaggerItem>
+        ))}
+      </StaggerGroup>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {m && (

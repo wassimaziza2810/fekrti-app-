@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'motion/react'
 import { Briefcase, ExternalLink, Fingerprint, Info, Landmark, ShieldCheck, Store, Users } from 'lucide-react'
 import { Reveal } from '../../components/ui'
 import { usePageTitle } from '../../components/public/shared'

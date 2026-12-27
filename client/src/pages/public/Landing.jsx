@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, BadgeCheck, Check, Hammer, Radar, ShieldCheck, Sparkles } from 'lucide-react'
+import { motion } from 'motion/react'
+import { ArrowRight, BadgeCheck, Check, Hammer, Radar, ShieldCheck } from 'lucide-react'
 import { useAsync, Reveal, Skeleton, CardSkeletons } from '../../components/ui'
+import { CountUp, StaggerGroup, StaggerItem } from '../../components/MotionKit'
 import ProjectLogo from '../../components/ProjectLogo'
 import PlanCards from '../../components/Plans'
 import ChromeScene from '../../components/ChromeScene'
@@ -31,17 +33,25 @@ function Ticker() {
 function Stats() {
   const { t } = useTranslation()
   const { data, loading } = useAsync(() => projectService.stats(), [])
-  const items = data ? [[formatNumber(data.launched), t('public.landing.stats.launched')], [formatCompactTND(data.raised), t('public.landing.stats.raised')], [formatNumber(data.activeInvestors), t('public.landing.stats.investors')]] : []
+  const items = data
+    ? [
+        { label: t('public.landing.stats.launched'), value: data.launched, format: formatNumber },
+        { label: t('public.landing.stats.raised'), value: data.raised, format: formatCompactTND },
+        { label: t('public.landing.stats.investors'), value: data.activeInvestors, format: formatNumber },
+      ]
+    : []
   return (
     <div className="mt-10">
       <h2 className="sr-only">{t('public.landing.stats.label')}</h2>
       <dl className="grid grid-cols-3 divide-x divide-white/15 rtl:divide-x-reverse">
         {loading || !data
           ? [0, 1, 2].map((i) => <div key={i} className="px-2.5 first:ps-0 sm:px-5"><Skeleton className="h-7 w-16" /><Skeleton className="mt-2 h-3 w-20" /></div>)
-          : items.map(([value, label]) => (
-              <div key={label} className="flex flex-col-reverse px-2.5 first:ps-0 sm:px-5">
-                <dt className="mt-1 text-[11px] leading-tight text-navy-200 sm:text-sm">{label}</dt>
-                <dd className="bg-[linear-gradient(105deg,#ffffff,#ffffff_30%,#ffe79a_72%,#f7c13c)] bg-clip-text text-xl font-extrabold tabular-nums text-transparent sm:text-2xl">{value}</dd>
+          : items.map((item) => (
+              <div key={item.label} className="flex flex-col-reverse px-2.5 first:ps-0 sm:px-5">
+                <dt className="mt-1 text-[11px] leading-tight text-navy-200 sm:text-sm">{item.label}</dt>
+                <dd className="text-xl font-extrabold sm:text-2xl">
+                  <CountUp value={item.value} format={item.format} className="bg-[linear-gradient(105deg,#ffffff,#ffffff_30%,#ffe79a_72%,#f7c13c)] bg-clip-text text-transparent" />
+                </dd>
               </div>
             ))}
       </dl>
@@ -56,8 +66,16 @@ function Hero({ top }) {
     <section className="on-dark stage-royal grain relative overflow-hidden text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgb(255_255_255/0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.055)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_50%_35%,black_12%,transparent_72%)]" />
-        <div className="absolute -start-24 top-24 h-64 w-64 rounded-full bg-azure-500/30 blur-3xl sm:h-96 sm:w-96" />
-        <div className="absolute -end-20 -top-16 h-64 w-64 rounded-full bg-gold-400/20 blur-3xl sm:h-80 sm:w-80" />
+        <motion.div
+          className="absolute -start-24 top-24 h-64 w-64 rounded-full bg-azure-500/30 blur-3xl sm:h-96 sm:w-96"
+          animate={{ x: [0, 28, 0], y: [0, -18, 0], scale: [1, 1.08, 1] }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute -end-20 -top-16 h-64 w-64 rounded-full bg-gold-400/20 blur-3xl sm:h-80 sm:w-80"
+          animate={{ x: [0, -22, 0], y: [0, 24, 0] }}
+          transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }}
+        />
       </div>
 
       <div className="container-page relative grid items-center gap-10 py-10 sm:py-14 md:py-16 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:py-20">
@@ -82,7 +100,13 @@ function Hero({ top }) {
             <Link data-depth style={{ '--depth': '80px' }} to={`/projects/${lead.id}`} className="liquid-glass accent-edge absolute -bottom-2 end-0 start-0 mx-auto flex max-w-sm items-center gap-3 p-3 transition-transform duration-200 hover:-translate-y-1 sm:-bottom-3 sm:p-4">
               <ProjectLogo project={lead} size="sm" />
               <div className="min-w-0 flex-1">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-azure-700"><Sparkles className="h-3 w-3" aria-hidden />{t('public.landing.hero.liveNow')}</p>
+                <p className="flex items-center gap-1.5 text-xs font-medium text-azure-700">
+                  <span className="relative flex h-2 w-2" aria-hidden="true">
+                    <motion.span className="absolute inline-flex h-full w-full rounded-full bg-azure-400" animate={{ scale: [1, 2.4], opacity: [0.7, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }} />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-azure-500" />
+                  </span>
+                  {t('public.landing.hero.liveNow')}
+                </p>
                 <p className="truncate font-semibold text-navy-900">{lead.name}</p>
                 <div className="mt-1"><FundingProgress project={lead} /></div>
               </div>
@@ -175,15 +199,23 @@ function Steps() {
   return (
     <section className="container-page py-14 sm:py-16 md:py-24">
       <h2 className="display-title-sm">{t('public.landing.steps.title')}</h2>
-      <ol className="mt-8 grid gap-8 sm:mt-10 md:grid-cols-3 md:gap-6">
+      <StaggerGroup as="ol" className="mt-8 grid gap-8 sm:mt-10 md:grid-cols-3 md:gap-6">
         {['s1', 's2', 's3'].map((s, i) => (
-          <li key={s} className="relative border-t-2 border-gold-300/70 pt-5">
+          <StaggerItem as="li" key={s} className="relative border-t-2 border-gold-300/70 pt-5">
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-x-0 -top-0.5 h-0.5 origin-left bg-gradient-to-r from-gold-600 via-gold-400 to-gold-200 rtl:origin-right"
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, ease: 'easeOut', delay: i * 0.14 }}
+            />
             <span className="display-accent text-5xl font-extrabold tabular-nums" aria-hidden>{i + 1}</span>
             <h3 className="mt-2 text-xl">{t(`public.landing.steps.${s}.title`)}</h3>
             <p className="mt-2 text-ink-600">{t(`public.landing.steps.${s}.text`)}</p>
-          </li>
+          </StaggerItem>
         ))}
-      </ol>
+      </StaggerGroup>
       <Link to="/how-it-works" className="btn-ghost -ms-5 mt-8">{t('public.landing.steps.more')}<ArrowRight className="flip-x h-4 w-4" aria-hidden /></Link>
     </section>
   )
@@ -216,11 +248,27 @@ function Trust() {
         </div>
         <figure>
           <figcaption className="text-sm text-ink-600">{t('public.landing.trust.idLabel')}</figcaption>
-          <div dir="ltr" className="mt-3 flex gap-1 sm:gap-1.5">
+          <motion.div
+            dir="ltr"
+            className="mt-3 flex gap-1 sm:gap-1.5"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }}
+          >
             {'0000120H'.split('').map((c, i) => (
-              <span key={i} className={`flex h-12 flex-1 items-center justify-center rounded-lg text-lg font-bold tabular-nums sm:h-14 sm:text-2xl ${i === 7 ? 'bg-gradient-to-br from-azure-300 to-azure-500 text-azure-950 shadow-glow-azure' : 'bg-white/80 text-ink-900 ring-1 ring-inset ring-azure-200'}`}>{c}</span>
+              <motion.span
+                key={i}
+                variants={{
+                  hidden: { opacity: 0, y: 16, rotateX: -70 },
+                  show: { opacity: 1, y: 0, rotateX: 0, transition: { type: 'spring', stiffness: 340, damping: 22 } },
+                }}
+                className={`flex h-12 flex-1 items-center justify-center rounded-lg text-lg font-bold tabular-nums sm:h-14 sm:text-2xl ${i === 7 ? 'bg-gradient-to-br from-azure-300 to-azure-500 text-azure-950 shadow-glow-azure' : 'bg-white/80 text-ink-900 ring-1 ring-inset ring-azure-200'}`}
+              >
+                {c}
+              </motion.span>
             ))}
-          </div>
+          </motion.div>
           <p className="mt-3 flex items-center gap-2 text-sm text-emerald-700"><BadgeCheck className="h-4 w-4" aria-hidden />{t('public.rne.id.why1')}</p>
         </figure>
       </div>
