@@ -46,6 +46,11 @@ export default function BootScreen() {
     }
   }, [run, hold])
 
+  // ponytail: tell on-page counters that the splash is gone, so they start when the user can see them.
+  useEffect(() => {
+    if (phase === 'gone') window.dispatchEvent(new Event('fekrti:boot-end'))
+  }, [phase])
+
   if (phase === 'gone') return null
 
   return (

@@ -192,7 +192,8 @@ function PlanSection({ user }) {
           <p className="mt-2 rounded-xl bg-sand-100 px-4 py-3 text-sm text-sand-900">
             {user.planExpiresAt && user.subscriptionPlan !== 'basic' ? t('shared.settings.plan.until', { date: formatDate(user.planExpiresAt) }) : t('shared.settings.plan.howPaid')}
           </p>
-          {user.role === 'investor' && <CercleCard />}
+          {/* ponytail: #cercle is the target of the investor nav item; scroll-mt keeps the card clear of the sticky header. */}
+          {user.role === 'investor' && <div id="cercle" className="scroll-mt-28"><CercleCard /></div>}
         </>
       )}
       {payments.data?.length > 0 && (

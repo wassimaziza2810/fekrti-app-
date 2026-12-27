@@ -37,6 +37,8 @@ export const TOP_NAV = {
   investor: [
     { to: '/investor', key: 'radar', end: true },
     { to: '/investor/profile', key: 'portfolio' },
+    // The Circle card lives in Settings; the item only lights up when the #cercle anchor is open.
+    { to: '/settings#cercle', key: 'cercle', matchHash: true },
     { to: '/messages', key: 'messages' },
     { to: '/profile', key: 'profile' },
   ],

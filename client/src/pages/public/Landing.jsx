@@ -253,7 +253,7 @@ function Trust() {
             className="mt-3 flex gap-1 sm:gap-1.5"
             initial="hidden"
             whileInView="show"
-            viewport={{ once: true, margin: '-60px' }}
+            viewport={{ once: true, amount: 0.25 }}
             variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }}
           >
             {'0000120H'.split('').map((c, i) => (

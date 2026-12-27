@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Bell, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import { Bell, CircleDollarSign, LogOut, Settings, ShieldCheck } from 'lucide-react'
 import { motion } from 'motion/react'
 import Logo from '../components/Logo'
 import LanguageSwitcher from '../components/LanguageSwitcher'
@@ -50,7 +50,8 @@ function UserMenu() {
             <p className="truncate font-semibold text-navy-900">{user.fullName}</p>
             <p className="truncate text-sm text-ink-600">{user.email}</p>
           </div>
-          <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className="mt-1 flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm hover:bg-ink-50"><Settings className="h-4 w-4" aria-hidden />{t('nav.settings')}</Link>
+          {user.role === 'investor' && <Link role="menuitem" to="/settings#cercle" onClick={() => setOpen(false)} className="mt-1 flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm hover:bg-ink-50"><CircleDollarSign className="h-4 w-4" aria-hidden />{t('nav.cercle')}</Link>}
+          <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className={`${user.role === 'investor' ? '' : 'mt-1 '}flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm hover:bg-ink-50`}><Settings className="h-4 w-4" aria-hidden />{t('nav.settings')}</Link>
           <Link role="menuitem" to="/settings/verification" onClick={() => setOpen(false)} className="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm hover:bg-ink-50"><ShieldCheck className="h-4 w-4" aria-hidden />{t('nav.verification')}</Link>
           <button role="menuitem" onClick={() => logout()} className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-sm text-terracotta-700 hover:bg-terracotta-50"><LogOut className="h-4 w-4 flip-x" aria-hidden />{t('common.logout')}</button>
         </div>
@@ -70,7 +71,18 @@ export default function AppLayout() {
 
   useEffect(() => {
     if (!loc.hash) { window.scrollTo(0, 0); return }
-    document.getElementById(loc.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // ponytail: the target page may be a lazy chunk that is not in the DOM yet (#cercle in Settings),
+    // so retry for up to 2 s until the anchor exists.
+    const id = loc.hash.slice(1)
+    let tries = 0
+    let timer = null
+    const go = () => {
+      const el = document.getElementById(id)
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return }
+      if (tries < 20) { tries += 1; timer = setTimeout(go, 100) }
+    }
+    go()
+    return () => clearTimeout(timer)
   }, [loc.pathname, loc.hash])
 
   return (
@@ -83,29 +95,33 @@ export default function AppLayout() {
         <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-4">
           <Logo to={homeFor(role)} />
           <nav aria-label={t('common.mainNav')} className="hidden items-center gap-1 md:flex">
-            {topNav.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.end}
-                className={({ isActive }) => `${isActive ? 'nav-pill relative isolate text-white hover:bg-transparent hover:text-white' : 'nav-pill'}`}
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-pill"
-                        aria-hidden="true"
-                        className="nav-pill-active absolute inset-0 -z-10 rounded-full"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      />
-                    )}
-                    {t(`nav.${l.key}`)}
-                    {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
-                  </>
-                )}
-              </NavLink>
-            ))}
+            {topNav.map((l) => {
+              // matchHash items (the Circle anchor in Settings) are active only with their exact path + hash.
+              const on = (isActive) => (l.matchHash ? `${loc.pathname}${loc.hash}` === l.to : isActive)
+              return (
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  end={l.end}
+                  className={({ isActive }) => `${on(isActive) ? 'nav-pill relative isolate text-white hover:bg-transparent hover:text-white' : 'nav-pill'}`}
+                >
+                  {({ isActive }) => (
+                    <>
+                      {on(isActive) && (
+                        <motion.span
+                          layoutId="nav-pill"
+                          aria-hidden="true"
+                          className="nav-pill-active absolute inset-0 -z-10 rounded-full"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        />
+                      )}
+                      {t(`nav.${l.key}`)}
+                      {l.badge && pending > 0 && <span className="ms-1.5 rounded-full bg-gradient-to-br from-gold-300 to-gold-500 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-gold-900 shadow-[0_0_12px_rgb(247_193_60/0.6)]" aria-label={t('admin.room.pendingCount', { count: pending })}>{pending}</span>}
+                    </>
+                  )}
+                </NavLink>
+              )
+            })}
           </nav>
           <div className="flex items-center gap-1.5">
             <div className="hidden lg:block"><LanguageSwitcher /></div>
