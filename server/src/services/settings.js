@@ -23,7 +23,7 @@ export const DEFAULTS = () => ({
   investorPlans: INVESTOR_DEFAULT.map((p) => ({ id: p.id, price: p.price, maxPerInvest: p.maxPerInvest, maxTotal: p.maxTotal, maxProjects: p.maxProjects })),
   ownerPlans: OWNER_DEFAULT.map((p) => ({ id: p.id, price: p.price, commissionPct: p.commissionPct })),
   feeTiers: TIERS_DEFAULT.map((t) => ({ upToTnd: t.upToTnd, feeTnd: t.feeMillimes / 1000 })),
-  cercle: { contributionTnd: CERCLE_DEFAULT.contributionMillimes / 1000, newPerQuarter: CERCLE_DEFAULT.newPerQuarter, envergureMinTnd: CERCLE_DEFAULT.envergureMinTnd, minTicketEnvergure: CERCLE_DEFAULT.minTicketEnvergure },
+  cercle: { contributionTnd: CERCLE_DEFAULT.contributionMillimes / 1000, newPerQuarter: CERCLE_DEFAULT.newPerQuarter, envergureMinTnd: CERCLE_DEFAULT.envergureMinTnd, minTicketEnvergure: CERCLE_DEFAULT.minTicketEnvergure, minTotalInvestedTnd: CERCLE_DEFAULT.minTotalInvestedTnd },
   rules: {
     collectionDays: DELAYS_DEFAULT.collectionDays, retractionHours: DELAYS_DEFAULT.retractionHours, contestHours: DELAYS_DEFAULT.contestHours,
     secondHalfDays: DELAYS_DEFAULT.secondHalfDays, reservePct: RESERVE_DEFAULT.pct, smallTicketMax: RESERVE_DEFAULT.smallTicketMax,
@@ -76,7 +76,7 @@ export function validateSetting(key, value) {
     if (value[value.length - 1].upToTnd !== null) return bad('feeTiers.upToTnd')
   }
   if (key === 'cercle') {
-    for (const f of ['contributionTnd', 'newPerQuarter', 'envergureMinTnd', 'minTicketEnvergure']) if (!isInt(value[f])) return bad(`cercle.${f}`)
+    for (const f of ['contributionTnd', 'newPerQuarter', 'envergureMinTnd', 'minTicketEnvergure', 'minTotalInvestedTnd']) if (!isInt(value[f])) return bad(`cercle.${f}`)
     if (Number(value.minTicketEnvergure) > Number(value.envergureMinTnd)) return bad('cercle.minTicketEnvergure')
   }
   if (key === 'rules') {
@@ -113,6 +113,7 @@ export function applySettings(values) {
     newPerQuarter: Number(values.cercle.newPerQuarter),
     envergureMinTnd: Number(values.cercle.envergureMinTnd),
     minTicketEnvergure: Number(values.cercle.minTicketEnvergure),
+    minTotalInvestedTnd: Number(values.cercle.minTotalInvestedTnd),
   })
   // ponytail: the retraction and contest windows are recomputed from these delays on every read, so shortening a
   // delay also shortens the window still open on tickets already funded. Freeze the deadline on the ticket instead

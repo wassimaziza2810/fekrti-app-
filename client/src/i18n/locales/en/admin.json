@@ -633,7 +633,8 @@
       "contributionTnd": "Contribution (TND)",
       "newPerQuarter": "New members per quarter",
       "envergureMinTnd": "Envergure threshold (TND)",
-      "minTicketEnvergure": "Envergure minimum ticket (TND)"
+      "minTicketEnvergure": "Envergure minimum ticket (TND)",
+      "minTotalInvestedTnd": "Minimum confirmed investments to join (TND)"
     },
     "rules": {
       "collectionDays": "Collection window (days)",

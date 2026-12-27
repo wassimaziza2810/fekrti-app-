@@ -633,7 +633,8 @@
       "contributionTnd": "Cotisation (TND)",
       "newPerQuarter": "Nouveaux membres par trimestre",
       "envergureMinTnd": "Seuil Envergure (TND)",
-      "minTicketEnvergure": "Ticket minimum Envergure (TND)"
+      "minTicketEnvergure": "Ticket minimum Envergure (TND)",
+      "minTotalInvestedTnd": "Investissements confirmés minimum pour entrer (TND)"
     },
     "rules": {
       "collectionDays": "Délai de collecte (jours)",

@@ -622,7 +622,8 @@
       "contributionTnd": "الاشتراك (د.ت)",
       "newPerQuarter": "أعضاء جدد في الثلاثي",
       "envergureMinTnd": "عتبة الحجم (د.ت)",
-      "minTicketEnvergure": "أدنى تذكرة للحجم (د.ت)"
+      "minTicketEnvergure": "أدنى تذكرة للحجم (د.ت)",
+      "minTotalInvestedTnd": "أدنى استثمارات مثبتة للانضمام (د.ت)"
     },
     "rules": {
       "collectionDays": "مدة الجمع (أيام)",

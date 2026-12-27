@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULTS, mergeSettings, validateSetting, applySettings, settings } from '../src/services/settings.js'
-import { PLANS, INVESTOR_PLANS, DELAYS, projectFee } from '../src/services/pricing.js'
+import { PLANS, INVESTOR_PLANS, DELAYS, CERCLE, projectFee } from '../src/services/pricing.js'
 
 const row = (id, key, value, effectiveAt) => ({ id, key, value, effectiveAt })
 
@@ -69,6 +69,20 @@ test('the Cercle contribution and thresholds are checked', () => {
   assert.deepEqual(validateSetting('cercle', DEFAULTS().cercle), {})
   assert.deepEqual(validateSetting('cercle', { ...DEFAULTS().cercle, minTicketEnvergure: 60000 }), { 'cercle.minTicketEnvergure': 'invalid' })
   assert.deepEqual(validateSetting('cercle', { ...DEFAULTS().cercle, contributionTnd: -1 }), { 'cercle.contributionTnd': 'invalid' })
+  assert.equal(DEFAULTS().cercle.minTotalInvestedTnd, 50000)
+  assert.deepEqual(validateSetting('cercle', { ...DEFAULTS().cercle, minTotalInvestedTnd: -1 }), { 'cercle.minTotalInvestedTnd': 'invalid' })
+  assert.deepEqual(validateSetting('cercle', { ...DEFAULTS().cercle, minTotalInvestedTnd: 25000 }), {})
+})
+
+test('changing the Cercle entry threshold updates the live value and can be restored', () => {
+  const before = CERCLE.minTotalInvestedTnd
+  const values = DEFAULTS()
+  values.cercle = { ...values.cercle, minTotalInvestedTnd: 75000 }
+  applySettings(values)
+  assert.equal(CERCLE.minTotalInvestedTnd, 75000)
+  assert.equal(settings().cercle.minTotalInvestedTnd, 75000)
+  applySettings(DEFAULTS())
+  assert.equal(CERCLE.minTotalInvestedTnd, before)
 })
 
 test('the owner plans keep their three ids and the degressive commission range', () => {
