@@ -46,7 +46,9 @@ export default function CercleCard() {
     }
   }
 
-  const reason = eligible && !eligible.ok ? t(`investor.cercle.reason.${eligible.reason}`, { count: eligible.min ?? 0 }) : null
+  const reason = eligible && !eligible.ok
+    ? t(`investor.cercle.reason.${eligible.reason}`, { amount: formatTND(eligible.min ?? 0), current: formatTND(Math.round(eligible.current ?? 0)) })
+    : null
 
   return (
     <section aria-labelledby="cercle-title" className="mt-6 rounded-2xl border border-gold-200 bg-gold-50/60 p-4 sm:p-5">
@@ -63,6 +65,7 @@ export default function CercleCard() {
           t('investor.cercle.values.others', { pct: values.othersSharePct, amount: formatTND(values.othersMinTicket) }),
           t('investor.cercle.values.early', { hours: values.earlyAccessHours }),
           t('investor.cercle.values.quarter', { count: values.newPerQuarter }),
+          t('investor.cercle.values.total', { amount: formatTND(values.minTotalInvestedTnd) }),
         ].map((line) => (
           <StaggerItem as="li" key={line}>{line}</StaggerItem>
         ))}

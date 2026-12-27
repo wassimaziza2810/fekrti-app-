@@ -4,7 +4,6 @@
 import { CERCLE } from './pricing.js'
 
 export const CERCLE_STATUSES = ['pending', 'approved', 'active', 'rejected']
-const MONTH_MS = 30 * 86400000
 const HOUR_MS = 3600000
 
 /** An active membership: paid, status active and not past its yearly end date. */
@@ -46,11 +45,10 @@ export const approvedThisQuarter = (memberships, now = new Date()) =>
 /** Is one more member allowed this quarter? (10 new members per quarter.) */
 export const canApproveThisQuarter = (approvedCount) => Number(approvedCount) < CERCLE.newPerQuarter
 
-/** Can this investor ask to join? Verified, 3 confirmed investments, account at least 3 months old. */
-export function joinRequirement({ user, confirmedCount, now = new Date() }) {
+/** Can this investor ask to join? Verified, and 50 000 TND of confirmed investments in total. */
+export function joinRequirement({ user, totalInvested }) {
   if (!user?.isVerified) return { ok: false, reason: 'verified' }
-  if (Number(confirmedCount) < CERCLE.minConfirmedInvestments) return { ok: false, reason: 'investments', min: CERCLE.minConfirmedInvestments }
-  const months = user.createdAt ? Math.floor((now.getTime() - new Date(user.createdAt).getTime()) / MONTH_MS) : 0
-  if (months < CERCLE.minMonths) return { ok: false, reason: 'months', min: CERCLE.minMonths }
+  const total = Number(totalInvested) || 0
+  if (total < CERCLE.minTotalInvestedTnd) return { ok: false, reason: 'total', min: CERCLE.minTotalInvestedTnd, current: total }
   return { ok: true }
 }

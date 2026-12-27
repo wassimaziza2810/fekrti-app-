@@ -81,8 +81,7 @@ export const CERCLE = {
   othersSharePct: 20, // share of an envergure project kept for Actif/Pro plans
   othersMinTicket: 1000,
   earlyAccessHours: 48, // week-ends excluded
-  minMonths: 3,
-  minConfirmedInvestments: 3,
+  minTotalInvestedTnd: 50000, // confirmed investments in total needed before an investor can ask to join
 }
 
 /**

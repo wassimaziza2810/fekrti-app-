@@ -318,8 +318,7 @@
     "renew": "Renouveler pour {{amount}}",
     "reason": {
       "verified": "Faites vérifier votre identité pour demander le Cercle.",
-      "investments": "Le Cercle demande {{count}} investissements confirmés.",
-      "months": "Le Cercle demande un compte de {{count}} mois au moins."
+      "total": "Le Cercle s'ouvre à partir de {{amount}} d'investissements confirmés. Vous avez {{current}}."
     },
     "status": {
       "pending": "En attente",
@@ -333,7 +332,8 @@
       "ticket": "Ticket minimum {{amount}} sur un grand projet",
       "others": "{{pct}} % de chaque grand projet réservé aux autres dès {{amount}}",
       "early": "{{hours}} h d'avance sur les grands projets",
-      "quarter": "{{count}} nouveaux membres par trimestre"
+      "quarter": "{{count}} nouveaux membres par trimestre",
+      "total": "Accessible dès {{amount}} d’investissements confirmés"
     }
   }
 }

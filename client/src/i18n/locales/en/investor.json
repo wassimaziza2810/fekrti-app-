@@ -318,8 +318,7 @@
     "renew": "Renew for {{amount}}",
     "reason": {
       "verified": "Verify your identity to ask for the Circle.",
-      "investments": "The Circle needs {{count}} confirmed investments.",
-      "months": "The Circle needs an account at least {{count}} months old."
+      "total": "The Circle opens from {{amount}} of confirmed investments. You have {{current}}."
     },
     "status": {
       "pending": "Pending",
@@ -333,7 +332,8 @@
       "ticket": "Minimum ticket {{amount}} on a large project",
       "others": "{{pct}} % of each large project kept for others, from {{amount}}",
       "early": "{{hours}} h early access on large projects",
-      "quarter": "{{count}} new members per quarter"
+      "quarter": "{{count}} new members per quarter",
+      "total": "Open from {{amount}} of confirmed investments"
     }
   }
 }

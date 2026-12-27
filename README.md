@@ -37,7 +37,7 @@ Arabic for legal, RNE and payment content), fully right-to-left in Arabic.
   and can also verify; **verifier** only does the verification work (verification room, project decisions, proofs, ID files, ratings, reports, user list).
   The verifier does not see the money and settings links. Demo: `admin@fekrti.tn` (principal) and `verifier@fekrti.tn` (verifier).
 - **The Circle** (Phase 3, `server/src/services/cercleRules.js`, table `cercle_memberships`): big investors ask to join from Settings
-  (verified, 3 confirmed investments, account at least 3 months old); the principal admin accepts **10 new members per quarter** (`CERCLE_FULL`);
+  (verified account, **50 000 TND** of confirmed investments in total); the principal admin accepts **10 new members per quarter** (`CERCLE_FULL`);
   the member then pays **650 TND per year** by demo card (`purpose: 'cercle'`). On large projects (**50 000 TND and more**): Circle members
   get **48 h early access**, a **5 000 TND** minimum ticket and Circle limits (25 000 TND per ticket, 150 000 TND total); other investors
   keep a **1 000 TND** minimum ticket and **20 % of the project** stays reserved for them (`CERCLE_EARLY`, `INVEST_CERCLE_MIN`, `CERCLE_RESERVE`).

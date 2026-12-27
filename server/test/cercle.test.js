@@ -107,10 +107,16 @@ test('a small project is not touched by the Circle rules', () => {
   assert.equal(r.ok, true)
 })
 
-test('to join the Circle an investor must be verified, have 3 confirmed investments and be 3 months old', () => {
-  const now = new Date('2026-12-27T00:00:00Z')
-  assert.equal(joinRequirement({ user: user('pro', { isVerified: false }), confirmedCount: 5, now }).reason, 'verified')
-  assert.equal(joinRequirement({ user: user('pro'), confirmedCount: 2, now }).reason, 'investments')
-  assert.equal(joinRequirement({ user: user('pro', { createdAt: new Date('2026-11-01T00:00:00Z') }), confirmedCount: 5, now }).reason, 'months')
-  assert.deepEqual(joinRequirement({ user: user('pro'), confirmedCount: 3, now }), { ok: true })
+test('to join the Circle an investor must be verified and have 50 000 TND of confirmed investments in total', () => {
+  assert.equal(CERCLE.minTotalInvestedTnd, 50000)
+  assert.equal(joinRequirement({ user: user('pro', { isVerified: false }), totalInvested: 60000 }).reason, 'verified')
+  const below = joinRequirement({ user: user('pro'), totalInvested: 49999 })
+  assert.equal(below.ok, false)
+  assert.equal(below.reason, 'total')
+  assert.equal(below.min, 50000)
+  assert.equal(below.current, 49999)
+  assert.equal(joinRequirement({ user: user('pro'), totalInvested: 0 }).reason, 'total')
+  // the account age and the number of tickets no longer matter: only the total
+  assert.deepEqual(joinRequirement({ user: user('basic', { createdAt: new Date() }), totalInvested: 50000 }), { ok: true })
+  assert.deepEqual(joinRequirement({ user: user('basic'), totalInvested: 120000 }), { ok: true })
 })

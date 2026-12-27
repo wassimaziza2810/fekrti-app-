@@ -1,12 +1,15 @@
 // The Circle (Phase 3): big investors ask to join, the principal admin approves (10 new members per quarter),
 // then the member pays 650 TND per year to activate. Rules live in services/cercleRules.js.
+import { Op } from 'sequelize'
 import { CercleMembership, Investment, User } from '../models/index.js'
 import { ApiError } from '../middlewares/index.js'
 import { CERCLE } from '../services/pricing.js'
 import { approvedThisQuarter, canApproveThisQuarter, joinRequirement, membershipActive } from '../services/cercleRules.js'
 import { audit } from '../services/record.js'
 
-const confirmedCount = (userId) => Investment.count({ where: { investorId: userId, confirmedByOwner: true, confirmedByInvestor: true } })
+/** Total confirmed investments (TND) of one investor: the Circle opens from 50 000 TND. */
+const confirmedTotal = async (userId) =>
+  Number(await Investment.sum('amount', { where: { investorId: userId, confirmedByOwner: true, confirmedByInvestor: true, status: { [Op.ne]: 'cancelled' } } })) || 0
 
 const statusView = (m, now) => {
   if (!m) return null
@@ -23,14 +26,15 @@ const statusView = (m, now) => {
 export async function mine(req, res) {
   const now = new Date()
   const m = await CercleMembership.findOne({ where: { userId: req.user.id } })
-  const confirmed = await confirmedCount(req.user.id)
+  const total = await confirmedTotal(req.user.id)
   res.json({
     membership: statusView(m, now),
     // Why the investor cannot ask yet (null when a request is already open, active or approved).
-    eligible: m ? null : joinRequirement({ user: req.user, confirmedCount: confirmed, now }),
+    eligible: m ? null : joinRequirement({ user: req.user, totalInvested: total }),
     values: {
       contributionTnd: CERCLE.contributionMillimes / 1000, envergureMinTnd: CERCLE.envergureMinTnd, minTicketEnvergure: CERCLE.minTicketEnvergure,
       othersSharePct: CERCLE.othersSharePct, othersMinTicket: CERCLE.othersMinTicket, earlyAccessHours: CERCLE.earlyAccessHours, newPerQuarter: CERCLE.newPerQuarter,
+      minTotalInvestedTnd: CERCLE.minTotalInvestedTnd,
     },
   })
 }
@@ -43,9 +47,9 @@ export async function request(req, res) {
   if (m && membershipActive(m, now)) throw new ApiError(409, 'CERCLE_ACTIVE')
   if (m && ['pending', 'approved'].includes(m.status)) throw new ApiError(409, 'CERCLE_ALREADY')
   if (m && m.status === 'active') throw new ApiError(409, 'CERCLE_ACTIVE') // expired: pay to renew, no new request needed
-  const confirmed = await confirmedCount(req.user.id)
-  const reqs = joinRequirement({ user: req.user, confirmedCount: confirmed, now })
-  if (!reqs.ok) throw new ApiError(403, 'CERCLE_REQUIREMENTS', { reason: reqs.reason, ...(reqs.min ? { min: reqs.min } : {}) })
+  const total = await confirmedTotal(req.user.id)
+  const reqs = joinRequirement({ user: req.user, totalInvested: total })
+  if (!reqs.ok) throw new ApiError(403, 'CERCLE_REQUIREMENTS', { reason: reqs.reason, ...(reqs.min ? { min: reqs.min, current: reqs.current } : {}) })
   const row = m || (await CercleMembership.create({ userId: req.user.id, status: 'pending' }))
   if (m) await m.update({ status: 'pending', decisionNote: null, decidedBy: null, decidedAt: null })
   await audit(req.user.id, 'cercle.requested', 'cercle_membership', row.id)
