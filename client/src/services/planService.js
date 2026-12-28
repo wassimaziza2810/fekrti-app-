@@ -8,15 +8,15 @@ import api from './api'
 const FALLBACK = {
   // Owner plans: price + commission on funds raised (§7). The plan never touches the ranking (§3).
   plans: [
-    { id: 'basic', price: 0, commissionPct: 3, reviewSlots: 1, stats: 'simple' },
-    { id: 'pro', price: 40, commissionPct: 2, reviewSlots: 3, stats: 'detailed', popular: true },
-    { id: 'proplus', price: 90, commissionPct: 1, reviewSlots: null, stats: 'comparison' },
+    { id: 'basic', price: 40, commissionPct: 1, reviewSlots: null, stats: 'simple' },
+    { id: 'pro', price: 70, commissionPct: 2, reviewSlots: 1, stats: 'detailed', popular: true },
+    { id: 'proplus', price: 100, commissionPct: 3, reviewSlots: 3, stats: 'comparison' },
   ],
   // Investor plans only set amounts (§1): every investor sees every project.
   investorPlans: [
-    { id: 'basic', price: 0, maxPerInvest: 500, maxTotal: 1500, maxProjects: 3 },
-    { id: 'pro', price: 40, maxPerInvest: 2000, maxTotal: 8000, maxProjects: 10, popular: true },
-    { id: 'proplus', price: 60, maxPerInvest: 10000, maxTotal: 40000, maxProjects: null },
+    { id: 'basic', price: 40, maxPerInvest: 500, maxTotal: 1500, maxProjects: 3 },
+    { id: 'pro', price: 70, maxPerInvest: 2000, maxTotal: 8000, maxProjects: 10, popular: true },
+    { id: 'proplus', price: 100, maxPerInvest: 10000, maxTotal: 40000, maxProjects: null },
   ],
   // Fixed launch fee by objective (§6): 50 / 80 / 120 DT, the same for every plan.
   feeTiers: [

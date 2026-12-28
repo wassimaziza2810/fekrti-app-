@@ -3,5 +3,7 @@
   "liveServer.settings.file": "index.html",
   "liveServer.settings.port": 5500,
   "liveServer.settings.host": "127.0.0.1",
-  "liveServer.settings.wait": 300
+  "liveServer.settings.wait": 300,
+
+  "css.lint.unknownAtRules": "ignore"
 }
